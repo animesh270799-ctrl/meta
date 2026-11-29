@@ -32,7 +32,7 @@ const P2R = [['#SWIR disease–water (3 base + 9 SWIR)'],
   ['DWSI-1', 'R800/R1660', 'Apan et al. (2004)'], ['DWSI-2*', 'R1660/R550', 'Apan et al. (2004)'], ['DWSI-3*', 'R1660/R680', 'Apan et al. (2004)'], ['DWSI-4', 'R550/R680', 'Apan et al. (2004)'],
   ['DWSI-5*', '(R800 + R550)/(R1660 + R680)', 'Apan et al. (2004)'], ['ROTI', 'R1175/(R1982 + R691)', 'Bhattacharya and Chattopadhyay (2013)'],
   ['NDWI*', '(R860 − R1240)/(R860 + R1240)', 'Gao (1996)'], ['MSI*', 'R1600/R820', 'Hunt and Rock (1989)'], ['NDII*', '(R819 − R1649)/(R819 + R1649)', 'Hardisky et al. (1983)'],
-  ['RBI_M*', 'R1148/R1301', 'Mandal et al. (2023)'], ['NDBI*', '(R1148 − R1301)/(R1148 + R1301)', 'Mandal et al. (2023)'], ['RBI_R*', 'R1068/R1560', 'Ramalingam et al. (2026)']];
+  ['RBI_M*', 'R1148/R1301', 'Mandal et al. (2023)'], ['NDBI*', '(R1148 − R1301)/(R1148 + R1301)', 'Mandal et al. (2023)'], ['RBI_R*', '(R1068 − R1560)/(R1068 + R1560)', 'Selvaprakash et al. (2026)']];
 function itable(s, rows, x, y, w) {
   const cw = [0.95, w - 0.95 - 2.05, 2.05];
   const hdr = ['Index', 'Formula (R = reflectance at the wavelength in nm)', 'Original reference'].map(t => ({ text: t, options: { bold: true, color: 'FFFFFF', fill: { color: C.g }, align: 'center', valign: 'middle' } }));

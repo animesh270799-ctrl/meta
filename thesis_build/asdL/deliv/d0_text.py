@@ -52,7 +52,7 @@ def steps(T, F):
         '48 published indices (39 base + 9 SWIR) and REP, Dr, SDr at 1 nm from the smoothed spectra; formulas and original references in sheet L4. RBI_R in its published normalised-difference form (Selvaprakash et al., 2026).',
         ['Computed the 51 features for every leaf; all values finite.', 'REP = wavelength of the largest first derivative in 680–760 nm; Dr = that maximum; SDr = sum of the derivative over 680–760 nm.'],
         ['Mean REP fell from %.1f nm (grade 0) to %.1f nm (grade 9): a blue shift of the red edge with severity.' % (F['l51']['REP_by_grade']['0'], F['l51']['REP_by_grade']['9'])],
-        'Index table (sheet L4_values) → L5.1, L5.4.', 'The methodology table lists RBI_R as R1068/R1560; the published form is the normalised difference used here (to be corrected in the methodology table).', [],
+        'Index table (sheet L4_values) → L5.1, L5.4.', 'RBI_R uses its published normalised-difference form (R1068 − R1560)/(R1068 + R1560) (Selvaprakash et al., 2026); the methodology table, which had listed the ratio R1068/R1560, has been corrected.', [],
         'Why use published indices when you also search band pairs? → Published indices are physically interpretable (chlorophyll, red edge, water) and comparable with other studies; the data-driven indices are tested against them.', [])
     l51 = F['l51']; ir = T['l51_index_r']
     add('L5.1', 'Leaf response: mean spectra, differences and correlation', 'L5.1', 'After L3–L4; description only (no selection), so it uses all leaves. Guides the interpretation of L5.2–L5.6.', 'All %d leaves (hybrid design: description on all leaves, selection on training leaves).' % F['n_final'],

@@ -1,7 +1,7 @@
 """Settings of the Part L analysis (methodology 2026-27, Steps L1-L10) applied to the 2025-26 ASD leaf data, pooled over dates, growth stages,
 varieties and leaf positions. Every value below is taken from the methodology document; deviations are marked DEV and explained in the report."""
 import os
-BASE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(BASE, 'out'); os.makedirs(OUT, exist_ok=True)
+BASE = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get('PARTL_OUT', os.path.join(BASE, 'out')); os.makedirs(OUT, exist_ok=True)
 UP = '/root/.claude/uploads/c5704ca0-f1ca-5695-b9e0-a810fbe166a9/'
 RAW_FILES = {'2026-02-11': 'eeec9a7f-asd__data_complete_labelled_110226_scored.xlsx', '2026-02-24': 'c6bc9195-asd__data_complete_labelled_240226_scored.xlsx',
              '2026-03-03': '3ecb31e0-asd__data_complete_labelled_030326_scored.xlsx', '2026-03-13': '6584ad8d-asd__data_complete_labelled_130326_scored.xlsx'}
@@ -21,7 +21,7 @@ VAL_PLOTS = [6, 7, 11, 19, 24, 26, 28, 30, 36, 39, 41]
 SEED = 42; INNER = 3
 # L1 outlier screening
 IF_CONTAM = 'auto'
-SPLICE_JOIN = 1000; SPLICE_GUARD = (995, 1005)          # DEV-1: first-derivative bands at the residual 1000-nm detector join excluded from band selection
+SPLICE_JOIN = 1000; SPLICE_GUARD = (995, 1005) if not os.environ.get('PARTL_NOGUARD') else (1, 0)          # DEV-1: first-derivative bands at the residual 1000-nm detector join excluded from band selection
 # L3
 SG_W, SG_O, WMIN, WMAX, STEP = 11, 2, 400, 2400, 5
 # L5
