@@ -42,7 +42,8 @@ def add():
          check=['483 resampled values per leaf spectrum; a check spectrum resampled and plotted over the original.'],
          out='Leaf spectra at camera bands → K4, K6, K7.',
          alt='The same resampling can simulate satellite bands (for example Sentinel-2) for later up-scaling.',
-         papers=[('Zheng et al. (2018)', 'Wheat yellow rust; canopy hyperspectral data resampled to the Sentinel-2 bands with their spectral response functions to build and test a new index.', 'Resampling to another sensor with its band responses.'),
+         papers=[('Zeng et al. (2017)', 'Multispectral camera and spectrometer on one UAV: precise alignment of the spectrometer footprint with the image, then fusion to estimate spectra for every multispectral pixel.', 'Point spectra related to image pixels after alignment and band matching.'),
+                 ('Zheng et al. (2018)', 'Wheat yellow rust; canopy hyperspectral data resampled to the Sentinel-2 bands with their spectral response functions to build and test a new index.', 'Resampling to another sensor with its band responses.'),
                  ('Poblete et al. (2023)', 'Vascular pathogens; detection from satellite multispectral bands compared with airborne hyperspectral and thermal detection.', 'Transfer of disease features to a sensor with fewer bands.')])
     step('K4', 'Band-wise agreement and response of leaf and canopy spectra', part=P,
          data='Matched table, post-symptomatic dates; all 48 plots (description).',
