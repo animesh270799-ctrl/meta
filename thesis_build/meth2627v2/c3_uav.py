@@ -4,7 +4,7 @@ from c_lib import *
 def add():
     # ------------------------------------------------------------------ Part B
     h1('3. Part B – Unmanned aerial vehicle image processing (steps performed)')
-    p('Part B lists the image processing in the order it is done on every flight date: calibrated mosaics (B1–B2), the hyperspectral band subset and smoothing (B3–B4), projection, clipping and co-registration of all cameras on the hyperspectral grid (B5–B6), plot and subplot boundaries (B7), the crop mask from training regions, the spectral angle mapper and NDVI (B8–B11), the SMACC endmember check (B12) and finally one average spectrum and temperature of the crop pixels of every subplot (B13). Steps B3–B13 were performed on the 2025-26 images (ENVI and ArcMap) and are repeated unchanged on the 13 dates of 2026-27.')
+    p('Part B lists the image processing in the order it is done on every flight date: calibrated mosaics (B1–B2), the hyperspectral band subset and smoothing (B3–B4), projection, clipping and co-registration of all cameras on the hyperspectral grid (B5–B6), plot and subplot boundaries (B7), the crop mask from training regions, the spectral angle mapper and NDVI (B8–B11), the SMACC endmember check (B12) and finally one average spectrum and temperature of the crop pixels of every subplot (B13). Steps B3–B13 are carried out in ENVI and ArcMap on every date (baseline + 13 dates).')
     myfig('proc', 'g06_processing.png', 'Processing chain of Part B (Steps B1–B13).')
     P = 'B UAV processing'
     step('B1', 'Radiometric calibration', part=P,
@@ -99,7 +99,7 @@ def add():
     step('B10', 'Hyperspectral crop mask', part=P,
          what='The crop mask keeps pixels that are mustard in the SAM map and have NDVI > 0.6; it is eroded by one pixel. It is made on the hyperspectral image of each date and transferred to the other cameras of the same date in Step B10.1.',
          why='Soil, shadow and grass between the rows change the subplot spectrum and temperature independently of disease; the same mask on all cameras keeps the fused features on the same ground.',
-         do=['Mask = (SAM class = mustard) AND (NDVI > 0.6); the 0.6 threshold was set by testing on the 2025-26 images, as Guo et al. (2021) set their threshold (0.42 for wheat) by trial.', 'Morphological erosion by one pixel to remove mixed edge pixels.', 'Reclassify (others = 1, mustard = 2).', 'Save the mask of each date as a raster on the HS grid (1 = crop, 0 = other) for Step B10.1.'],
+         do=['Mask = (SAM class = mustard) AND (NDVI > 0.6); the 0.6 threshold is set by testing on the images against the RGB mosaic, as Guo et al. (2021) set their threshold (0.42 for wheat) by trial.', 'Morphological erosion by one pixel to remove mixed edge pixels.', 'Reclassify (others = 1, mustard = 2).', 'Save the mask of each date as a raster on the HS grid (1 = crop, 0 = other) for Step B10.1.'],
          check=['Mask overlaid on the RGB mosaic of each date; share of mask pixels in each subplot ROI recorded.', 'On flowering dates, check that flower pixels are kept (yellow petals have a lower NDVI); record the flower share of each subplot.'],
          out='Crop mask of each date → B10.1, B11, B13.',
          alt='If the NDVI threshold removes many flower pixels on flowering dates, a SAM flower sub-class can be kept without the NDVI condition; this is decided after the check, before modelling.',
@@ -261,7 +261,7 @@ def add():
          what='The 48 plots are divided once into 33 training plots and 15 test plots. All samples of a plot – its 4 subplots on all dates and its 12 ASD leaves per date – go to the same side. Healthy and inoculated plots are split separately.',
          why='The test plots must be fixed before any step learns from the data; whole plots are kept together because subplots and leaves of one plot share soil, microclimate and inoculum, and a test on new plots is what the model will face.',
          do=['Test plots per block type = 30% of the plots: 4 of the 12 healthy plots and 11 of the 36 inoculated plots.',
-             'Test plots: 1, 4, 5, 8 (healthy; four different sowing dates, all varieties) and 13, 14, 18, 25, 27, 31, 35, 37, 44, 46, 48 (inoculated; 11 different treatments spread over R1–R3, varieties and sowing dates) – the same plots as in the 2025-26 analysis (same plot plan).',
+             'Test plots: 1, 4, 5, 8 (healthy; four different sowing dates, all varieties) and 13, 14, 18, 25, 27, 31, 35, 37, 44, 46, 48 (inoculated; 11 different treatments spread over R1–R3, varieties and sowing dates).',
              'All other 33 plots are training plots.',
              'Write the split column (TEST / TRAIN) into every table before any analysis.'],
          settings=['UAV post-symptomatic: TRAIN 1320, TEST 600 subplot-dates; pre-symptomatic: TRAIN 396, TEST 180; ASD leaves: TRAIN 5148, TEST 2340.'],
@@ -277,8 +277,8 @@ def add():
     step('D2', 'Validation inside the training plots', part=P,
          what='Settings, feature subsets and stopping epochs are chosen inside the 33 training plots: GroupKFold(3) by plot for machine learning (three rounds of 22 fitting and 11 scoring plots) and a fixed set of 11 validation plots (one third) for the networks.',
          why='A model must be tuned on data it is not tested on; tuning on the test plots would make the test accuracy optimistic.',
-         do=['Machine learning: GroupKFold(3) over the 33 training plots (plots, not samples, are divided); the three folds are fixed as in the 2025-26 ASD analysis – fold 1: plots 6, 10, 15, 19, 22, 26, 30, 34, 39, 42, 47; fold 2: 3, 9, 12, 17, 21, 24, 29, 33, 38, 41, 45; fold 3: 2, 7, 11, 16, 20, 23, 28, 32, 36, 40, 43.',
-             'Networks: validation plots 6, 7, 11, 19, 24, 26, 28, 30, 36, 39, 41 (random, seed 42); the other 22 training plots fit the weights (2, 3, 9, 10, 12, 15, 16, 17, 20, 21, 22, 23, 29, 32, 33, 34, 38, 40, 42, 43, 45, 47). Test, validation and fold plots are the same as in the 2025-26 ASD analysis, so the two seasons can be compared plot by plot.',
+         do=['Machine learning: GroupKFold(3) over the 33 training plots (plots, not samples, are divided); the three folds are fixed before the analysis – fold 1: plots 6, 10, 15, 19, 22, 26, 30, 34, 39, 42, 47; fold 2: 3, 9, 12, 17, 21, 24, 29, 33, 38, 41, 45; fold 3: 2, 7, 11, 16, 20, 23, 28, 32, 36, 40, 43.',
+             'Networks: validation plots 6, 7, 11, 19, 24, 26, 28, 30, 36, 39, 41 (random, seed 42); the other 22 training plots fit the weights (2, 3, 9, 10, 12, 15, 16, 17, 20, 21, 22, 23, 29, 32, 33, 34, 38, 40, 42, 43, 45, 47). Test, validation and fold plots are fixed lists, used for every camera, model and the ASD leaves.',
              'The 11 network validation plots are a fixed random set, not one of the GroupKFold folds; the ML models never see this division.',
              'Use the same folds and validation plots for every camera, sensor set and model.'],
          settings=['Networks, UAV post-symptomatic: fit 880, validation 440 subplot-dates; ASD leaves: fit 3432, validation 1716.'],

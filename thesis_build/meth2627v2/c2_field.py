@@ -5,7 +5,7 @@ PART = 'A Field and data'
 def add():
     h1('2. Part A – Field experiment and data collection')
     p('Part A creates every observation used later: the plots and treatments, the UAV images, the leaf scores of 5 plants per subplot and the ASD leaf spectra of the centre plant, the disease index, the covariates, the plant parameters and the independent test data.')
-    myfig('layout', 'g02_layout.png', 'Field layout 2026-27 (same plot plan as 2025-26): healthy block (plots 1–12), 10 m buffer and inoculated block (R3, R2, R1). Each box shows the treatment (sowing date D, variety V) and plot number; colours show the fixed 7:3 split (Step D1).')
+    myfig('layout', 'g02_layout.png', 'Field layout 2026-27: healthy block (plots 1–12), 10 m buffer and inoculated block (R3, R2, R1). Each box shows the treatment (sowing date D, variety V) and plot number; colours show the fixed 7:3 split (Step D1).')
 
     step('A1', 'Experimental design and treatments', part=PART,
          what='Factorial field experiment at IARI, New Delhi: 4 sowing dates × 3 varieties = 12 treatments, inoculated in three replications (36 plots), plus one uninoculated healthy plot of every treatment in a separate block (12 plots) – 48 plots of 5 m × 3 m.',
@@ -181,7 +181,7 @@ def add():
          check=['Every centre-plant leaf graded in A3 has 2 readings.', 'White reference times recorded.', 'File names match the record sheet.'],
          out='Leaf spectra with leaf grade and identifiers → Part L.',
          alt='Other ways to reduce the ASD work further: measure only L3 and LL (384 leaves per date); measure on every second post-symptomatic date (8 dates); take 1 reading per leaf. Measuring all 5 plants (2880 leaves per date) is not needed for the leaf models.',
-         q='Is one plant per subplot enough? → It gives 576 leaves per date, as many per date as the 2025-26 ASD data (419–648 leaves per date), and more than the 800 leaves of a whole rice blast leaf study (Selvaprakash et al., 2026).',
+         q='Is one plant per subplot enough? → It gives 576 leaves per date, and more than the 800 leaves of a whole rice blast leaf study (Selvaprakash et al., 2026).',
          papers=[('Chen et al. (2023)', 'Tobacco TMV and PVY; leaves measured with an ASD FieldSpec 4 (350–2500 nm; probe 10 cm above the leaf, six points per leaf averaged; white reference every ten plants) and graded healthy, 1, 3, 5, 7, 9.', 'Same instrument, full range, several readings per leaf averaged, graded leaves.'),
                  ('Tian et al. (2021)', 'Rice leaf blast; ASD FieldSpec 4 with a leaf clip (own lamp, white and black panels); three readings per leaf (1/3, 1/2 and 2/3 of the length, midrib avoided) averaged as the leaf spectrum.', 'Leaf clip, readings on the lamina avoiding the midrib, averaged per leaf.'),
                  ('Mandal et al. (2023)', 'Rice blast (IARI); handheld ASD spectroradiometer (350–2500 nm), white reference before measurement, 30 scans averaged per spectrum; canopy spectra of plants scored 0–9.', 'Full-range ASD spectra related to a 0–9 grade; here at leaf level with the leaf clip.'),
@@ -222,7 +222,7 @@ def add():
              'Do not use covariates in feature selection; use them only in the calendar and crop baseline and to report results by stratum.'],
          check=['One covariate row per sample.', 'Weather table complete for 19 November 2026 – 15 March 2027.'],
          out='Calendar and crop covariates → 1.1.3, 2.9, 3.5, L8; weather record → 1.1.3, 1.9.2–1.9.3.',
-         alt='Weather becomes a usable model input only when the same crop stage meets different weather, i.e. with several seasons or sites (2025-26, 2026-27, Bharatpur).',
+         alt='Weather becomes a usable model input only when the same crop stage meets different weather, i.e. with several seasons or sites (for example 2026-27 together with Bharatpur and later seasons).',
          papers=[('Rana et al. (2017)', 'Phenology of mustard varieties (RCC-4, Kranti, Varuna) in Himachal Pradesh: growing degree days to flower initiation (492), 50% flowering (682) and pod initiation (742) for the 10 October sowing decreased with later sowing.', 'Growth stage recorded on every date for each sowing, because stages are reached at different crop ages.'),
                  ('Zhang et al. (2014a)', 'Wheat powdery mildew; a logistic regression forecast from meteorological factors alone compared with one that added two remotely sensed features; overall accuracy rose from 69% to 78%.', 'The idea of a sensor-free baseline against which the cameras are judged; here, within one season, the baseline uses calendar and crop information.'),
                  ('Chattopadhyay et al. (2011)', 'White rust of Indian mustard at Bharatpur, New Delhi and Kangra: leaf severity favoured by > 40% afternoon RH, > 97% morning RH and 16–24 °C maximum temperature; staghead by 20–29 °C maximum temperature, aided by > 12 °C minimum temperature and > 97% morning RH; weather models were built across sowing dates, seasons and sites.', 'The favourable-day limits (checked in the full text) describe the 2026-27 epidemic; their models needed several sowings, seasons and sites.'),
