@@ -1,6 +1,7 @@
 """Interview question → answer for every step that has no question in its chapter module."""
 Q = {
  'A2': 'Why fly between 11:00 and 14:00 h? → Sun angle and illumination change least around noon, so shadows and BRDF effects are smallest and dates are comparable; Liu et al. (2024) flew their multispectral and thermal cameras around midday for the same reason.',
+ 'A3.1': 'Why check extra leaves under the microscope and in a moist box? → Later symptoms alone cannot show that the pathogen was already present on the flight day in the field; checking the tissue itself, as Bohnenkamp et al. (2021) and Zhang et al. (2024) did, confirms it, and it also shows that the healthy plots were free of the pathogen.',
  'A5': 'Why are labels taken from the survey and not from the treatment? → A sprayed healthy plot can still be infected and an inoculated subplot can stay clean; the model must learn the disease actually present, so Task A uses DI = 0 vs DI > 0.',
  'A6': 'Why is weather not a covariate of the baseline? → On one date every plot has the same station weather, so weather only repeats the date (DAI), which is already in the baseline; it is analysed separately at the date level (Activity 1.9).',
  'A7': 'Why measure physiology on only 4 dates? → The assays are destructive and slow; four dates spread over early, rising, peak and late disease are enough to explain the spectral responses (Step 1.7), as in infected vs healthy comparisons of Mishra et al. (2009).',

@@ -26,7 +26,7 @@ NS['tir'] = [['Feature', 'Definition', 'Reference'],
 def add():
     h1('12. Work plan, software and record keeping')
     rows = [['Month', 'Work', 'Deliverable'],
-            ['1', 'Parts A–B for all 14 dates (baseline + 13) and cameras; crop mask and subplot spectra; leaf table and checks (L1); microclimate data', 'calibrated, co-registered images; subplot crop-mask spectra; checked leaf table'],
+            ['1', 'Parts A–B for all 14 dates (baseline + 13) and cameras; crop mask and subplot spectra; leaf table and checks (L1); confirmation leaves on 2, 5 and 8 DAI (A3.1); microclimate data', 'calibrated, co-registered images; subplot crop-mask spectra; checked leaf table'],
             ['2', 'Parts C–D: features, covariates, split column, folds, one z-score; Activity 1.1; Step 1.8.0; L3–L5.1', 'feature, scaled and covariate tables; response curves (canopy and leaf)'],
             ['3', 'Activities 1.2–1.9 and L5.2–L5.7; physiology statistics; weather and microclimate analysis', 'optimal wavelengths, WRI, VI, TTFI, DSF (canopy and leaf); Objective 1 draft'],
             ['4', 'Objective 2: selection on training plots, ML and DNN-F1 for 15 sensor sets; leaf models (L6)', 'test metrics of all sensor sets; leaf results'],

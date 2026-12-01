@@ -7,13 +7,14 @@ def add():
       'The question is whether subplots that will develop white rust can be separated from healthy subplots before pustules are visible. ML models, DNN-F1 and DNN-F2 are used; the pseudo-image networks are not, because about 400 training samples are too few for them.')
     P = 'Objective 3'
     step('3.1', 'Pre-symptomatic samples and labels', part=P,
-         what='Healthy = subplots of the healthy plots; later-infected = inoculated subplots whose DI becomes > 0 on a later date; inoculated subplots that never show pustules are left out.',
-         why='Before symptoms the label cannot be seen; it comes from the later status of the same subplot.',
-         do=['Read the DI of every inoculated subplot on all later dates.', 'Label each pre-symptomatic sample; count healthy and later-infected samples in training and test plots.'],
+         what='Each pre-symptomatic subplot gets one of the four groups of Step A5: (1) healthy, (2) later-infected (first pustules on 12 or 19 DAI), (3) late-infected (first pustules on 26 DAI or later) and (4) never infected. Groups 1 and 2 are modelled; group 3 is left out; group 4 is used only in the spray-effect check (Step 1.8.0).',
+         why='Before symptoms the label cannot be seen; it comes from the later status of the same subplot (Tian et al., 2021; Lv et al., 2023). The 19-DAI limit keeps out subplots that may have been infected after the pre-symptomatic flights, and the confirmation leaves (Step A3.1) show whether the plots carried the pathogen on the flight days.',
+         do=['(1) Read the DI of every subplot on all post-symptomatic dates.', '(2) Put each subplot in group 1, 2, 3 or 4 (table of Step A5).', '(3) Remove the subplots of any healthy plot that was positive in Step A3.1.', '(4) Count groups 1 and 2 in the training and test plots for each date (396 and 180 are the maximum numbers).'],
          check=['Label table per date.'],
          out='Pre-symptomatic labels → 3.2.',
          papers=[('Zhu et al. (2017)', 'Tobacco mosaic virus; inoculated and healthy leaves imaged 2, 4 and 6 days after inoculation, before visible symptoms.', 'Early-date samples of infected and healthy plants; here infection is confirmed by later symptoms.'),
-                 ('Tian et al. (2021)', 'Rice leaf blast; asymptomatic infected leaves labelled by the inoculation and later symptoms.', 'Asymptomatic infected class.'),
+                 ('Tian et al. (2021)', 'Rice leaf blast; leaves that eventually showed stable lesions were labelled infected although the spots were invisible at the asymptomatic stage; leaves clean on all days were healthy.', 'Later-infected class from the later symptoms.'),
+                 ('Lv et al. (2023)', 'Southern corn leaf blight; inoculated leaves were infected samples if they finally showed stable lesions; control leaves clean on all days were healthy.', 'Same labelling rule.'),
                  ('Yu et al. (2021)', 'Pine wilt disease; early-stage trees identified by their later development.', 'Early stage defined by later status.')])
     step('3.2', 'Healthy-baseline normalisation of the pre-symptomatic data', part=P,
          data='Healthy training plots define the constants; applied to all pre-symptomatic samples (training and test).',

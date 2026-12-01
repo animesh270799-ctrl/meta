@@ -174,9 +174,9 @@ def add():
                  ('Roberts et al. (2017)', 'Cross-validation for structured data; groups and time blocks must be held out together.', 'Plot bootstrap and date blocks.'),
                  ('Zhang et al. (2014a)', 'Wheat powdery mildew; a non-sensor forecast model compared with one that added remotely sensed features.', 'Non-sensor reference model; sensor credited with its gain.')])
     step('L9', 'Pre-symptomatic leaves', part=P,
-         what='Leaves of 1, 4 and 7 January: healthy = leaves of tagged plants in healthy plots; later-infected = leaves of tagged plants in inoculated plots that show pustules later; the leaf selection chain and models are run for this binary task.',
+         what='Leaves of 1, 4 and 7 January get the four groups of Step A5, applied to the tagged ASD plant: healthy = tagged plant in a healthy plot, no pustules on any date (both leaf surfaces) and plot negative in Step A3.1; later-infected = tagged plant in an inoculated plot with first pustules on 12 or 19 DAI; later pustules (26 DAI or after) and never-infected plants are left out. The leaf selection chain and models are run for healthy vs later-infected.',
          why='Tests whether the leaf spectrum shows white rust before symptoms and compares this with the canopy (Objective 3).',
-         do=['Label by the later status of the tagged plant; normalise the leaf spectra to the healthy baseline as in Step 3.2 (Lv et al., 2023), then z-score with the pre-symptomatic training-leaf constants (Step D3, layer 3).', 'Selection (L5.2–L5.5) with the binary label on training leaves; ML models and DNN-F1; test leaves once; metrics by date.'],
+         do=['Label each tagged plant with the groups of Step A5; normalise the leaf spectra to the healthy baseline as in Step 3.2 (Lv et al., 2023), then z-score with the pre-symptomatic training-leaf constants (Step D3, layer 3).', 'Selection (L5.2–L5.5) with the binary label on training leaves; ML models and DNN-F1; test leaves once; metrics by date.'],
          check=['Pre-symptomatic leaf metrics per date.'],
          out='Earliest leaf detection → comparison with 3.5.',
          papers=[('Gold et al. (2020)', 'Potato late and early blight; leaf spectra detected infection before symptoms.', 'Pre-symptomatic leaf spectra.'),
