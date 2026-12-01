@@ -46,7 +46,9 @@ def add():
     tab('hsidx2', rows=NS['H2T'], caption='The 9 SWIR disease indices, the 3 red-edge parameters and the data-driven indices.', widths=[1900, 1700, 4100, 1900], size=15)
     NS['H2T'] = [[c.replace('Ramalingam et al. 2026', 'Selvaprakash et al. 2026') for c in r] for r in NS['H2T']]
     cr = [['Parameter', 'Definition', 'Reference'],
-          ['Continuum R_{c}(λ)', 'upper convex hull of the reflectance over an absorption region, through the local maxima; first and last band of the region on the hull', 'Kokaly and Clark 1999; Shukla et al. 2023'],
+          ['Continuum R_{c}(λ)', 'upper convex hull of the reflectance: straight segments joining the local maxima, bending outward (exterior angle > 180°) at every vertex, never below the spectrum', 'Kokaly and Clark 1999; Shukla et al. 2023'],
+          ['Whole-spectrum continuum', 'hull over the whole spectrum; first and last band on the hull (CR = 1.0); used for the CR spectrum and sensitive regions', 'Shukla et al. 2023'],
+          ['Feature-wise continuum', 'hull between the two shoulders of one absorption feature; used for band depth, MBD and area', 'Kokaly and Clark 1999'],
           ['Continuum-removed reflectance CR(λ)', 'R(λ) / R_{c}(λ); 1 at the region ends, < 1 inside an absorption feature', 'Kokaly and Clark 1999'],
           ['Band depth BD(λ)', '1 − CR(λ)', 'Kokaly and Clark 1999'],
           ['Maximum band depth MBD and its wavelength λ_{MBD}', 'largest BD in the region and the wavelength where it occurs', 'Kokaly and Clark 1999'],
