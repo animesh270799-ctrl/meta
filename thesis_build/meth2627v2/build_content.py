@@ -41,7 +41,7 @@ def references(text):
         sur, second, yrs = m.group(1), m.group(2), (m.group(3) or '').replace(',', ' ').split() + [m.group(4)]
         for y in yrs: cites.add((sur, second, y))
     chosen, missing = {}, []
-    skip = {'Step', 'Table', 'Figure', 'Steps', 'Chapter', 'Part', 'March', 'February', 'December', 'January', 'November', 'Dec', 'Jan', 'Feb', 'Mar', 'Nov', 'Python', 'R', 'Month', 'Activity', 'Objective', 'Advisory', 'IARI', 'ICAR', 'WGS', 'Plot', 'Date', 'Rank'}
+    skip = {'Step', 'Table', 'Figure', 'Steps', 'Chapter', 'Part', 'March', 'February', 'December', 'January', 'November', 'Dec', 'Jan', 'Feb', 'Mar', 'Nov', 'May', 'Python', 'R', 'Month', 'Activity', 'Objective', 'Advisory', 'IARI', 'ICAR', 'WGS', 'Plot', 'Date', 'Rank'}
     for sur, second, y in sorted(cites, key=lambda c: (c[0], c[2])):
         if sur in skip or not (1900 < int(y[:4]) < 2028): continue
         c = [r for r in pool if r.startswith(sur + ',') and ('(%s)' % y in r or '(%s' % y in r[:200])]

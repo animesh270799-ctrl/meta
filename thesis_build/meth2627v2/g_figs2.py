@@ -113,4 +113,59 @@ for i, t in enumerate(lk):
     if i: arrow(ax, (x - 1.5, 16), (x - 0.2, 16))
 ax.text(50, 30, 'Part K – link of the leaf (Part L) and canopy (Objectives 1–2) results on the same subplots and dates', ha='center', fontsize=9.5, style='italic')
 save(fig, 'g14_leaf_chain.png')
+
+# g15 transfer of the HS crop polygons to the native grids with an inner buffer (schematic)
+from scipy import ndimage
+from matplotlib.patches import Patch
+from matplotlib.lines import Line2D
+res = 0.05; W, H = 44.0, 30.0
+xf = np.arange(0, W, res) + res / 2; yf = np.arange(0, H, res) + res / 2; X, Y = np.meshgrid(xf, yf)
+canopy = np.zeros_like(X, bool)
+for cx, cy, a, b_, th in [(10, 15, 9, 6, 20), (20, 17, 8, 7, -15), (30, 14, 9, 6, 30), (37, 18, 5, 4, 0), (16, 9, 5, 3.5, 40), (26, 22, 5, 3, -30)]:
+    t = np.radians(th); u = (X - cx) * np.cos(t) + (Y - cy) * np.sin(t); v = -(X - cx) * np.sin(t) + (Y - cy) * np.cos(t)
+    canopy |= (u / a) ** 2 + (v / b_) ** 2 <= 1
+hs = 2.2; nx, ny = int(W // hs), int(H // hs)
+hsm = np.zeros((ny, nx), bool)
+for i in range(ny):
+    for j in range(nx):
+        blk = canopy[int(i * hs / res):int((i + 1) * hs / res), int(j * hs / res):int((j + 1) * hs / res)]
+        hsm[i, j] = blk.mean() >= 0.5
+hsm = ndimage.binary_erosion(hsm)
+fine = np.zeros_like(canopy)
+ii = np.minimum((Y / hs).astype(int), ny - 1); jj = np.minimum((X / hs).astype(int), nx - 1)
+inside = (X < nx * hs) & (Y < ny * hs); fine[inside] = hsm[ii[inside], jj[inside]]
+dist = ndimage.distance_transform_edt(fine) * res
+def at(x, y):
+    i = np.clip((y / res).astype(int), 0, dist.shape[0] - 1); j = np.clip((x / res).astype(int), 0, dist.shape[1] - 1)
+    return dist[i, j], fine[i, j]
+fig, axs = plt.subplots(1, 4, figsize=(14, 3.9))
+cams = [('Hyperspectral mask, 2.2 cm', 2.2, 0.0, 0.0), ('Multispectral, 2.0 cm\ninner buffer 2.2 cm', 2.0, 0.7, 2.2), ('RGB, 0.8 cm\ninner buffer 2.2 cm', 0.8, 0.3, 2.2), ('Thermal, 3.9 cm\ninner buffer 3.9 cm', 3.9, 1.1, 3.9)]
+for ax, (title, px, off, b) in zip(axs, cams):
+    ax.imshow(canopy, extent=(0, W, 0, H), origin='lower', cmap=matplotlib.colors.ListedColormap(['#F3EBDD', '#CDE8B5']), interpolation='nearest')
+    if b == 0:
+        for i in range(ny):
+            for j in range(nx):
+                if hsm[i, j]: ax.add_patch(plt.Rectangle((j * hs, i * hs), hs, hs, fc='#2E7D32', ec='w', lw=0.3, alpha=0.75))
+        n_in = int(hsm.sum()); ax.set_title('%s\n%d crop pixels (SAM + NDVI, eroded)' % (title, n_in), fontsize=9)
+    else:
+        xs = np.arange(off, W, px); ys = np.arange(off, H, px); n_in = n_edge = 0
+        for x0 in xs:
+            for y0 in ys:
+                if x0 + px > W or y0 + px > H: continue
+                d, f = at(np.array(x0 + px / 2), np.array(y0 + px / 2))
+                if d >= b: ax.add_patch(plt.Rectangle((x0, y0), px, px, fc='#1F5FA8', ec='w', lw=0.2, alpha=0.75)); n_in += 1
+                elif f: ax.add_patch(plt.Rectangle((x0, y0), px, px, fc='#E67E22', ec='w', lw=0.2, alpha=0.55)); n_edge += 1
+        for x0 in xs: ax.axvline(x0, color='#999', lw=0.25)
+        for y0 in ys: ax.axhline(y0, color='#999', lw=0.25)
+        ax.contour(X, Y, dist, levels=[b], colors='#C0392B', linewidths=1.1, linestyles='--')
+        ax.set_title('%s\n%d pixels used, %d edge pixels left out' % (title, n_in, n_edge), fontsize=9)
+    ax.contour(X, Y, fine.astype(float), levels=[0.5], colors='k', linewidths=1.0)
+    ax.set_xlim(0, W); ax.set_ylim(0, H); ax.set_aspect('equal'); ax.set_xticks([0, 10, 20, 30, 40]); ax.set_yticks([0, 10, 20, 30]); ax.tick_params(labelsize=7)
+    ax.set_xlabel('cm', fontsize=8)
+leg = [Patch(fc='#CDE8B5', label='mustard canopy (ground)'), Patch(fc='#2E7D32', alpha=0.75, label='HS crop-mask pixel'), Line2D([], [], color='k', lw=1, label='crop polygon (Step B11, no pixel size)'),
+       Line2D([], [], color='#C0392B', ls='--', lw=1.1, label='inner buffer (Step B10.1)'), Patch(fc='#1F5FA8', alpha=0.75, label='native pixel used (centre inside buffer)'), Patch(fc='#E67E22', alpha=0.55, label='edge pixel left out (may mix crop and soil)')]
+fig.subplots_adjust(wspace=0.12, bottom=0.2); fig.canvas.draw()
+y0 = axs[0].get_position().y0
+fig.legend(handles=leg, loc='upper center', ncol=3, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, y0 - 0.09))
+save(fig, 'g15_mask_transfer.png')
 print('figures written')

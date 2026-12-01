@@ -45,7 +45,7 @@ def add():
          what='For each plot and date: (1) the staghead pixel fraction from a SAM class of staghead pixels; (2) RGB colour and texture of the inflorescence at native resolution; (3) hyperspectral bands, first derivative and indices of the crop-mask mean (flowers included); (4) multispectral bands and indices; (5) canopy temperature statistics.',
          why='Stagheads are swollen, greenish-white, distorted racemes among yellow flowers; their colour and shape differ from healthy inflorescences, so colour, texture and the share of staghead pixels carry the signal in addition to reflectance.',
          do=['SAM staghead class: add training ROIs of stagheads (from the S1 photographs) and of healthy flowers to Step B8; staghead fraction = staghead pixels / crop-mask pixels of the plot.',
-             'RGB at native resolution (0.8 cm) on inflorescence pixels: mean, SD and skewness of R, G and B, colour indices, and GLCM texture (Step C4 settings).',
+             'RGB at native resolution (0.8 cm) on inflorescence pixels: mean, SD and skewness of R, G and B, colour indices, and GLCM texture (Step C4 settings); inflorescence pixels = the HS SAM flower and staghead classes turned into polygons and laid over the RGB image with the inner buffer of Step B10.1 (no resampling).',
              'Hyperspectral and multispectral: crop-mask means of the whole plot (four subplot ROIs merged), bands, first derivative and indices (Steps C1–C4); thermal statistics (Step C5).'],
          check=['Staghead class checked on the RGB mosaic of two flowering dates; feature table per camera.'],
          out='Inflorescence feature table → S4.',
