@@ -4,8 +4,19 @@ from c_lib import *
 def add():
     # ------------------------------------------------------------------ Part B
     h1('3. Part B – Unmanned aerial vehicle image processing (steps performed)')
-    p('Part B lists the image processing in the order it is done on every flight date: calibrated mosaics (B1–B2), the hyperspectral band subset and smoothing (B3–B4), projection, clipping and co-registration of all cameras on the hyperspectral grid (B5–B6), plot and subplot boundaries (B7), the crop mask from training regions, the spectral angle mapper and NDVI (B8–B11), the SMACC endmember check (B12) and finally one average spectrum and temperature of the crop pixels of every subplot (B13). Steps B3–B13 are carried out in ENVI and ArcMap on every date (baseline + 13 dates).')
+    p('Part B lists the image processing in the order it is done on every flight date: calibrated mosaics (B1–B2), the hyperspectral band subset and smoothing (B3–B4), projection, clipping and co-registration of all cameras on the hyperspectral grid (B5–B6), plot and subplot boundaries (B7), the crop mask from training regions, the spectral angle mapper and NDVI (B8–B11), the SMACC endmember check (B12) and finally one average spectrum and temperature of the crop pixels of every subplot (B13). Steps B3–B13 were performed on the 2025-26 UAV images in ENVI and ArcMap (table below) and are repeated unchanged on every 2026-27 date (baseline + 13 dates).')
     myfig('proc', 'g06_processing.png', 'Processing chain of Part B (Steps B1–B13).')
+    rows = [['Step', 'What was done on the 2025-26 UAV images', 'Software', 'Status'],
+            ['B3', 'Headwall co-aligned VNIR–SWIR cube: 613 bands → spectral subset VNIR ≤ 919.72 nm and SWIR ≥ 921.37 nm; 900–915, 1335–1460, 1785–1965 and 2400–2500 nm removed → 483 bands (399–2398 nm)', 'ENVI', 'done'],
+            ['B4', 'Savitzky–Golay filter, width 5, polynomial order 2', 'ENVI', 'done'],
+            ['B5', 'Projection to WGS 1984 / UTM zone 43N; field and 48 plot polygons (attribute "plot no.", dissolve); Extract by Mask; ENVI subset by ROI', 'ArcMap, ENVI', 'clipping done for 11 Feb, 24 Feb and 13 Mar 2026'],
+            ['B8', 'Training ROIs of soil, shadow, grass and mustard (including flowers) at 3 × 2 training sites per plot', 'ENVI', 'done'],
+            ['B9', 'SAM with maximum angles 0.1, 0.2 and 0.3 rad tested, 0.3 rad chosen; NDVI = (R898 − R684)/(R898 + R684)', 'ENVI', 'done'],
+            ['B10', 'Crop mask = NDVI > 0.6 × SAM mustard class; morphological erosion; reclassify (others 1, mustard 2)', 'ENVI', 'done'],
+            ['B11', 'Raster to polygon (no simplification) → select by attribute (gridcode = 2) → clip → export', 'ArcMap', 'done'],
+            ['B12', 'SMACC endmembers per plot: spectral library, abundance maps and endmember ROIs', 'ENVI', '24 Feb 2026 image done'],
+            ['B13', 'Mean spectrum of the 48 plots (483 bands) exported as ENVI ROI statistics', 'ENVI', '24 Feb 2026 image']]
+    tab('uavdone', rows=rows, caption='UAV preprocessing already performed on the 2025-26 images (repeated unchanged for every 2026-27 date).', widths=[700, 5600, 1300, 2000], size=15)
     P = 'B UAV processing'
     step('B1', 'Radiometric calibration', part=P,
          what='Digital numbers are converted to reflectance (HS, MS) or temperature (thermal).',
@@ -99,7 +110,7 @@ def add():
     step('B10', 'Hyperspectral crop mask', part=P,
          what='The crop mask keeps pixels that are mustard in the SAM map and have NDVI > 0.6; it is eroded by one pixel. It is made on the hyperspectral image of each date and transferred to the other cameras of the same date in Step B10.1.',
          why='Soil, shadow and grass between the rows change the subplot spectrum and temperature independently of disease; the same mask on all cameras keeps the fused features on the same ground.',
-         do=['Mask = (SAM class = mustard) AND (NDVI > 0.6); the 0.6 threshold is set by testing on the images against the RGB mosaic, as Guo et al. (2021) set their threshold (0.42 for wheat) by trial.', 'Morphological erosion by one pixel to remove mixed edge pixels.', 'Reclassify (others = 1, mustard = 2).', 'Save the mask of each date as a raster on the HS grid (1 = crop, 0 = other) for Step B10.1.'],
+         do=['Mask = (SAM class = mustard) AND (NDVI > 0.6); the 0.6 threshold was set by testing on the 2025-26 images against the RGB mosaic, as Guo et al. (2021) set their threshold (0.42 for wheat) by trial.', 'Morphological erosion by one pixel to remove mixed edge pixels.', 'Reclassify (others = 1, mustard = 2).', 'Save the mask of each date as a raster on the HS grid (1 = crop, 0 = other) for Step B10.1.'],
          check=['Mask overlaid on the RGB mosaic of each date; share of mask pixels in each subplot ROI recorded.', 'On flowering dates, check that flower pixels are kept (yellow petals have a lower NDVI); record the flower share of each subplot.'],
          out='Crop mask of each date → B10.1, B11, B13.',
          alt='If the NDVI threshold removes many flower pixels on flowering dates, a SAM flower sub-class can be kept without the NDVI condition; this is decided after the check, before modelling.',
