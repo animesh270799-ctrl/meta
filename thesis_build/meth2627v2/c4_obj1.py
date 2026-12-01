@@ -329,7 +329,7 @@ def add():
          do=['Earliest significant date per feature; summary per camera.'],
          check=['Table of earliest dates.'],
          out='Earliest features → 3.5.',
-         papers=[('Mahlein et al. (2019)', 'Fusarium head blight; a water index from hyperspectral images responded from 3 days after inoculation, thermal and fluorescence parameters from 5 days.', 'Earliest responding feature per sensor.'),
+         papers=[('Mahlein et al. (2019)', 'Fusarium head blight under controlled conditions; the pigment-specific simple ratios PSSRa and PSSRb from hyperspectral images separated infected from non-inoculated spikelets 3 days after inoculation; thermal temperature differences and the maximal fluorescence yield (Fm) from 5 days.', 'Earliest responding feature per sensor.'),
                  ('Zarco-Tejada et al. (2018)', 'Xylella; traits that changed before visual symptoms.', 'Earliest responding traits.')])
 
     h2('Activity 1.9 – Weather, plot microclimate and disease progress (epidemiological analysis)')

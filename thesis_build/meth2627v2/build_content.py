@@ -1,9 +1,9 @@
 """Build the 2026-27 methodology: python3 g_figs.py && python3 build_content.py && NODE_PATH=/opt/node22/lib/node_modules node chair_build.js && python3 ../satmet/to_pdf.py <docx> <pdf>"""
 import json, os, re
-import dsl, c_lib, c1_front, c2_field, c3_uav, c4_obj1, c5_obj2, c6_obj3, c6b_staghead, c7_leaf, c7b_link, c8_end
+import dsl, c_lib, c1_front, c2_field, c3_uav, c4_obj1, c5_obj2, c6_obj3, c6b_staghead, c7_leaf, c7b_link, c7c_pot, c8_end
 from extra_refs import EXTRA
 HERE = os.path.dirname(os.path.abspath(__file__))
-for m in (c1_front, c2_field, c3_uav, c4_obj1, c5_obj2, c6_obj3, c6b_staghead, c7_leaf, c7b_link, c8_end): m.add()
+for m in (c1_front, c2_field, c3_uav, c4_obj1, c5_obj2, c6_obj3, c6b_staghead, c7_leaf, c7b_link, c7c_pot, c8_end): m.add()
 
 # position of every step in the analysis (previous and next step)
 codes = [(c, t) for _, c, t in c_lib.STEPS]
@@ -66,7 +66,7 @@ CONF = set()
 def mark(r):
     parts = [x.strip() for x in r.split(';')]
     return '; '.join(('✓ ' if p in FULL else ('! ' if p in CONF else '○ ')) + p for p in parts)
-dsl.h1('15. Cross-check of every step against its references')
+dsl.h1('16. Cross-check of every step against its references')
 dsl.p('Every step was checked against the disease papers in its table. ✓ = the paper\'s description was checked in the full text during this revision (including the PDFs supplied for Chattopadhyay et al. (2011), Conn et al. (1990), Mishra et al. (2009), Zhang et al. (2014a), Liu et al. (2024), Bijlwan et al. (2025), Feng et al. (2022), Ruan et al. (2022), Zhu et al. (2017), Lv et al. (2023), Calderón et al. (2014), Oerke et al. (2006), Zarco-Tejada et al. (2018), Tian et al. (2021), Mandal et al. (2023), Chen et al. (2023), Mahlein et al. (2013), Mustafa et al. (2023), Maimaitijiang et al. (2020), Shafiee et al. (2021), Bohnenkamp et al. (2019, 2021), Huang et al. (2020), Calderón et al. (2013), Zhang et al. (2012), Krishna et al. (2014), Mahlein et al. (2019), Deng et al. (2024), Yu et al. (2025), Abdulridha et al. (2023), Nguyen et al. (2023), Cross et al. (2024), Selvaprakash et al. (2026), Terentev et al. (2023), Gold et al. (2020), Zhang et al. (2024) and Martínez-Martínez et al. (2018)); ○ = description taken from the paper as read for the earlier methodology documents (abstract and methods), full text not re-checked in this revision.')
 rows = [['Step', 'Title', 'Disease papers and check status']] + [[c, t, '\n'.join(mark(r) for r in refs)] for c, t, refs in c_lib.PAPERS]
 dsl.tab('crosscheck', rows=rows, caption='Cross-check of the references of every step.', widths=[900, 3300, 5400], size=15, nokeep=True)

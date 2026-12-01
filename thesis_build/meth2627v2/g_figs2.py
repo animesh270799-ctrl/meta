@@ -168,4 +168,137 @@ fig.subplots_adjust(wspace=0.12, bottom=0.2); fig.canvas.draw()
 y0 = axs[0].get_position().y0
 fig.legend(handles=leg, loc='upper center', ncol=3, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, y0 - 0.09))
 save(fig, 'g15_mask_transfer.png')
+
+# ---------------- Part N (net-house pot study) figures
+from matplotlib.patches import Rectangle, Ellipse, Polygon as MPoly, Circle, FancyArrowPatch
+# g16 set-up
+fig, axs = plt.subplots(1, 3, figsize=(15, 5.2), gridspec_kw={'width_ratios': [1.15, 1.2, 1]})
+ax = axs[0]; ax.set_xlim(0, 10); ax.set_ylim(0, 7); ax.axis('off'); ax.set_aspect('equal')
+ax.add_patch(MPoly([[0.6, 0.8], [9.4, 0.8], [9.4, 4.6], [5, 6.2], [0.6, 4.6]], closed=True, fc='#DCEBF7', ec='#2E75B6', lw=1.5, alpha=0.6))
+for i in range(6):
+    x = 1.3 + i * 1.35
+    ax.add_patch(MPoly([[x - 0.45, 0.8], [x + 0.45, 0.8], [x + 0.55, 1.6], [x - 0.55, 1.6]], closed=True, fc='#B5651D', ec='k', lw=0.6))
+    for dx in (-0.22, 0.22):
+        ax.plot([x + dx, x + dx], [1.6, 2.6], color='#2E7D32', lw=1.5)
+        for yy, ww in ((2.2, 0.55), (2.7, 0.45)):
+            ax.add_patch(Ellipse((x + dx, yy), ww, 0.22, angle=25 if dx < 0 else -25, fc='#43A047', ec='none'))
+ax.add_patch(Rectangle((8.4, 2.6), 0.6, 0.45, fc='#FFF59D', ec='k', lw=0.6)); ax.text(8.7, 3.25, 'T/RH\nlogger', ha='center', fontsize=7.5)
+ax.text(5, 5.0, 'transparent polythene tent on a frame', ha='center', fontsize=9, color='#1F4E79')
+ax.text(5, 0.25, '36 inoculated pots (2 plants each): RH > 90% for 72 h after spraying,\nthen closed every night until 18 DAI; 12 mock pots in a second tent', ha='center', fontsize=8.3)
+ax.set_title('(a) Step N2 – high humidity after inoculation', fontsize=10)
+ax = axs[1]; ax.set_xlim(0, 10); ax.set_ylim(0, 8); ax.axis('off'); ax.set_aspect('equal')
+ax.add_patch(Rectangle((0.3, 0.4), 9.4, 0.25, fc='#222', ec='none')); ax.text(8.2, 0.05, 'black matte cloth', fontsize=7.5, ha='center')
+ax.add_patch(MPoly([[4.2, 0.65], [5.8, 0.65], [6.0, 1.8], [4.0, 1.8]], closed=True, fc='#B5651D', ec='k', lw=0.8))
+for dx in (-0.45, 0.45):
+    ax.plot([5 + dx, 5 + dx], [1.8, 3.4], color='#2E7D32', lw=2)
+    for yy, ww, a in ((2.4, 1.0, 20), (3.0, 0.9, -20), (3.45, 0.7, 10)):
+        ax.add_patch(Ellipse((5 + dx, yy), ww, 0.3, angle=a if dx < 0 else -a, fc='#43A047', ec='none'))
+ax.plot([1.0, 1.0], [0.65, 6.6], color='#555', lw=3); ax.plot([1.0, 5.6], [6.6, 6.6], color='#555', lw=3)
+for i, (lab, c) in enumerate((('RGB', '#9E9E9E'), ('MX', '#1565C0'), ('TIR', '#C62828'))):
+    ax.add_patch(Rectangle((4.15 + i * 0.55, 6.05), 0.48, 0.5, fc=c, ec='k', lw=0.6)); ax.text(4.39 + i * 0.55, 5.8, lab, ha='center', fontsize=7)
+ax.annotate('', xy=(6.6, 3.6), xytext=(6.6, 6.05), arrowprops=dict(arrowstyle='<->', lw=1.2))
+ax.text(6.75, 4.8, '1.0 m from lens\nto canopy top\n(raised as the\nplants grow)', fontsize=8, va='center')
+ax.plot([4.2, 5.8], [3.6, 3.6], ls=':', color='k', lw=0.8)
+ax.add_patch(Rectangle((1.8, 0.66), 0.8, 0.12, fc='#EEEEEE', ec='k', lw=0.6)); ax.text(2.2, 0.95, 'reflectance\npanel', ha='center', fontsize=7)
+ax.add_patch(Rectangle((7.0, 0.66), 0.7, 0.12, fc='#9E9E9E', ec='k', lw=0.6)); ax.text(7.35, 0.95, 'grey card', ha='center', fontsize=7)
+ax.text(1.15, 7.0, 'stand with horizontal boom; cameras point straight down', fontsize=8)
+ax.set_title('(b) Step N4 – imaging the pot from above', fontsize=10)
+ax = axs[2]; ax.set_xlim(0, 10); ax.set_ylim(0, 10); ax.axis('off'); ax.set_aspect('equal')
+ax.add_patch(Rectangle((0.5, 0.5), 9, 9, fc='#222', ec='none'))
+ax.add_patch(Rectangle((1.2, 1.2), 7.6, 7.6, fill=False, ec='#FFD54F', lw=1.2, ls='--')); ax.text(5, 9.0, 'camera footprint (about 0.8 × 0.8 m)', ha='center', fontsize=7.5, color='#FFD54F')
+ax.add_patch(Circle((5, 5), 2.4, fc='#8D6E63', ec='#5D4037', lw=3))
+rng = np.random.default_rng(3)
+for cx, cy in ((4.1, 5.2), (5.9, 4.8)):
+    for k in range(7):
+        a = rng.uniform(0, 2 * np.pi); r = rng.uniform(0.6, 1.4)
+        ax.add_patch(Ellipse((cx + r * np.cos(a), cy + r * np.sin(a)), 1.4, 0.55, angle=np.degrees(a), fc='#43A047', ec='#2E7D32', lw=0.4))
+for (x, y) in ((1.6, 1.6), (8.0, 1.6), (1.6, 8.0), (8.0, 8.0)):
+    ax.add_patch(Rectangle((x, y), 0.45, 0.45, fc='#CFD8DC', ec='k', lw=0.6))
+ax.text(5, 1.75, 'aluminium markers in the four corners', ha='center', fontsize=7.5, color='w')
+ax.add_patch(Rectangle((6.9, 7.2), 0.9, 0.6, fc='#EEEEEE', ec='k', lw=0.5)); ax.text(7.35, 6.9, 'panel', ha='center', fontsize=7, color='w')
+ax.set_title('(c) Top view of one image (2 plants)', fontsize=10)
+fig.tight_layout(); save(fig, 'g16_pot_setup.png')
+
+# g17 processing of one pot image (synthetic)
+n = 400; px = 0.07   # cm per MX pixel at 1 m (about 0.7 mm)
+yy, xx = np.mgrid[0:n, 0:n] * px
+cx, cy = n * px / 2, n * px / 2
+R = np.full((n, n), 0.04); N = np.full((n, n), 0.05)
+rr = np.hypot(xx - cx, yy - cy)
+pot = rr < 13.0; soil = rr < 11.8
+R[pot] = 0.25; N[pot] = 0.32; R[soil] = 0.20; N[soil] = 0.30
+leaf = np.zeros((n, n), bool); diseased = np.zeros((n, n), bool)
+rng = np.random.default_rng(5)
+for (pxc, pyc) in ((cx - 4, cy + 1.5), (cx + 4, cy - 1.5)):
+    for k in range(8):
+        a = rng.uniform(0, 2 * np.pi); r = rng.uniform(2.0, 5.5); L_, W_ = rng.uniform(4.5, 6.5), rng.uniform(1.8, 2.6)
+        ex, ey = pxc + r * np.cos(a), pyc + r * np.sin(a)
+        u = (xx - ex) * np.cos(a) + (yy - ey) * np.sin(a); v = -(xx - ex) * np.sin(a) + (yy - ey) * np.cos(a)
+        m = (u / (L_ / 2)) ** 2 + (v / (W_ / 2)) ** 2 <= 1
+        leaf |= m
+        if k % 3 == 0: diseased |= m
+R[leaf] = 0.05; N[leaf] = 0.45
+spots = np.zeros((n, n), bool)
+idx = np.argwhere(diseased)
+for (i, j) in idx[rng.choice(len(idx), 60, replace=False)]:
+    spots |= np.hypot(xx - j * px, yy - i * px) < rng.uniform(0.05, 0.12)
+spots &= leaf
+R[spots] = 0.35; N[spots] = 0.40
+for (mx, my) in ((1.0, 1.0), (n * px - 2.0, 1.0), (1.0, n * px - 2.0), (n * px - 2.0, n * px - 2.0)):
+    mk = (xx > mx) & (xx < mx + 1.0) & (yy > my) & (yy < my + 1.0); R[mk] = 0.8; N[mk] = 0.8
+R += rng.normal(0, 0.006, R.shape); N += rng.normal(0, 0.006, N.shape)
+osavi = 1.16 * (N - R) / (N + R + 0.16)
+def otsu(v, bins=256):
+    h, e = np.histogram(v, bins=bins); c = (e[:-1] + e[1:]) / 2; w = np.cumsum(h); mu = np.cumsum(h * c); mt = mu[-1]
+    wb = w[:-1]; wf = w[-1] - wb; mb = mu[:-1] / np.maximum(wb, 1); mf = (mt - mu[:-1]) / np.maximum(wf, 1)
+    return c[np.argmax(wb * wf * (mb - mf) ** 2)]
+thr = otsu(osavi); mask0 = osavi > thr
+lab, nlab = ndimage.label(~mask0)
+sizes = ndimage.sum(np.ones_like(lab), lab, range(1, nlab + 1))
+small = np.isin(lab, np.where(sizes * (px * 10) ** 2 <= 25)[0] + 1)
+mask = mask0 | small
+rgb = np.zeros((n, n, 3)); rgb[...] = (0.08, 0.08, 0.08)
+rgb[pot] = (0.45, 0.30, 0.20); rgb[soil] = (0.40, 0.30, 0.22); rgb[leaf] = (0.25, 0.55, 0.20); rgb[diseased & leaf] = (0.40, 0.58, 0.22); rgb[spots] = (0.95, 0.95, 0.90)
+for (mx, my) in ((1.0, 1.0), (n * px - 2.0, 1.0), (1.0, n * px - 2.0), (n * px - 2.0, n * px - 2.0)):
+    mk = (xx > mx) & (xx < mx + 1.0) & (yy > my) & (yy < my + 1.0); rgb[mk] = (0.85, 0.85, 0.88)
+T = np.full((n, n), 31.0); T[pot] = 24.5; T[soil] = 26.0; T[leaf] = 18.6; T[diseased & leaf] = 19.4
+T += rng.normal(0, 0.15, T.shape); T = T[::2, ::2]
+fig, axs = plt.subplots(1, 5, figsize=(17, 4.2))
+axs[0].imshow(rgb, origin='lower'); axs[0].set_title('(1) RGB image of a pot\n(white pustules on some leaves)', fontsize=9)
+im = axs[1].imshow(osavi, origin='lower', cmap='RdYlGn', vmin=-0.1, vmax=0.8); axs[1].set_title('(2) OSAVI from the calibrated\nMX bands (840, 668 nm)', fontsize=9)
+plt.colorbar(im, ax=axs[1], fraction=0.046, pad=0.02)
+show = np.zeros((n, n, 3)); show[mask0] = (1, 1, 1); show[small & ~mask0] = (1.0, 0.55, 0.1)
+axs[2].imshow(show, origin='lower'); axs[2].set_title('(3) Otsu threshold (OSAVI > %.2f): crop = white;\nfilled small holes (pustules, spots) = orange' % thr, fontsize=9)
+im = axs[3].imshow(T, origin='lower', cmap='inferno', vmin=15, vmax=32)
+er = ndimage.binary_erosion(mask[::2, ::2], iterations=1)
+axs[3].contour(er.astype(float), levels=[0.5], colors='c', linewidths=0.7)
+plt.colorbar(im, ax=axs[3], fraction=0.046, pad=0.02); axs[3].set_title('(4) Thermal image (°C) with the\nmask moved in by the inner buffer (cyan)', fontsize=9)
+mv = lambda a: float(np.mean(a[mask]))
+txt = ('(5) One row per pot and date\n(illustrative numbers)\n\n'
+       'pot P07, 25 DAI, DI = 18%%\n'
+       'crop pixels: %d\n'
+       'OSAVI mean: %.2f\n'
+       'NDRE mean: 0.29\n'
+       'ExG mean: 0.21\n'
+       'Tc mean: %.1f °C\n'
+       'CTD = Tc − Ta: −2.4 °C\n'
+       'ASD pot spectrum: mean of 12\nleaf readings') % (mask.sum(), mv(osavi), float(np.mean(T[er])))
+axs[4].axis('off'); axs[4].text(0.02, 0.98, txt, va='top', fontsize=9.5, family='monospace')
+for a in axs[:4]: a.set_xticks([]); a.set_yticks([])
+fig.tight_layout(); save(fig, 'g17_pot_processing.png')
+
+# g18 Part N chain
+fig, ax = plt.subplots(figsize=(13, 5.6)); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis('off')
+NC = '#E8F5E9'
+rows = [['N1 Pots and\ntreatments', 'N2 Inoculation,\npolythene tent', 'N3 Dates and order\nof work', 'N4 RGB, MX, thermal\nimages from above', 'N5 Leaf grades,\npot DI, labels', 'N6 ASD leaf\nspectra → pot', 'N7 Physiology\n(4 dates)'],
+        ['N8 Calibration', 'N9 Band alignment,\nco-registration', 'N10 Crop mask\n(OSAVI + Otsu)', 'N11 Pot features\n(crop-mask means)', 'N12 Split by pot,\nscaling'],
+        ['N13 Objective 1:\ncharacterisation,\nselection', 'N14 Objective 2:\ndetection, grades,\nDI, fusion', 'N15 Objective 3:\npre-symptomatic', 'N16 Physiology\nestimation', 'N17 Pot vs field\ncomparison']]
+for r, items in enumerate(rows):
+    y = 72 - r * 31; wbox = 12.6 if r == 0 else 17.5; gap = 13.9 if r == 0 else 19.5
+    for i, t in enumerate(items):
+        x = 1 + i * gap
+        boxes(ax, [(x, y, wbox, 20, t, NC)], fs=8.3)
+        if i: arrow(ax, (x - (gap - wbox) + 0.2, y + 10), (x - 0.2, y + 10))
+arrow(ax, (95, 72), (10, 61.5)); arrow(ax, (85, 41), (10, 30.5))
+save(fig, 'g18_pot_chain.png')
 print('figures written')

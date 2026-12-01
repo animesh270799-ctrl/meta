@@ -11,7 +11,7 @@ def add():
     B.append(dict(t='toc'))
 
     h1('How to use this document')
-    nl('**Follow the parts in order:** A (field and data collection) → **Part I, UAV:** B (image processing) → C (features) → D (split and normalisation) → Objectives 1, 2 and 3 → **Part II, ASD:** Part L (leaf spectra) → **Part III:** Part K (link of leaf and canopy). Stagheads are analysed separately at plot level in Part S. The master checklist (Chapter 1) lists every step.',
+    nl('**Follow the parts in order:** A (field and data collection) → **Part I, UAV:** B (image processing) → C (features) → D (split and normalisation) → Objectives 1, 2 and 3 → **Part II, ASD:** Part L (leaf spectra) → **Part III:** Part K (link of leaf and canopy). Stagheads are analysed separately at plot level in Part S. The net-house pot study (RGB, multispectral and thermal images of each pot and ASD leaf spectra) follows the same three objectives in Part N. The master checklist (Chapter 1) lists every step.',
        '**Each step has one card** with the same rows: concept (what); why (justification); position in the analysis (previous and next step); samples used; settings; what the papers did; how I follow the papers; how to do it with my data (numbered actions); checks to tick; output → next step; notes and alternatives; interview question → answer; references.',
        '**Tick every box** under "Check before the next step" before moving on.',
        '**Nothing is decided after seeing the test plots.** The 15 test plots are fixed before the first flight and used once, at the end of each objective.',
@@ -23,7 +23,8 @@ def add():
             ['FD', 'first derivative', 'SFFS', 'sequential floating forward selection'], ['GLCM', 'grey-level co-occurrence matrix', 'SHAP', 'Shapley additive explanations'],
             ['HS, MS, RGB, TIR', 'hyperspectral, multispectral, red–green–blue, thermal cameras', 'SVM / SVR', 'support vector machine / regression'],
             ['k-NN', 'k-nearest neighbours', 'TTFI', 'Tri-band Texture Fusion Index'], ['mRMR', 'minimum redundancy maximum relevance', 'VI', 'selected vegetation indices'],
-            ['NDSI', 'normalised difference spectral index', 'VIF', 'variance inflation factor'], ['NDVI', 'normalised difference vegetation index', 'WRI', 'White Rust Index']]
+            ['NDSI', 'normalised difference spectral index', 'VIF', 'variance inflation factor'], ['NDVI', 'normalised difference vegetation index', 'WRI', 'White Rust Index'],
+            ['MX', 'MicaSense RedEdge-MX multispectral camera', 'OSAVI', 'optimised soil-adjusted vegetation index']]
     tab('abbr', rows=rows, caption='Abbreviations.', widths=[1500, 3300, 1500, 3300], size=16)
 
     h1('1. Objectives, design and data')
@@ -73,7 +74,7 @@ def add():
             ['11', 'Weather', 'daily Tmax, Tmin, RH I, RH II, rainfall, fog, sunshine (and hourly RH and leaf wetness if recorded) from the IARI observatory, 19 Nov 2026 – 31 Mar 2027 (date-level analysis; not a model input)', 'daily', '≈ 130 days', 'A6, 1.1.3, 1.9.2–1.9.3'],
             ['12', 'Biochemical and biophysical parameters', '10 parameters of the designated subplot; LI-6400 files', '4 dates', '48 per parameter and date', 'A7, 1.7'],
             ['13', 'Bharatpur test data', 'images of the 4 cameras, quadrat positions (RTK), scoring sheets (5 plants per quadrat), covariates, local weather', '2–3 dates', '≥ 300 quadrat-dates', 'A8, 2.11'],
-            ['14', 'Glasshouse data', 'pot plan, inoculation record, 0–9 leaf grades (Mayee and Datar, 1986), ASD spectra', '2, 5, 8, 11 DAI, then weekly', '48 pots', 'A9'],
+            ['14', 'Net-house pot data', 'pot plan, inoculation and tent logger record; RGB, MX and thermal images of each pot (1.0 m above the canopy); ASD readings of 6 leaves per pot; 0–9 leaf grades (Mayee and Datar, 1986); physiology on 4 dates', '10 dates (−1 to 46 DAI)', '48 pots (96 plants)', 'A9, N1–N17'],
             ['15', 'Tables made during the analysis', 'crop-mask subplot means of each camera; feature tables; leaf table; split file (test plots); inner folds and validation plots', 'after Parts B–D', '–', 'all later steps']]
     tab('datasets_needed', rows=rows, caption='Data sets needed for the whole analysis.', widths=[500, 1800, 3500, 1300, 1400, 1100], size=15)
     h2('1.5 Rules that hold in every step')
@@ -161,6 +162,7 @@ def add():
             ['Validation', 'described in several steps', 'one table of all validation types with their training and checking data (D7)', 'Hastie et al. (2009); Roberts et al. (2017)'],
             ['Redundancy filter between features', '|r| ≥ 0.95 (no reference)', 'Pearson or Spearman |r| > 0.9 marks a redundant pair; one feature per cluster kept (Steps 1.4.1, 1.5.1, 1.6.2–1.6.4, L5.4)', 'Nitu et al. (2025)'],
             ['Staghead', 'not analysed separately', 'Part S: plot-level staghead incidence and severity from flowering, inflorescence features (staghead pixel fraction, RGB colour and texture), models, calendar and crop baseline, weather', 'Ram and Awasthi (2018); Chattopadhyay et al. (2011); Huang et al. (2020)'],
+            ['Pot study', 'glasshouse pots with droplet inoculation and ASD leaf spectra only (Step A9)', 'Part N: net-house pots (36 inoculated, 12 mock; 2 plants each) sprayed like the field and kept under polythene; RGB, MX and thermal images of each pot from 1.0 m above the canopy, ASD leaf spectra, crop mask (OSAVI + Otsu, small holes filled), crop-mask averages, the three objectives and physiology estimation (N1–N17)', 'Veys et al. (2019); Mahlein et al. (2019); Baranowski et al. (2015); Mishra et al. (2009); Maimaitijiang et al. (2017)'],
             ['Pre-symptomatic labels', 'later-infected = inoculated subplot with DI > 0 on any later date', 'four groups (healthy; later-infected with first pustules on 12 or 19 DAI; late-infected left out; never infected for the spray check), both leaf surfaces checked, and confirmation leaves checked by microscope and moist box on 2, 5 and 8 DAI (A3, A3.1, A5)', 'Tian et al. (2021); Lv et al. (2023); Bohnenkamp et al. (2021); Zhang et al. (2024); Chou et al. (2000)'],
             ['Model-level fusion', 'not used', 'Step 2.5.1: one model per camera combined by majority voting, soft voting and stacking; compared with feature-level and intermediate fusion', 'Feng et al. (2020); Fei et al. (2023); Ouhami et al. (2021)'],
             ['Continuum removal', 'not used', 'continuum-removed spectra and absorption-feature parameters (band depth, position, area) for the UAV hyperspectral camera (C1.1, 1.1.4) and the ASD leaves (L4, L5.1); parameters join the index group', 'Shukla et al. (2023); Kokaly and Clark (1999)'],

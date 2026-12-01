@@ -9,7 +9,7 @@ def add():
     step('3.1', 'Pre-symptomatic samples and labels', part=P,
          what='Each pre-symptomatic subplot gets one of the four groups of Step A5: (1) healthy, (2) later-infected (first pustules on 12 or 19 DAI), (3) late-infected (first pustules on 26 DAI or later) and (4) never infected. Groups 1 and 2 are modelled; group 3 is left out; group 4 is used only in the spray-effect check (Step 1.8.0).',
          why='Before symptoms the label cannot be seen; it comes from the later status of the same subplot (Tian et al., 2021; Lv et al., 2023). The 19-DAI limit keeps out subplots that may have been infected after the pre-symptomatic flights, and the confirmation leaves (Step A3.1) show whether the plots carried the pathogen on the flight days.',
-         do=['(1) Read the DI of every subplot on all post-symptomatic dates.', '(2) Put each subplot in group 1, 2, 3 or 4 (table of Step A5).', '(3) Remove the subplots of any healthy plot that was positive in Step A3.1.', '(4) Count groups 1 and 2 in the training and test plots for each date (396 and 180 are the maximum numbers).'],
+         do=['Read the DI of every subplot on all post-symptomatic dates.', 'Put each subplot in group 1, 2, 3 or 4 (table of Step A5).', 'Remove the subplots of any healthy plot that was positive in Step A3.1.', 'Count groups 1 and 2 in the training and test plots for each date (396 and 180 are the maximum numbers).'],
          check=['Label table per date.'],
          out='Pre-symptomatic labels → 3.2.',
          papers=[('Zhu et al. (2017)', 'Tobacco mosaic virus; inoculated and healthy leaves imaged 2, 4 and 6 days after inoculation, before visible symptoms.', 'Early-date samples of infected and healthy plants; here infection is confirmed by later symptoms.'),

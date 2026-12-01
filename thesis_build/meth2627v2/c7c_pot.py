@@ -1,0 +1,303 @@
+from c_lib import *
+
+
+def add():
+    h1('12. Part N – Net-house pot study (RGB, multispectral, thermal images and ASD leaf spectra)')
+    p('Part N repeats the three objectives in pots under controlled conditions, so that the disease can be confirmed and the sensor responses can be checked without field variation. '
+      '36 inoculated pots and 12 mock-inoculated pots (2 plants each) are kept at high humidity under polythene after inoculation. On 10 dates every pot is imaged from above with the RGB, multispectral (MX) and thermal cameras at a fixed height above the canopy, and its graded leaves are measured with the ASD spectroradiometer (point readings instead of hyperspectral images). '
+      'The crop is masked in every image and each feature is averaged over the crop pixels of the pot – the overall change of the pot is used, single spots are not detected. '
+      'The steps follow the field and UAV chapters and refer to them where the method is the same; the pot is the sample unit and the split is by pot.')
+    myfig('potchain', 'g18_pot_chain.png', 'Steps of Part N (net-house pot study).')
+    P = 'N Pot study'
+
+    # ---------------------------------------------------------------- data collection
+    h2('N-I. Data collection in the net house')
+    step('N1', 'Pots, treatments and plants', part=P,
+         what='The 12 treatments of the field (4 sowing dates × 3 varieties) are grown in pots in the net house: 3 inoculated pots (R1–R3) and 1 mock-inoculated (healthy) pot per treatment, 48 pots with 2 plants each (96 plants).',
+         why='The same treatments as the field let the pot and field results be compared (Step N17); the mock pots give the healthy reference of every treatment and date.',
+         do=['Sow on 23 November, 30 November, 7 December and 14 December 2026, 3 varieties per date (as Step A9), in pots of the same size and soil mix.',
+             'Thin to 2 plants per pot about 2 weeks after sowing.',
+             'Number the pots P01–P48 and write treatment, replication (R1, R2, R3 or healthy) and pot number on a label.',
+             'Place the 36 inoculated pots in one compartment and the 12 healthy pots in a separate compartment (no contact with inoculum); arrange the pots of each compartment in a random order once and keep these positions.',
+             'Give all pots the same irrigation and fertiliser; do not spray any fungicide on any pot.'],
+         settings=['48 pots × 2 plants; 36 inoculated + 12 healthy; random positions inside each compartment.'],
+         check=['48 labelled pots with 2 plants each.', 'Pot plan (number, treatment, replication, position) written down.'],
+         out='Pot plan → N2–N17.',
+         alt='Without fungicide the inoculated and healthy pots differ only by the inoculum (in the field the healthy plots need fungicide because of natural infection, Step A1.2). If a healthy pot shows pustules, it is left out of the healthy group (Step N5).',
+         q='Why 2 plants per pot and a separate compartment for healthy pots? → Two plants give enough leaves for grading and ASD while one image covers the whole pot; the separate compartment keeps spores away from the healthy pots, as inoculated and uninoculated control plants were kept apart in the pot studies of Mishra et al. (2009) and Veys et al. (2019).',
+         papers=[('Mishra et al. (2009)', 'White rust of Indian mustard: potted seedlings of six ~~Brassica juncea~~ genotypes inoculated with ~~Albugo candida~~, with uninoculated control plants.', 'Inoculated and uninoculated potted plants of the same host and pathogen.'),
+                 ('Veys et al. (2019)', 'Light leaf spot of oilseed rape: 18 inoculated and 5 mock-inoculated plants grown in pots and imaged from 3 to 31 days after inoculation.', 'Inoculated and mock pots imaged over time.'),
+                 ('Baranowski et al. (2015)', 'Oilseed rape grown in 7 × 7 cm pots (four replicates of 14 pots, one plant per pot) and inoculated with ~~Alternaria~~ species; control plants kept for comparison.', 'Replicated pots of a ~~Brassica~~ crop for sensor measurements.')])
+    rows = [['Group', 'Pots', 'Plants', 'Treatment', 'Compartment'],
+            ['Inoculated R1', '12 (one per treatment)', '24', 'spore suspension', 'inoculated'],
+            ['Inoculated R2', '12', '24', 'spore suspension', 'inoculated'],
+            ['Inoculated R3', '12', '24', 'spore suspension', 'inoculated'],
+            ['Healthy (mock)', '12', '24', 'water spray', 'separate']]
+    tab('potplan', rows=rows, caption='Pot plan of the net-house study (12 treatments = 4 sowing dates × 3 varieties).', widths=[2000, 2200, 1100, 2100, 2200], size=16)
+
+    step('N2', 'Inoculation and high humidity under polythene', part=P,
+         what='On 4 January 2027 both leaf surfaces of the plants in the 36 inoculated pots are sprayed with the same zoosporangial suspension as the field; the healthy pots are sprayed with water. Each group is then covered with a transparent polythene tent to keep the humidity high so that infection succeeds.',
+         why='~~A. candida~~ needs free water and high humidity to infect; keeping the pots at high humidity confirms the disease. Spraying the whole plants (as in the field, Step A1.1) infects the leaves seen by the cameras, and the mock pots get the same tent so that humidity does not differ between the groups.',
+         do=['Prepare the suspension as in Step A1.1 (Delhi isolate, 1.5 × 10^{5} zoosporangia mL^{−1}, kept cool for 4 h for zoospore release; Pandey et al., 2013).',
+             'In the late afternoon spray both leaf surfaces of both plants of every inoculated pot to run-off; spray the healthy pots with water in their own compartment.',
+             'Immediately cover each group with a transparent polythene tent on a frame (the sheet must not touch the leaves).',
+             'Keep the tents closed for 72 h (RH > 90%, about 16–20 °C).',
+             'From day 4 to 18 DAI close the tents every evening and open them every morning (high humidity and dew at night).',
+             'Put a temperature and RH logger (every 30 min) in each tent; write down spray time, suspension count, temperature and RH.'],
+         settings=['Spray to run-off; tents closed 72 h, then every night until 18 DAI; logger every 30 min – tent schedule after 72 h is a choice of this study.'],
+         check=['Suspension count and zoospore release recorded.', 'Logger shows RH > 90% during the first 72 h in both tents.', 'Pustules on the inoculated pots by 18 DAI (if not, re-inoculate as in Step A1.1).'],
+         out='Inoculated and mock pots → N3–N5.',
+         alt='If pustules appear on fewer than half of the inoculated pots by 18 DAI, the inoculation is repeated and the DAI counted from the new date (as Step A1.1).',
+         q='Why polythene for 72 h? → White rust infection needs high humidity: inoculated mustard plants were kept at 80–90% RH and 19 °C for 3 days (Mishra et al., 2009) or above 90% RH for 72 h (Dev et al., 2019), and oilseed rape plants under plastic hoods for 72 h (Baranowski et al., 2015).',
+         papers=[('Mishra et al. (2009)', 'After inoculation the plants were kept in a humid chamber at 80–90% RH and 19 °C for 3 days; incubation period 10–13 days.', 'High humidity for 3 days after inoculation.'),
+                 ('Dev et al. (2019)', 'After inoculation the plants were kept in a propagator box in the dark for 72 h at > 90% RH and 18 ± 2 °C, then at > 80% RH; disease appeared 10–15 days after inoculation.', 'RH > 90% for 72 h; symptoms expected about 10–15 DAI.'),
+                 ('Baranowski et al. (2015)', 'Oilseed rape sprayed with spore suspensions; relative humidity raised to 85% for 72 h by covering the plants with plastic hoods.', 'Spray inoculation and a plastic cover for 72 h.'),
+                 ('Veys et al. (2019)', 'Oilseed rape sprayed with the spore suspension over the whole leaf surface until run-off; mock plants sprayed with water; plants covered with plastic lids for 48 h to keep leaf humidity above 90%.', 'Spray to run-off, mock spray and a humid cover.'),
+                 ('Pandey et al. (2013)', 'Zoosporangial suspension kept cool so that zoospores are released before inoculation; incubation period 4–9 days and latent period 9–12 days.', 'Same suspension preparation as the field.')])
+
+    step('N3', 'Data-collection dates and the order of work on each date', part=P,
+         what='The pots are measured on 10 dates: the day before inoculation (baseline), three pre-symptomatic dates (2, 5, 8 DAI) and six post-symptomatic dates (11–46 DAI). On each date the work is done in the same order.',
+         why='A fixed order keeps the measurements comparable: images first (leaves undisturbed), then ASD, then grading (leaves are turned over), then destructive samples.',
+         do=['Open the tents at least 1 h before imaging so that the leaves are dry.',
+             '09:00–10:45 h (physiology dates only): gas exchange on leaf L3 of plant 1 (Step N7).',
+             '11:00–13:00 h: RGB, MX and thermal images of every pot in the same pot order (Step N4).',
+             'ASD readings of the graded leaves (Step N6).',
+             'Leaf grading on both surfaces (Step N5).',
+             'Physiology dates only: leaf samples for the laboratory (Step N7).',
+             'Until 18 DAI: close the tents in the evening.'],
+         check=['All 48 pots measured on the date, in the fixed order.', 'Date sheet: start and end time, sky, air temperature and RH.'],
+         out='Date schedule → N4–N7.',
+         papers=[('Mahlein et al. (2019)', 'Fusarium head blight under controlled conditions: thermal, fluorescence and hyperspectral measurements made one after another on the same day; thermal imaging in the greenhouse from 8:00 to 9:30 am.', 'All sensors on the same day, at a fixed time and in a fixed order.'),
+                 ('Veys et al. (2019)', 'Plants scanned at 3, 6, 9, 12, 15, 18, 21, 24, 27 and 31 days after inoculation.', 'Repeated measurements every few days from inoculation.')])
+    rows = [['No.', 'Date', 'DAI', 'Stage', 'Images + ASD + grading', 'Physiology'],
+            ['0', '3 Jan 2027', '−1', 'baseline', '✓', ''], ['1', '6 Jan', '2', 'pre-symptomatic', '✓', ''], ['2', '9 Jan', '5', 'pre-symptomatic', '✓', ''],
+            ['3', '12 Jan', '8', 'pre-symptomatic', '✓', '✓'], ['4', '15 Jan', '11', 'post-symptomatic', '✓', ''], ['5', '22 Jan', '18', 'post-symptomatic', '✓', '✓'],
+            ['6', '29 Jan', '25', 'post-symptomatic', '✓', ''], ['7', '5 Feb', '32', 'post-symptomatic', '✓', '✓'], ['8', '12 Feb', '39', 'post-symptomatic', '✓', ''],
+            ['9', '19 Feb', '46', 'post-symptomatic', '✓', '✓']]
+    tab('potdates', rows=rows, caption='The 10 measurement dates of the pot study (inoculation 4 January 2027).', widths=[700, 1500, 800, 2300, 2500, 1600], size=16)
+
+    step('N4', 'Imaging each pot from above (RGB, MX and thermal cameras)', part=P,
+         what='Each pot is photographed from directly above with the RGB, MicaSense RedEdge-MX and FLIR thermal cameras mounted together on a stand, with the lenses 1.0 m above the top of the canopy on every date.',
+         why='A fixed distance keeps the pixel size the same on all dates, so texture and other features stay comparable (texture depends on pixel size; Yue et al., 2019). A fixed black background and reference targets in every image make the images comparable between pots and dates.',
+         do=['Lay a black matte cotton cloth on the floor of the imaging spot (same cloth on every date) and put the pot in the middle.',
+             'Put the MX reflectance panel, a grey card and four aluminium-foil markers (corners of a fixed square around the pot) on the cloth, inside the camera view.',
+             'Raise the boom so that the lenses are 1.0 m above the highest leaf (measure with a ruler); point the cameras straight down over the pot centre. Pixel size is then about 0.3 mm (RGB), 0.7 mm (MX) and 1.3 mm (thermal).',
+             'Switch the thermal camera on 15 min before the first image; set emissivity 0.98.',
+             'Take one image with each camera; RGB with fixed exposure and white balance on all dates.',
+             'Image the panel alone at the start, after every 12 pots and at the end; record air temperature and RH at canopy height at the same times.',
+             'File names: pot, date, camera.'],
+         settings=['Height 1.0 m above the canopy top; nadir view; black cloth background; panel, grey card and 4 markers in view; 11:00–13:00 h; emissivity 0.98.'],
+         check=['Three images per pot and date, sharp and with all markers visible.', 'Panel images at start, middle and end.', 'Height written down for every date.'],
+         out='Raw pot images → N8.',
+         alt='If light changes quickly under the net (passing clouds), image the panel more often; the thermal images are normalised with the air temperature and with the healthy pots of the same date (Step N11).',
+         q='Why a black background? → The background material changes the measured reflectance; a black background gave the most consistent results (Zhang et al., 2024), and it also separates easily from the plants in the crop mask (Step N10).',
+         papers=[('Veys et al. (2019)', 'Whole oilseed rape plants imaged from above with a multispectral imaging system; infection detected 12 days after inoculation, 13 days before visible symptoms.', 'Whole pot imaged from above.'),
+                 ('Baranowski et al. (2015)', 'Thermal camera held perpendicular to the leaves (0.6 m and 1.5 m); emissivity of the leaves 0.98; measurements at 21 °C and 70% RH.', 'Fixed distance, perpendicular view, emissivity 0.98, air conditions recorded.'),
+                 ('Zhang et al. (2024)', 'Tomato leaves imaged on different background materials: in the visible–near-infrared range the white and black backgrounds gave different reflectance; a black background is recommended for consistent results.', 'Same black background in every image.'),
+                 ('Yue et al. (2019)', 'UAV RGB textures depend on the ground resolution (1–30 cm) and on canopy cover.', 'Fixed distance so that pixel size and texture stay the same.'),
+                 ('Leinonen and Jones (2004)', 'Visible and thermal images registered with ground control points before the leaf area of the visible image was used on the thermal image.', 'Four markers in every image as control points (Step N9).')])
+    myfig('potsetup', 'g16_pot_setup.png', 'How the pot study is set up (schematic): (a) polythene tent after inoculation; (b) imaging stand with the three cameras 1.0 m above the canopy; (c) top view of one image with markers and panel.')
+
+    step('N5', 'Leaf grading, pot disease index and labels', part=P,
+         what='After the images and ASD readings, leaves L3, L5 and the lowest green leaf of both plants (6 leaves per pot) are graded on the 0–9 scale, both surfaces; the pot DI and the labels of the three tasks and of the pre-symptomatic groups are set.',
+         why='The pot DI is the reference of every pot model, computed with the same scale and formula as the field (Step A3), so that pot and field are comparable.',
+         do=['Grade the 6 leaves on the 0–9 scale of Mayee and Datar (1986); look at both surfaces with a 10× hand lens (blisters can appear first on the lower surface; Chou et al., 2000).',
+             'Pot DI = Σ(x × f) / (9 × Σf) × 100 (6 leaves).',
+             'Post-symptomatic dates (11–46 DAI): Task A = DI = 0 or > 0; Task B = DI class (limits of Step A3; merge classes with < 5% of samples); Task C = DI (%).',
+             'Pre-symptomatic dates (2, 5, 8 DAI): healthy = mock pot without pustules on any date; later-infected = inoculated pot without pustules on 2–8 DAI and with first pustules on 11 or 18 DAI; left out = inoculated pot without pustules by 18 DAI, and any mock pot with pustules.'],
+         check=['6 grades per pot and date.', 'Every pot-date has its labels; class counts tabulated.'],
+         out='Pot DI and labels → N11–N16.',
+         papers=[('Mishra et al. (2009)', 'White rust of Indian mustard: DI = sum of all numerical ratings × 100 / (maximum grade × number of leaves examined).', 'Same DI formula.'),
+                 ('Mayee and Datar (1986)', 'Phytopathometry: 0–9 rating scale of foliar diseases by the percentage of leaf area infected.', 'Same grading key as the field.'),
+                 ('Chou et al. (2000)', '~~Albugo candida~~ on ~~Arabidopsis~~: blisters visible on the lower surface 8 days after inoculation while the upper surface showed no symptoms.', 'Both surfaces graded.'),
+                 ('Tian et al. (2021)', 'Rice leaf blast: leaves that eventually showed stable lesions were labelled infected at the asymptomatic stage; leaves clean on all days were healthy.', 'Pre-symptomatic labels from later symptoms.'),
+                 ('Lv et al. (2023)', 'Southern corn leaf blight: inoculated leaves were infected samples if they finally showed stable lesions; control leaves clean on all days were healthy.', 'Same labelling rule.')])
+
+    step('N6', 'ASD leaf spectra of each pot', part=P,
+         what='The 6 graded leaves of each pot are measured with the ASD FieldSpec and its contact probe (2 readings per leaf); the mean of the 12 readings is the hyperspectral spectrum of the pot.',
+         why='The contact probe has its own light source, so the readings do not depend on the uneven light under the net; averaging the 12 readings gives the overall spectrum of the pot, like the crop-mask means of the cameras.',
+         do=['Same instrument settings and white-reference routine as the field (Step A4).',
+             'Two readings per leaf at fixed positions – the middle of the leaf on each side of the midrib – not aimed at pustules.',
+             'Same leaves as graded in Step N5 (L3, L5, LL of both plants).',
+             'Pre-process each reading as in Part L (Steps L1–L3: splice correction, Savitzky–Golay 11/2, 400–2400 nm).',
+             'Pot spectrum = mean of the 12 readings; keep the single readings with leaf code and grade.'],
+         check=['12 readings per pot and date; no saturated or noisy readings (Step L1 checks).'],
+         out='Pot spectra (hyperspectral group) → N11; leaf readings → comparison with Part L (N17).',
+         alt='An ASD bare-fibre reading from above the pot would give a canopy spectrum like the cameras, but it depends on the changing light under the net; the contact probe is used for stable readings.',
+         q='Why leaf readings and not a canopy reading for the pot? → The contact probe with its own light gives stable spectra under the net; leaf spectra of graded leaves were used to grade white rust and other diseases (Shukla et al., 2023; Chen et al., 2023).',
+         papers=[('Shukla et al. (2023)', 'Alternaria blight of mustard: ASD FieldSpec 4 leaf spectra of severity grades 0–4; noisy regions removed and Savitzky–Golay smoothing.', 'ASD leaf spectra of graded mustard leaves.'),
+                 ('Chen et al. (2023)', 'Tobacco viruses: ASD FieldSpec 4 leaf spectra of graded leaves; Savitzky–Golay smoothing with a 5-point window and second-order polynomial.', 'ASD leaf spectra related to leaf grades.'),
+                 ('Gold et al. (2020)', 'Potato late and early blight: contact leaf spectra separated infected from healthy plants with more than 80% accuracy two to four days before visible symptoms.', 'Contact leaf spectra for pre-symptomatic detection.')])
+
+    step('N7', 'Biophysical and biochemical parameters', part=P,
+         what='On 8, 18, 32 and 46 DAI the same 10 parameters as the field (pigments, anthocyanin, protein, relative water content, membrane stability and gas exchange) are measured on every pot.',
+         why='They show what the disease does to the plant and are the targets of the estimation models (Step N16).',
+         do=['09:00–10:45 h, before imaging: gas exchange on leaf L3 of plant 1 (LI-6400, Step A7 settings).',
+             'After grading: pick the 4th leaf from the top of both plants (2 leaves per pot, not graded leaves), keep them cool and process them the same day.',
+             'Methods as in the table of Step A7.'],
+         check=['48 samples per parameter and date; codes join to pot and date.'],
+         out='Parameter table → N13, N16.',
+         alt='Removing 2 leaves per pot on 4 dates changes the canopy a little; it is the same for all pots and is done after imaging.',
+         papers=[('Mishra et al. (2009)', 'White rust of Indian mustard: protein, total phenols and sugars of inoculated leaves of six genotypes related to the disease index.', 'Biochemical parameters of infected and healthy plants of the same host and pathogen.'),
+                 ('Maimaitijiang et al. (2017)', 'Soybean: biochemical (chlorophyll content, nitrogen concentration) and biophysical parameters (leaf area index, fresh and dry biomass) estimated from fused RGB, multispectral and thermal data.', 'Parameters measured as targets for sensor-based estimation.'),
+                 ('Yu et al. (2025)', 'Rice sheath blight: ASD spectra measured with gas exchange (LI-6800) and chlorophyll fluorescence during infection.', 'Gas exchange on the same plants as the spectra.')])
+
+    # ---------------------------------------------------------------- processing
+    h2('N-II. Image processing and pot features')
+    step('N8', 'Calibration of the images', part=P,
+         what='MX digital numbers are converted to reflectance with the panel images, RGB colours are corrected with the grey card, and thermal images are converted to temperature.',
+         why='Only calibrated values can be compared between pots, dates and the field.',
+         do=['MX: empirical line with the panel image taken closest in time (start, middle or end of the session); the downwelling light sensor is not used under the net.',
+             'RGB: scale the three channels so that the grey card is neutral grey; colour indices are ratios (Step C4).',
+             'Thermal: radiometric image → temperature with emissivity 0.98, the air temperature and RH of the session and a distance of 1.0 m.'],
+         check=['Panel reflectance within ± 0.02 of its certified value.', 'Leaf temperatures within air temperature ± 15 °C.'],
+         out='Calibrated images → N9.',
+         papers=[('Aasen et al. (2018)', 'Review of UAV spectral sensing: radiometric calibration with reference panels and quality checks.', 'Panel-based reflectance calibration.'),
+                 ('Liu et al. (2024)', 'Wheat powdery mildew: multispectral images converted to reflectance with an empirical method and three target cloths.', 'Empirical line with a reference target.'),
+                 ('Baranowski et al. (2015)', 'Thermal images of oilseed rape leaves with an emissivity of 0.98, air temperature and RH recorded.', 'Emissivity 0.98 and air conditions in the temperature conversion.')])
+
+    step('N9', 'Band alignment and co-registration of the three cameras', part=P,
+         what='The five MX band images are aligned to each other, and the RGB and thermal images are registered to the MX image with the four aluminium markers; each camera keeps its own pixel size.',
+         why='The MX lenses are a few centimetres apart, which shifts the bands by many pixels at 1 m; the crop mask (Step N10) must fall on the same leaves in every camera.',
+         do=['Align the MX bands to the 717-nm band (feature matching); residual < 1 pixel.',
+             'Mark the centres of the 4 markers in the RGB, MX and thermal images (bright in RGB and MX, distinct in thermal because foil has a low emissivity).',
+             'First-order polynomial warp of RGB and thermal to the MX image with the 4 markers, nearest neighbour; each image keeps its own pixel size (as Step B6).'],
+         check=['Marker residual < 1 MX pixel (0.7 mm) for every pot and date.'],
+         out='Aligned images → N10.',
+         papers=[('Leinonen and Jones (2004)', 'The visible image was warped onto the thermal image with ground control points, a first-order polynomial and nearest neighbour, before the classified leaf area was laid over the thermal image.', 'Markers as control points; first-order warp; nearest neighbour.'),
+                 ('Aasen et al. (2018)', 'Images recorded by separate sensors need spatial co-registration.', 'All three cameras registered before the mask is shared.')])
+
+    step('N10', 'Background removal: crop mask of each pot image', part=P,
+         what='The crop (both plants) is separated from the black cloth, pot rim, soil, markers and panel with OSAVI from the calibrated MX image and an Otsu threshold; small holes inside the leaves are filled so that pustules and spots stay in the crop; the mask is laid over the RGB and thermal images with a small inner buffer.',
+         why='Soil, pot and background change reflectance and temperature independently of disease; only crop pixels are averaged (overall change of the pot). Pustules are white and have a low OSAVI, so without hole filling the threshold would remove part of the disease itself.',
+         do=['OSAVI = 1.16 × (R_{840} − R_{668}) / (R_{840} + R_{668} + 0.16) for every MX pixel.',
+             'Otsu threshold of the OSAVI histogram of each image → crop mask (OSAVI above the threshold).',
+             'Remove specks smaller than 50 pixels; fill holes inside the mask up to 25 mm² (pustules of the Delhi isolate are 0.5–1.5 mm; Pandey et al., 2013), so that pustules and chlorotic spots enclosed by leaf tissue are kept while larger soil gaps stay out.',
+             'From flowering, add yellow flower pixels inside the plant area (RGB hue 40–70°, high saturation) and check them on 5 images per date.',
+             'Turn the mask into polygons and lay it over the RGB and thermal images with the inner-buffer rule of Step B10.1 (0.71 × camera pixel + registration error, at least one MX pixel): about 1 mm for RGB and 2 mm for thermal, so that mixed leaf–background pixels are left out.',
+             'Check: overlay the mask on the RGB image of 5 pots per date; record the crop pixel count of every pot.'],
+         settings=['OSAVI soil factor 0.16; Otsu per image; holes ≤ 25 mm² filled; specks < 50 pixels removed; inner buffer RGB 1 mm, thermal 2 mm.'],
+         check=['Mask overlay correct on the checked pots (soil, pot rim and cloth excluded; pustules inside leaves kept).', 'Crop pixel count of every pot and date recorded.'],
+         out='Crop masks of the three cameras → N11.',
+         alt='An RGB-only mask (excess green with Otsu; Woebbecke et al., 1995; Otsu, 1979) is used only as a check, because it removes white pustules and yellow flowers more strongly.',
+         q='How is the background removed, and are the pustules lost? → OSAVI from the MX image with an Otsu threshold separates the plants from the black cloth and soil, as Veys et al. (2019) removed the background of oilseed rape images; small holes inside the leaves (pustules, spots) are filled, so the disease stays in the averaged crop area.',
+         papers=[('Veys et al. (2019)', 'Oilseed rape images: the background was removed with an OSAVI mask (soil factor 0.16, R800 and R670) corrected by an Otsu threshold.', 'Same OSAVI + Otsu background removal (MX bands 840 and 668 nm).'),
+                 ('Zhang et al. (2019a)', 'Maize canopy temperature: canopy map from the RGB image by an Otsu threshold of the red–green ratio index; mixed canopy–soil pixels of the coarser thermal camera biased canopy temperature.', 'Mask from a finer image used on the thermal image; edge pixels left out by the buffer.'),
+                 ('Baranowski et al. (2015)', 'Thermal images of oilseed rape: the areas of individual leaves were selected with a polygon tool and the temperatures of all pixels inside were used.', 'Leaf area as polygons on the thermal image; mean of the pixels inside.'),
+                 ('Maimaitijiang et al. (2020)', 'A binary mask from a classification of the multispectral image excluded soil and weed pixels from all spectral, structure, thermal and texture features.', 'One crop mask for all cameras.'),
+                 ('Pandey et al. (2013)', '~~A. candida~~ isolates: small pustules (0.5–1.5 mm) in the New Delhi and Hisar isolates.', 'Hole-filling size chosen to keep pustules inside the crop area.'),
+                 ('Woebbecke et al. (1995)', 'Colour indices for separating plants from soil and residue; the excess green index separated plants best.', 'RGB check mask.'),
+                 ('Otsu (1979)', 'Automatic threshold that maximises the between-class variance of a grey-level histogram.', 'Threshold of the OSAVI image.')])
+    myfig('potproc', 'g17_pot_processing.png', 'Processing of one pot image (schematic, synthetic image): (1) RGB image; (2) OSAVI; (3) Otsu crop mask with small holes (pustules) filled; (4) thermal image with the buffered mask; (5) one row of averaged features per pot and date.')
+
+    step('N11', 'Pot features: averages over the crop mask', part=P,
+         what='For every pot and date, each feature of each camera is computed from the crop pixels and averaged to one value; the ASD pot spectrum gives the hyperspectral features.',
+         why='The overall change of the pot is used, not single spots; one value per feature and pot matches the pot DI.',
+         do=['MX: 5 band means, 12 indices, 10 normalised differences and GLCM texture of the 5 bands (as Step C4), averaged over the crop mask.',
+             'RGB: colour indices, hue–saturation–value and GLCM texture of R, G and B (as Step C4).',
+             'Thermal: mean, median, SD, percentiles and MTD of the crop pixels; CTD = Tc − Ta, CTR = Tc / Ta, NRCT within the images of the date, difference from the mean Tc of the healthy pots of the same date; GLCM texture (as Step C5).',
+             'ASD pot spectrum: reflectance, first derivative, the 48 indices and 3 red-edge parameters, continuum-removal parameters (as Steps L3–L4 and C1.1).',
+             'Save one table per sensor: pot, date, DAI, treatment, labels, features.'],
+         check=['48 rows per date in each of the four tables; no missing values.'],
+         out='Four pot feature tables → N12–N16.',
+         papers=[('Ma et al. (2026)', 'Rice blast: the sample spectrum was the average reflectance of the rice pixels in each region of interest.', 'Mean of the crop pixels as the sample value.'),
+                 ('Fei et al. (2023)', 'Wheat yield from RGB, multispectral and thermal sensors: the average of all extracted pixel values of each plot was used as its feature.', 'One averaged value per unit and camera.'),
+                 ('Oerke et al. (2006)', 'Cucumber downy mildew: the maximum temperature difference within a leaf increased during pathogenesis, but air temperature and humidity also changed leaf temperature.', 'MTD and normalised temperatures.'),
+                 ('Liu et al. (2024)', 'Wheat powdery mildew: band reflectance, vegetation indices, GLCM textures and canopy temperature per plot.', 'Same feature groups.')])
+
+    step('N12', 'Split by pot, inner validation and scaling', part=P,
+         what='15 pots are set aside as test pots (the 12 inoculated pots of R3 and 3 healthy pots); the other 33 pots train the models; inner validation is by groups of pots.',
+         why='All dates of a pot are related, so a pot must be either training or test; the same 33/15 ratio as the field keeps the designs comparable.',
+         do=['Test pots: the 12 R3 inoculated pots + 3 healthy pots drawn once at random (seed 42); write the list down before the first measurement.',
+             'Training pots: 24 inoculated + 9 healthy = 33.',
+             'Inner validation: GroupKFold(3) by pot inside the training pots (as Step D2).',
+             'z-score every feature with the mean and SD of the training pots (separately for the pre-symptomatic set), as Step D3.',
+             'Leakage rules of Step D5.'],
+         check=['Test-pot list fixed before the first measurement.', 'No pot in both training and test.'],
+         out='Training and test pot tables → N13–N16.',
+         papers=[('Bijlwan et al. (2025)', 'Wheat yellow rust and powdery mildew: 70% of the samples for training with grid search and 3-fold cross-validation, 30% for the test.', 'About 70:30 split with 3-fold inner validation.'),
+                 ('Ma et al. (2026)', 'Rice blast: features selected and models trained on the training data only and tested once on independent data.', 'Test pots used once at the end.')])
+    rows = [['Data set', 'Dates', 'Training pots (33)', 'Test pots (15)', 'Total'],
+            ['Post-symptomatic (Objectives 1–2)', '11, 18, 25, 32, 39, 46 DAI', '198', '90', '288'],
+            ['Pre-symptomatic (Objective 3)', '2, 5, 8 DAI', '99 (maximum)', '45 (maximum)', '144'],
+            ['Physiology (Step N16)', '8, 18, 32, 46 DAI', '132', '60', '192'],
+            ['Baseline', '−1 DAI', '33', '15', '48']]
+    tab('potsamples', rows=rows, caption='Pot-date samples of each data set (pre-symptomatic numbers fall if pots are left out, Step N5).', widths=[2800, 2300, 1700, 1500, 1100], size=16)
+
+    # ---------------------------------------------------------------- objectives
+    h2('N-III. The three objectives in the pot study')
+    step('N13', 'Objective 1 in pots: characterisation and feature selection', part=P,
+         what='Healthy and inoculated pots are compared for every sensor (spectra, bands, colour, temperature) by date and grade; then the disease-specific features of each sensor are selected on the training pots; the physiology is related to DI and to the selected features.',
+         why='Shows how white rust changes each sensor signal under controlled conditions and gives the input features of the models (N14–N16).',
+         do=['Mean ASD pot spectra, MX bands, colour values and temperatures of healthy and inoculated pots on each date and for each DI class; difference curves.',
+             't-test of pot means for every feature and date (Benjamini–Hochberg correction).',
+             'Sensitive regions: correlation of ASD reflectance and first derivative with DI, and continuum-removed spectra by grade (as Steps 1.1.4 and C1.1).',
+             'Selection per sensor on the training pots: relevance (|r| with DI, ReliefF) → redundancy filter (|r| > 0.9, keep the more relevant feature) → VIF < 10 → selected features of each sensor (as Steps 1.4–1.6).',
+             'Correlate each physiological parameter with DI and with the selected features (as Step 1.7).'],
+         check=['Response curves and test tables per sensor and date.', 'Selected feature list of each sensor (training pots only).'],
+         out='Selected features of each sensor → N14–N16.',
+         papers=[('Shukla et al. (2023)', 'Alternaria blight of mustard: sensitive regions from the correlation of reflectance and derivatives with the grade and from continuum removal (400–560, 561–750, 750–760, 930–1100, 1110–1350 nm).', 'Sensitive regions of the ASD pot spectra.'),
+                 ('Mahlein et al. (2013)', 'Sugar-beet leaf diseases under controlled inoculation: disease-specific indices from the most relevant wavelengths of leaf spectra.', 'Disease-specific features under controlled conditions.'),
+                 ('Lin et al. (2024)', 'Rice sheath blight: features ranked by relevance, and features with Pearson r above 0.9 with a better-ranked feature removed.', 'Same redundancy filter.'),
+                 ('Mishra et al. (2009)', 'White rust of Indian mustard: biochemical constituents of inoculated leaves related to the disease index.', 'Physiology related to DI.')])
+
+    step('N14', 'Objective 2 in pots: single-sensor detection, severity grades, DI and multi-sensor fusion', part=P,
+         what='On the post-symptomatic pot-dates, each sensor alone and every combination of the four sensors (ASD, MX, RGB, thermal) is used for Task A (healthy vs diseased), Task B (DI class) and Task C (DI %); fusion at feature level and at decision level.',
+         why='Tests which sensor and which combination detects and grades white rust best when field variation is removed.',
+         do=['15 sensor sets: 4 single sensors, 6 pairs, 4 triplets and all four (as Step 2.1, with the ASD in place of the hyperspectral camera).',
+             'Models: SVM/SVR, random forest, k-NN and PLS-DA/PLSR, each with SFFS (at most 10 features) and grid search with GroupKFold(3) by pot (as Steps 2.3–2.4).',
+             'Feature-level fusion: join the selected features of the sensors of each set; VIF < 10 again (as Step 2.2).',
+             'Decision-level fusion: one model per sensor combined by majority voting, soft voting and stacking (as Step 2.5.1).',
+             'Test once on the 15 test pots: overall accuracy, kappa, balanced accuracy, macro-F1 (Tasks A, B); R², RMSE (Task C); 95% intervals from 2000 bootstrap resamples of the test pots (as Step 2.7).',
+             'Calendar check: a model with DAI, variety and sowing date only (as Step 2.9).'],
+         settings=['Deep networks are not trained on the pots: 198 training pot-dates are too few – choice of this study.'],
+         check=['Metrics for 15 sensor sets × 3 tasks on the test pots.', 'Calendar-only model reported beside the sensor models.'],
+         out='Best sensor and best fusion in pots → N17.',
+         papers=[('Mahlein et al. (2019)', 'Fusarium head blight under controlled conditions: SVM on thermal, fluorescence and hyperspectral parameters alone and combined; thermal + hyperspectral gave the best mean accuracy (90%) and adding fluorescence did not improve it (87%).', 'Every single sensor and every combination compared under controlled conditions.'),
+                 ('Abdulridha et al. (2019)', 'Citrus canker: laboratory hyperspectral leaf images classified with RBF and KNN into healthy and asymptomatic, early and late stages (RBF 94%, 96% and 100%).', 'Detection and stage classification under controlled conditions.'),
+                 ('Chen et al. (2023)', 'Tobacco viruses: binary (healthy/infected) and six-grade models from ASD leaf spectra.', 'Task A and grade classification.'),
+                 ('Feng et al. (2022)', 'Wheat powdery mildew: indices, temperature parameters and texture fused at feature level; PLSR, random forest and SVR compared.', 'Feature-level fusion of spectral, thermal and texture features.')])
+
+    step('N15', 'Objective 3 in pots: pre-symptomatic detection', part=P,
+         what='On 2, 5 and 8 DAI the healthy and later-infected pots (Step N5) are compared and classified for each sensor and sensor set; the earliest detection day of each sensor is found.',
+         why='In pots the inoculation date is exact, there is no outside inoculum and no fungicide, so a pre-symptomatic difference can only come from the infection.',
+         do=['Healthy-baseline normalisation of the pot features with the baseline date (DAI −1), as Step 3.2.',
+             'Change from baseline (Δ = value on the date − value on DAI −1) and ANCOVA of later-infected vs healthy pots (as Step 1.8.0).',
+             'Selection with the binary label on the training pots (as Step 1.8.2).',
+             'Models as Step 3.4 (SVM, random forest, k-NN, PLS-DA with SFFS) for the 15 sensor sets.',
+             'Earliest detection day of each sensor: first DAI on which the predicted scores of later-infected and healthy test pots differ (t-test, p < 0.05), as Step 3.5.'],
+         check=['Pre-symptomatic group counts per date.', 'Earliest detection day per sensor.'],
+         out='Earliest pot detection → N17.',
+         papers=[('Mahlein et al. (2019)', 'Fusarium head blight: pigment-specific simple ratios (PSSRa, PSSRb) from hyperspectral images separated infected from non-inoculated spikelets 3 days after inoculation; thermal and fluorescence responses from 5 days; SVM accuracy 3 days after inoculation 78% (thermal), 56% (fluorescence) and 78% (hyperspectral).', 'Earliest response and accuracy of each sensor under controlled conditions.'),
+                 ('Veys et al. (2019)', 'Oilseed rape light leaf spot: whole plants imaged from above; 92% accuracy 12 days after inoculation and 13 days before visible symptoms.', 'Pre-symptomatic detection of a ~~Brassica~~ disease from images of whole plants.'),
+                 ('Zhu et al. (2017)', 'Tobacco mosaic virus: hyperspectral images of inoculated and healthy plants 2, 4 and 6 days after inoculation, before visible symptoms.', 'Early dates compared with healthy plants.'),
+                 ('Terentev et al. (2023)', 'Wheat leaf rust: inoculated and healthy plants compared day by day; detected with 97–100% accuracy from the fourth day after inoculation with an SVM.', 'Day-by-day pre-symptomatic classification.'),
+                 ('Lv et al. (2023)', 'Southern corn leaf blight: spectra normalised to the healthy baseline before inoculation before asymptomatic detection.', 'Baseline normalisation.'),
+                 ('Chou et al. (2000)', '~~A. candida~~ on ~~Arabidopsis~~: sugars rose and photosynthetic gene expression fell in the invaded region from 6 days after inoculation, before blisters at 8 days.', 'White rust changes the leaf before pustules.')])
+
+    step('N16', 'Estimation of the biophysical and biochemical parameters from the sensors', part=P,
+         what='Each of the 10 parameters of Step N7 is estimated from the selected features of each sensor and of the fused sets.',
+         why='Shows which sensor carries information on which plant process (for example pigments, water status, transpiration), which helps to explain the disease signals.',
+         do=['Samples: 48 pots × 4 dates = 192 (132 training, 60 test; same pot split).',
+             'Inputs: selected features of each sensor (N13) and the feature-level fused sets (N14).',
+             'Models: PLSR and random forest regression, tuned with GroupKFold(3) by pot.',
+             'Test once: R², RMSE and RMSE as % of the mean, for every parameter and input set.',
+             'Table: best input set for each parameter.'],
+         check=['Metrics for 10 parameters × input sets on the test pots.'],
+         out='Parameter estimation results → N17 and discussion of Objective 1.',
+         papers=[('Maimaitijiang et al. (2017)', 'Soybean: chlorophyll content, nitrogen concentration, leaf area index and biomass estimated from fused UAV RGB, multispectral and thermal data with extreme learning regression and other models.', 'Plant parameters estimated from single and fused sensors.'),
+                 ('Yu et al. (2025)', 'Rice sheath blight: Pearson correlation selected eight physiological parameters that, with the spectral bands, gave 94% early detection.', 'Physiological parameters linked to spectra.'),
+                 ('Calderón et al. (2013)', 'Verticillium wilt of olive: canopy temperature and narrow-band indices related to field physiological measurements.', 'Sensor features related to plant physiology.')])
+
+    step('N17', 'Comparison of the pot and field results', part=P,
+         what='The selected features, the best sensors and fusions, and the earliest detection days of the pots are compared with those of the field (UAV and ASD).',
+         why='Features and sensors that work in both settings are robust; differences show what field conditions change.',
+         do=['Overlap of the selected ASD features of the pots with those of the field leaves (Part L) and with the hyperspectral camera features (± 10 nm, as Step K5).',
+             'Best single sensor and best fusion for Tasks A–C: pots vs field (table).',
+             'Earliest detection day: pots (N15) vs field canopy (Step 3.5) and field leaves (Step L9).',
+             'Correlations of physiology with DI: pots vs field (Step 1.7).'],
+         check=['One comparison table per item (1)–(4).'],
+         out='Pot–field comparison → thesis discussion.',
+         papers=[('Abdulridha et al. (2019)', 'Citrus canker detected in the laboratory and then in the grove with the same camera on a UAV; the water index and ARI/TCARI 1 detected canker in both the laboratory and the orchard.', 'Same features tested under controlled and field conditions.'),
+                 ('Bohnenkamp et al. (2019)', 'Wheat yellow rust: hyperspectral detection on a ground vehicle and a UAV; optimised feature sets applied across scales.', 'Features compared across measurement scales.'),
+                 ('Zhang et al. (2024)', 'Tomato bacterial leaf spot: models trained on flat detached leaves were difficult to apply to living plants because of different leaf angles and distances.', 'Pot and field results compared, not transferred blindly.')])

@@ -52,7 +52,7 @@ def add():
                  ('Mandal et al. (2023)', 'Rice blast; 1-nm spectra averaged to 10-nm bands before band selection and the two-band index search.', 'Band averaging (here 5 nm) for the searches.'),
                  ('Bijlwan et al. (2025)', 'Crop disease severity models; inputs centred and scaled with the training-part constants.', 'One z-score with training-leaf constants.')])
     step('L4', 'Indices, red-edge parameters and continuum-removal parameters', part=P,
-         what='The 48 published indices and the 3 red-edge parameters of Chapter 13 are computed for every leaf from the smoothed 1-nm spectrum.',
+         what='The 48 published indices and the 3 red-edge parameters of Chapter 14 are computed for every leaf from the smoothed 1-nm spectrum.',
          why='Same index set as the UAV HS data, so leaf and canopy indices can be compared.',
          do=['Compute the 48 indices at 1 nm, including the rice blast index RBI_{R} = (R_{1068} − R_{1560})/(R_{1068} + R_{1560}) (Selvaprakash et al., 2026).', 'REP, D_{r}, SD_{r} from the first derivative over 680–760 nm.',
              'Continuum removal as Step C1.1 on the smoothed 1-nm leaf spectrum: whole-spectrum hull over 400–2400 nm (first and last band = 1.0) for the CR spectrum of L5.1 (Shukla et al., 2023), and feature-wise hulls for band depth over eight regions: the five regions of Shukla et al. (2023) – 400–560, 561–750, 750–760, 930–1100 and 1110–1350 nm – and, because the contact probe measures leaf water and dry matter, 1350–1800 nm (water, 1450 nm), 1800–2100 nm (water, 1940 nm) and 2100–2400 nm (dry matter, 2100 and 2300 nm; Kokaly and Clark, 1999); MBD, λ_{MBD} and area per region (24 features); full CR spectrum stored for L5.1.'],
