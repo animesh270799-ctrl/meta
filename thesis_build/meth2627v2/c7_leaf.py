@@ -3,7 +3,7 @@ from c_lib import *
 
 def add():
     h1('9. Part L – Analysis of the ASD FieldSpec leaf spectra')
-    p('Part L analyses the 7488 leaf spectra of the centre plant of every subplot on the 13 dates (Step A4), each with its own leaf grade. It uses the same 7:3 split by plots, the same three tasks at leaf level and the same selection and model steps as the UAV data, '
+    p('Part L analyses the 7488 leaf spectra of the centre plant of every subplot on the 13 dates after inoculation (Step A4), each with its own leaf grade (the 576 baseline leaves of 29 December are used only as baseline, Steps 1.8.0 and L9). It uses the same 7:3 split by plots, the same three tasks at leaf level and the same selection and model steps as the UAV data, '
       'so that leaf and canopy results can be compared (Part K). The spectra are exported from ViewSpec Pro with the parabolic splice correction (Step A4); Step L1 checks the remaining step at the detector joins. Normalisation follows the single scheme of Step D3: physical (white reference, splice correction), formulas (derivative, indices) and one z-score with the training-leaf constants (Step L3).')
     myfig('leafchain', 'g14_leaf_chain.png', 'Steps of Part L (ASD leaf spectra) and the link to the canopy (Part K).')
     P = 'L ASD leaf spectra'

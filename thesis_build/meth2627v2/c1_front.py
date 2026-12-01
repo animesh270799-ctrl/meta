@@ -12,7 +12,7 @@ def add():
 
     h1('How to use this document')
     nl('**Follow the parts in order:** A (field and data collection) → **Part I, UAV:** B (image processing) → C (features) → D (split and normalisation) → Objectives 1, 2 and 3 → **Part II, ASD:** Part L (leaf spectra) → **Part III:** Part K (link of leaf and canopy). The master checklist (Chapter 1) lists every step.',
-       '**Each step has one card** with the same rows: what is done; why at this position; disease papers – what they did; how my step follows them; with my data (exact settings, numbered actions); checks to tick; output → next step; alternatives and notes; likely question → answer.',
+       '**Each step has one card** with the same rows: concept (what); why (justification); position in the analysis (previous and next step); samples used; settings; what the papers did; how I follow the papers; how to do it with my data (numbered actions); checks to tick; output → next step; notes and alternatives; interview question → answer; references.',
        '**Tick every box** under "Check before the next step" before moving on.',
        '**Nothing is decided after seeing the test plots.** The 15 test plots are fixed before the first flight and used once, at the end of each objective.',
        '**Worked examples** (marked "illustrative") show how a calculation is done; the document contains no simulated results.')
@@ -33,37 +33,43 @@ def add():
       'These changes alter canopy reflectance, temperature and texture, which UAV cameras can record (Mahlein, 2016). '
       'The methodology follows the disease studies that used the same cameras or the same analysis steps, above all the DT-EDNet study of rice blast (Ma et al., 2026).')
     rows = [['Objective', 'Question', 'Data', 'Main outputs'],
-            ['1. Characterise white rust through multimodal UAV sensing', 'How does each camera (and the leaf spectrum) see white rust, and which features carry the disease signal?', 'post-symptomatic (1920 subplot-dates per camera) and pre-symptomatic (576) samples; 7488 ASD leaf spectra; physiology', 'response curves, optimal wavelengths, White Rust Index, selected indices and texture, disease-specific feature set (DSF), physiological basis'],
+            ['1. Characterise white rust through multimodal UAV sensing', 'How does each camera (and the leaf spectrum) see white rust, which features carry the disease signal, and how do weather and plot microclimate relate to disease progress?', 'post-symptomatic (1920 subplot-dates per camera), pre-symptomatic (576) and baseline (192) samples; 7488 ASD leaf spectra; physiology; weather and in-canopy microclimate', 'response curves, optimal wavelengths, White Rust Index, selected indices and texture, disease-specific feature set (DSF), physiological basis'],
             ['2. Detect and discriminate severity through AI-based multimodal data fusion', 'Which camera or camera combination detects white rust and grades its severity best?', 'post-symptomatic samples, 15 sensor sets', 'accuracy on the 15 test plots of every sensor set and model; gain over the calendar and crop baseline; maps; Bharatpur test'],
             ['3. Predict white rust at the pre-symptomatic stage', 'Can subplots that will develop white rust be separated from healthy subplots before pustules appear?', '576 pre-symptomatic samples (2, 5, 8 DAI)', 'pre-symptomatic models, earliest detection day, risk maps']]
     tab('objectives', rows=rows, caption='Objectives, questions, data and outputs.', widths=[2300, 2600, 2300, 2400], size=16)
     h2('1.2 Overall workflow')
-    myfig('workflow', 'g01_workflow.png', 'Overall workflow: Parts A–D are done once; Objectives 1–3 use the UAV data; Part L analyses the ASD leaf spectra of the centre plant of every subplot.')
+    myfig('workflow', 'g01_workflow.png', 'Overall workflow: Part A (field and data collection) and Parts B–D are done once; Part I (UAV) runs Objectives 1–3; Part II (ASD, Part L) analyses the leaf spectra of the centre plant of every subplot; Part III (Part K) links leaf and canopy.')
     h2('1.3 Data of the 2026-27 season')
     rows = [['Data', 'Unit of one sample', 'Dates', 'Samples', 'Training plots (33)', 'Test plots (15)'],
             ['UAV images, 4 cameras (HS, MS, RGB, TIR)', 'one subplot on one date', '10 post-symptomatic dates', '48 plots × 4 subplots × 10 = 1920 per camera', '1320', '600'],
             ['', '', '3 pre-symptomatic dates', '48 × 4 × 3 = 576 per camera', '396', '180'],
-            ['ASD leaf spectrum + leaf grade', 'one leaf on one date', '13 dates', '48 × 4 subplots × 1 centre plant × 3 leaves = 576 per date; 7488 in all', '5148', '2340'],
+            ['', '', 'baseline date (29 Dec 2026, DAI −1)', '48 × 4 = 192 per camera (no task label)', '132', '60'],
+            ['ASD leaf spectrum + leaf grade', 'one leaf on one date', '13 dates + baseline', '48 × 4 subplots × 1 centre plant × 3 leaves = 576 per date; 7488 in all (+ 576 baseline leaves)', '5148', '2340'],
             ['Disease index (DI)', 'one subplot on one date', '13 dates', 'from the 15 graded leaves of 5 plants per subplot (2880 grades per date)', '–', '–'],
             ['Biochemical and biophysical parameters', 'one designated subplot per plot', '4 dates', '48 per parameter and date', '–', '–'],
             ['Calendar and crop covariates (DAI, variety, sowing date, growth stage; leaf position for ASD)', 'one subplot (leaf) on one date', '13 dates', 'one row per sample', '–', '–'],
-            ['Daily weather record (descriptive)', 'one day', 'whole season', '≈ 120 days', '–', '–'],
+            ['Daily weather record (station; date-level analysis, Activity 1.9)', 'one day', 'whole season', '≈ 120 days', '–', '–'],
+            ['In-canopy microclimate (leaf wetness, temperature, RH)', 'one plot, 15-min records', '29 Dec – 15 Mar', '24–48 plots', 'training plots', 'test plots'],
+            ['Fungicide spray and inoculation log', 'one event', 'whole season', '≈ 12 sprays, 1 inoculation', '–', '–'],
             ['Bharatpur independent test', 'one quadrat on one date', '2–3 dates', '≥ 300 quadrat-dates', 'not used for training', 'all']]
     tab('datasets', rows=rows, caption='Data collected in 2026-27 and their division between the 33 training plots and the 15 test plots.', widths=[2200, 1500, 1500, 2300, 1100, 1000], size=15)
     h2('1.4 Data sets needed for the whole analysis')
     p('The analysis needs the following data sets. Each must carry the plot, subplot and date codes so that every table can be joined.')
     rows = [['No.', 'Data set', 'Content and format', 'When', 'Amount', 'Used in'],
             ['1', 'Field plan', 'plot number, block, replication, sowing date, variety, plot and subplot corners (GPS); Excel + shapefile', 'before sowing', '48 plots, 192 subplots', 'A1, B7, D1'],
-            ['2', 'Inoculation record', 'date, suspension concentration, method, weather of the day', '30 Dec 2026', '1 sheet', 'A1, A6'],
-            ['3', 'UAV hyperspectral images', 'raw VNIR and SWIR cubes (613 bands), GNSS/IMU files, dark and white calibration files', '13 dates', 'whole field per date', 'B1–B13, C1–C3'],
-            ['4', 'UAV multispectral images', '5-band frames and downwelling-light-sensor files', '13 dates', 'whole field per date', 'B1, B2, B5, B6, B10, B13, C4'],
-            ['5', 'UAV RGB images', 'RAW/JPG frames', '13 dates', 'whole field per date', 'B2, B5, B6, B10, B13, C4'],
-            ['6', 'UAV thermal images', 'radiometric frames', '13 dates', 'whole field per date', 'B1, B2, B5, B6, B10, B13, C5'],
-            ['7', 'Calibration and flight data', 'panel certificates; panel images before and after each flight; GCP coordinates (RTK); flight log (time, sky, wind, air temperature, RH, height)', 'every flight', '13 sets', 'B1, B2, C5'],
-            ['8', 'Leaf scoring sheets', 'date, plot, subplot, plant (centre or corner 1–4), leaf position (L3, L5, LL), grade 0–9; staghead racemes', '13 dates', '2880 grades per date (37 440)', 'A3, A5, Part L'],
-            ['9', 'ASD leaf spectra', '.asd files of the centre plant (2 readings per leaf) and ASCII export; white-reference log', '13 dates', '1152 readings per date (14 976)', 'A4, Part L'],
+            ['2', 'Inoculation record', 'date and time, 3-day forecast, suspension count and zoospore release, method, weather of the day, mock spray of the healthy block', '30 Dec 2026', '1 sheet', 'A1, A1.1, A6'],
+            ['2a', 'Fungicide spray log (healthy block)', 'date, product (Ridomil MZ 72 WP 0.25% or mancozeb 0.2%), volume, weather, days to the next flight; mock water spray of the inoculated block', 'from 29 Dec 2026, every 7 days', '≈ 12 entries', 'A1.2, 1.8.0'],
+            ['2b', 'Baseline data (DAI −1)', 'all four cameras, leaf scoring (all 0 expected) and ASD of the centre plants on 29 Dec 2026, before the first spray', '29 Dec 2026', '1 date', 'A2.1, 1.8.0, 3.2'],
+            ['3', 'UAV hyperspectral images', 'raw VNIR and SWIR cubes (613 bands), GNSS/IMU files, dark and white calibration files', '14 dates (baseline + 13)', 'whole field per date', 'B1–B13, C1–C3'],
+            ['4', 'UAV multispectral images', '5-band frames and downwelling-light-sensor files', '14 dates (baseline + 13)', 'whole field per date', 'B1, B2, B5, B6, B10, B13, C4'],
+            ['5', 'UAV RGB images', 'RAW/JPG frames', '14 dates (baseline + 13)', 'whole field per date', 'B2, B5, B6, B10, B13, C4'],
+            ['6', 'UAV thermal images', 'radiometric frames', '14 dates (baseline + 13)', 'whole field per date', 'B1, B2, B5, B6, B10, B13, C5'],
+            ['7', 'Calibration and flight data', 'panel certificates; panel images before and after each flight; GCP coordinates (RTK); flight log (time, sky, wind, air temperature, RH, height)', 'every flight', '14 sets', 'B1, B2, C5'],
+            ['8', 'Leaf scoring sheets', 'date, plot, subplot, plant (centre or corner 1–4), leaf position (L3, L5, LL), grade 0–9; staghead racemes', '14 dates', '2880 grades per date (40 320)', 'A3, A5, Part L'],
+            ['9', 'ASD leaf spectra', '.asd files of the centre plant (2 readings per leaf) and ASCII export; white-reference log', '14 dates', '1152 readings per date (16 128)', 'A4, Part L'],
             ['10', 'Growth stage', 'BBCH stage of every plot', '13 dates', '624 records', 'A6, 1.1.3, 2.10'],
-            ['11', 'Weather', 'daily Tmax, Tmin, RH I, RH II, rainfall from the IARI observatory, 19 Nov 2026 – 31 Mar 2027 (descriptive; not a model input)', 'daily', '≈ 130 days', 'A6, 1.1.3'],
+            ['11', 'Weather', 'daily Tmax, Tmin, RH I, RH II, rainfall, fog, sunshine (and hourly RH and leaf wetness if recorded) from the IARI observatory, 19 Nov 2026 – 31 Mar 2027 (date-level analysis; not a model input)', 'daily', '≈ 130 days', 'A6, 1.1.3, 1.9.2–1.9.3'],
+            ['11a', 'In-canopy microclimate', 'leaf wetness sensor and temperature–RH logger at mid-canopy in each plot (or in R1 and the healthy block), 15-min records', '29 Dec 2026 – 15 Mar 2027', '24–48 plots', 'A6.1, 1.9.4'],
             ['12', 'Biochemical and biophysical parameters', '10 parameters of the designated subplot; LI-6400 files', '4 dates', '48 per parameter and date', 'A7, 1.7'],
             ['13', 'Bharatpur test data', 'images of the 4 cameras, quadrat positions (RTK), scoring sheets (5 plants per quadrat), covariates, local weather', '2–3 dates', '≥ 300 quadrat-dates', 'A8, 2.11'],
             ['14', 'Glasshouse data', 'pot plan, inoculation record, 0–9 leaf grades (Mayee and Datar, 1986), ASD spectra', '2, 5, 8, 11 DAI, then weekly', '48 pots', 'A9'],
@@ -76,6 +82,8 @@ def add():
        'In Objective 1 (and Part L), descriptive steps use all samples, while every feature-selection step uses the training plots only; the selected features are used unchanged by the models (Ma et al., 2026).',
        'Features are selected for each camera separately (Activity 1.6); cameras are joined only for the fused sensor sets of Objective 2 (Mustafa et al., 2023).',
        'All cameras are measured on the same subplot ROIs; each UAV sample is the mean of the crop-mask (mustard) pixels of its subplot ROI (Step B13).',
+       'Normalisation is done once (Step D3): physical calibration, normalised features by formula, and one z-score with training-plot constants that every later step reads; no step rescales the data again.',
+       'A baseline flight on 29 December 2026 (DAI −1), before any spray or inoculation, gives every plot its own reference (Step A2.1).',
        'Every best sensor model is compared with the calendar and crop baseline on the inoculated subplots, because severity also rises with time and depends on variety and crop age (Step 2.9); weather is not a model input within one season.')
     h2('1.6 Main disease papers used')
     rows = [['Paper', 'Disease, crop, data', 'Steps of this document that follow it'],
@@ -144,7 +152,13 @@ def add():
             ['ASD detector joins', 'files assumed splice-corrected', 'ViewSpec Pro splice correction at export (parabolic, SWIR1 reference) and a residual-step check of every spectrum', 'Beal and Eamon; Hueni and Bialek (2017)'],
             ['ASD outlier screening', 'Isolation Forest within date × grade', 'not used (severe but valid leaves would be flagged); data checks only', '—'],
             ['RBI_R', 'listed as the ratio R1068/R1560', '(R1068 − R1560)/(R1068 + R1560)', 'Selvaprakash et al. (2026)'],
-            ['Network validation', '11 validation plots (ratio not referenced)', '22 fitting : 11 validation plots = 2:1, i.e. a 50:25:25 split of fit : validation : test', 'Hastie et al. (2009); Bijlwan et al. (2025)']]
+            ['Network validation', '11 validation plots (ratio not referenced)', '22 fitting : 11 validation plots = 2:1, i.e. a 50:25:25 split of fit : validation : test', 'Hastie et al. (2009); Bijlwan et al. (2025)'],
+            ['Normalisation', 'thermal normalisation and z-scoring described in several steps', 'one scheme done once (Step D3): physical → formula features → one z-score with training-plot constants; summary table D6', 'Hastie et al. (2009); Bijlwan et al. (2025); Feng et al. (2022)'],
+            ['Baseline flight', 'none', '29 December 2026 (DAI −1) before spray and inoculation; balance test, ANCOVA with the baseline, spray-effect check (Steps A2.1, 1.8.0)', 'Stewart-Oaten et al. (1986); Vickers and Altman (2001)'],
+            ['Inoculation and healthy plots', 'date and suspension only', 'inoculation date checked against white rust studies (A1.1); fungicide programme, mock sprays and hygiene for the healthy block (A1.2)', 'Chattopadhyay et al. (2011); Pandey et al. (2013); Ram and Awasthi (2018)'],
+            ['Weather and microclimate', 'favourable days described only', 'date-level, sowing-date-level and plot-level analysis of disease progress (Activity 1.9); in-canopy sensors (A6.1)', 'Chattopadhyay et al. (2011); Singh et al. (2024); Verma et al. (2023)'],
+            ['Validation', 'described in several steps', 'one table of all validation types with their training and checking data (D7)', 'Hastie et al. (2009); Roberts et al. (2017)'],
+            ['Leaf–canopy link', 'one step (L9)', 'Part K with seven steps (matching, label agreement, band resampling, band-wise agreement, feature overlap, index transfer, frozen-model transfer)', 'Bohnenkamp et al. (2019); Zheng et al. (2018); Lv et al. (2023)']]
     tab('corrected', rows=rows, caption='Corrections made in version 2.', widths=[1500, 2500, 3900, 1700], size=15)
     h2('1.11 Deviations from the reference papers (approved)')
     p('Where a step cannot follow its reference paper exactly, the reason is stated here and in the step. Each deviation was approved before it was written into the methodology.')
@@ -153,6 +167,6 @@ def add():
             ['D2', 'Ma et al. (2026): 10% of the training set for network validation', '11 of the 33 training plots (2:1)', '10% of 33 plots = 3 plots, too few to represent healthy and inoculated plots and the treatments', 'Hastie et al. (2009); Bijlwan et al. (2025)'],
             ['1.2.1, L5.2', 'Ma et al. (2026): bands of pairs with R² > 0.5', 'R² > 0.5; if no pair reaches 0.5, the top 5% of pairs (95th percentile)', 'leaf-level R² can stay below 0.5 (2025-26 maximum 0.355), which would leave no band', 'Tian et al. (2021) (top 5% of features)'],
             ['L5.3', 'Mahlein et al. (2013): 6-nm bands, ReliefF top 25% of bands and normalised differences', '5-nm bands; the 200 best NDSI pairs of the R² map (bands ≥ 50 nm apart); λ3 every 10 nm', 'the R² map already ranks every leaf band pair; 5-nm bands reduce the strong redundancy of 1-nm ASD bands', 'Ma et al. (2026) (R² maps); Thenkabail et al. (2004) (band redundancy)'],
-            ['2.9, 3.5, L8', 'Zhang et al. (2014a): meteorological factors as the baseline', 'calendar and crop covariates on inoculated subplots, no weather inputs', 'in one season and site weather is identical for all subplots on a date and only codes the date', 'Meyer et al. (2018); Roberts et al. (2017)']]
+            ['2.9, L8 (3.5)', 'Zhang et al. (2014a): meteorological factors as the baseline', 'calendar and crop covariates on inoculated subplots, no weather inputs; in Step 3.5 the healthy plots stay in because all inoculated pre-symptomatic samples are one class', 'in one season and site weather is identical for all subplots on a date and only codes the date', 'Meyer et al. (2018); Roberts et al. (2017)']]
     tab('deviations', rows=rows, caption='Approved deviations from the reference papers.', widths=[900, 2200, 2400, 2500, 1600], size=15)
 

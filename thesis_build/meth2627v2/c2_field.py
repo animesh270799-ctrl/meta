@@ -155,7 +155,7 @@ def add():
              'Name every file with date, plot, subplot, leaf position and reading number; the leaf grade comes from Step A3.',
              'Export the readings as reflectance from ViewSpec Pro with its splice correction (parabolic correction of the detector joins at 1000 and 1800 nm with SWIR1 as the reference; Beal and Eamon) and keep the raw files; the residual step of every spectrum is checked in Step L1.',
              'Measure on the flight day (or ± 1 day); the clip has its own lamp, so the time of day does not matter.'],
-         settings=['576 leaves per date (48 plots × 4 subplots × 1 plant × 3 leaves) × 2 readings = 1152 readings per date; 7488 leaves over 13 dates; about 7 operator-hours per date.'],
+         settings=['576 leaves per date (48 plots × 4 subplots × 1 plant × 3 leaves) × 2 readings = 1152 readings per date; 7488 leaves over the 13 dates after inoculation (+ 576 on the baseline date); about 7 operator-hours per date.'],
          check=['Every centre-plant leaf graded in A3 has 2 readings.', 'White reference times recorded.', 'File names match the record sheet.'],
          out='Leaf spectra with leaf grade and identifiers → Part L.',
          alt='Other ways to reduce the ASD work further: measure only L3 and LL (384 leaves per date); measure on every second post-symptomatic date (8 dates); take 1 reading per leaf. Measuring all 5 plants (2880 leaves per date) is not needed for the leaf models.',

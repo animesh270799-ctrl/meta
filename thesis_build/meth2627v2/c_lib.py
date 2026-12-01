@@ -3,8 +3,13 @@
 from dsl import *
 
 BOX = '☐ '
-ROWS = [('what', 'What is done'), ('why', 'Why at this position'), ('data', 'Samples used'), ('papers', 'Disease papers: what they did'), ('match', 'How my step follows them'),
-        ('mine', 'With my data (exact settings)'), ('check', 'Check before the next step'), ('out', 'Output → next step'), ('alt', 'Alternatives and notes'), ('q', 'Likely question → answer')]
+ROWS = [('what', 'Concept (what)'), ('why', 'Why (justification)'), ('pos', 'Position in the analysis'), ('data', 'Samples used'), ('settings', 'Settings'),
+        ('papers', 'What the papers did'), ('match', 'How I follow the papers'), ('mine', 'How to do it with my data'), ('check', 'Check before the next step'),
+        ('out', 'Output → next step'), ('alt', 'Notes and alternatives'), ('q', 'Interview question'), ('refs', 'References')]
+DATA = {'A': 'All 48 plots (field records of 2026-27).', 'B': 'All 48 plots on every flight date (baseline + 13 dates), every camera.', 'C': 'All 192 subplots on every flight date (baseline + 13 dates), every camera.',
+        'D': 'All samples; the split decides which plots train and which test.', 'Objective 2': '33 training plots (1320 subplot-dates per camera) for selection, tuning and fitting; 15 test plots (600) used once.',
+        'Objective 3': 'Pre-symptomatic samples: 396 from the training plots, 180 from the test plots.', 'L': 'ASD leaf table (7488 leaves; 5148 training, 2340 test).', 'K': 'Matched leaf–canopy table.'}
+from qbank import Q as QBANK
 STEPS = []          # (part, code, title) for the master checklist
 PAPERS = []         # (code, title, [references]) for the cross-check table
 
@@ -22,18 +27,26 @@ def L(*items):
 
 
 def step(code, title, papers, part='', **kw):
-    """papers = list of (reference, what they did, how my step follows it); kw: what, why, do (list), settings, check (list), out, alt, q."""
+    """papers = list of (reference, what they did, how my step follows it); kw: what, why, data, do (list), settings, check (list), out, alt, q."""
     STEPS.append((part, code, title)); PAPERS.append((code, title, [r[0] for r in papers]))
     h3('Step %s – %s' % (code, title))
     kw = dict(kw)
     do = kw.pop('do', None); st = kw.pop('settings', None)
-    mine = []
-    if do: mine.append(num(*do) if isinstance(do, (list, tuple)) else do)
-    if st: mine.append('Settings: ' + ('; '.join(st) if isinstance(st, (list, tuple)) else st))
-    kw['mine'] = '\n'.join(mine)
+    if do: kw['mine'] = num(*do) if isinstance(do, (list, tuple)) else do
+    if st: kw['settings'] = '; '.join(st) if isinstance(st, (list, tuple)) else st
     kw['papers'] = '\n'.join('• %s: %s' % (r[0], r[1]) for r in papers)
     kw['match'] = '\n'.join('• %s: %s' % (r[0], r[2]) for r in papers)
     if isinstance(kw.get('check'), (list, tuple)): kw['check'] = ticks(*kw['check'])
+    if not kw.get('data'):
+        kw['data'] = next((v for k, v in DATA.items() if part.startswith(k)), '')
+    if not kw.get('q') and code in QBANK: kw['q'] = QBANK[code]
+    refs = []
+    for r in papers:
+        for x in r[0].split(';'):
+            x = x.strip()
+            if x and x not in refs: refs.append(x)
+    kw['refs'] = '; '.join(refs)
+    kw['pos'] = '{{POS:%s}}' % code
     rows = [['Step %s' % code, title]] + [[lab, kw[k]] for k, lab in ROWS if kw.get(k)]
     key = 'card_' + code.replace('.', '_')
     tab(key, rows=rows, caption='Step %s – %s.' % (code, title), widths=[2100, 7500], size=17, boldfirst=True, nokeep=True)

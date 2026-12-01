@@ -1,0 +1,116 @@
+"""Schematic figures of methodology version 2 (no data): workflow, timeline, Part B chain, model families, leaf chain and link."""
+import os, datetime as dt
+import numpy as np
+import matplotlib; matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch
+plt.rcParams.update({'font.family': 'Liberation Serif', 'font.size': 10})
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fig')
+
+
+def save(fig, n):
+    fig.savefig(os.path.join(D, n), dpi=200, bbox_inches='tight'); plt.close(fig)
+
+
+def boxes(ax, items, fs=9):
+    for (x, y, w, h, t, c) in items:
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle='round,pad=0.25,rounding_size=0.8', fc=c, ec='#333', lw=0.8))
+        ax.text(x + w / 2, y + h / 2, t, ha='center', va='center', fontsize=fs)
+
+
+def arrow(ax, a, b, **k):
+    ax.annotate('', xy=b, xytext=a, arrowprops=dict(arrowstyle='-|>', color='#333', lw=0.9, **k))
+
+
+G, B_, O, P_, Y, K = '#E2EFDA', '#DDEBF7', '#FCE4D6', '#EDE2F6', '#FFF2CC', '#F4D9D9'
+
+# g01 overall workflow
+fig, ax = plt.subplots(figsize=(11.5, 7.4)); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis('off')
+boxes(ax, [(1, 84, 98, 12, 'Part A – Field experiment and data collection: design, inoculation timing (A1.1), healthy-plot protection (A1.2), baseline flight 29 Dec (A2.1),\n13 flights after inoculation, scoring and disease index, ASD leaves, labels, calendar and crop covariates, micrometeorology (A6.1), physiology, Bharatpur, glasshouse', G)], fs=8.6)
+boxes(ax, [(1, 62, 31, 15, 'Part B – UAV processing (B1–B13)\ncalibration → 483 bands → smoothing →\nUTM 43N → co-registration → SAM + NDVI\ncrop mask → mean of crop pixels', B_),
+           (35, 62, 30, 15, 'Part C – Features of each camera\nHS bands + first derivative, indices,\ntexture; MS; RGB; thermal (CTD, CTR,\nNRCT, difference from healthy)', B_),
+           (68, 62, 31, 15, 'Part D – Split and preparation\n7:3 by whole plots; GroupKFold(3);\n22 : 11 network validation; ONE z-score\n(training plots); validation table D7', Y)], fs=8.6)
+boxes(ax, [(1, 36, 31, 18, 'Part I – Objective 1\nresponse curves, SHAP-CARS bands,\nWRI, indices, texture, DSF per camera,\nphysiology, baseline analysis (1.8.0),\nweather and microclimate (1.9)', B_),
+           (35, 36, 30, 18, 'Part I – Objective 2\n15 sensor sets; SVM, RF, k-NN, PLS;\nDNN-F1, DNN-F2; DT-EDNet and\ncomparison networks; calendar and\ncrop baseline; maps; Bharatpur', B_),
+           (68, 36, 31, 18, 'Part I – Objective 3\nhealthy-baseline normalisation;\nlater-infected vs healthy (2, 5, 8 DAI);\nearliest detection day; risk maps', B_)], fs=8.6)
+boxes(ax, [(1, 10, 46, 18, 'Part II – Part L: ASD leaf spectra (centre plant)\nL1 checks + splice step → L2 same split → L3 smoothing,\nFD, 5-nm bands, one z-score → L4 indices → L5 leaf\nObjective 1 → L6 models → L7 metrics → L8 calendar and\ncrop baseline → L9 pre-symptomatic leaves', P_),
+           (52, 10, 47, 18, 'Part III – Part K: leaf–canopy link\nK1 matching → K2 label agreement → K3 resampling to\ncamera bands → K4 band-wise agreement → K5 overlap of\nselected features (± 10 nm) → K6 leaf indices on UAV\nspectra → K7 frozen leaf model on canopy spectra', K)], fs=8.6)
+for x in (16, 50, 84): arrow(ax, (x, 84), (x, 77.5))
+arrow(ax, (32.3, 69.5), (34.7, 69.5)); arrow(ax, (65.3, 69.5), (67.7, 69.5))
+for x in (16, 50, 84): arrow(ax, (84, 62), (x, 54.5))
+arrow(ax, (24, 36), (24, 28.5)); arrow(ax, (47.3, 19), (51.7, 19)); arrow(ax, (50, 36), (75, 28.5))
+ax.text(50, 3, 'Everything that learns (selection, tuning, early stopping, z-score constants) uses the 33 training plots only; the 15 test plots are used once.', ha='center', fontsize=9.5, style='italic')
+save(fig, 'g01_workflow.png')
+
+# g04 timeline
+d0 = dt.date(2026, 11, 15); day = lambda s: (dt.date(*s) - d0).days
+fig, ax = plt.subplots(figsize=(11.5, 4.0)); ax.set_ylim(-1.6, 4.6); ax.set_xlim(0, day((2027, 3, 20))); ax.set_yticks([]); [s.set_visible(False) for s in ax.spines.values()]
+ax.axhline(0, color='#333', lw=1)
+for k, d in enumerate([(2026, 11, 19), (2026, 11, 26), (2026, 12, 3), (2026, 12, 10)]):
+    ax.plot(day(d), 0, 'v', color='#6D4C41', ms=9); ax.text(day(d), -0.6, 'D%d\n%d %s' % (k + 1, d[2], 'Nov' if d[1] == 11 else 'Dec'), ha='center', fontsize=7.5)
+ax.plot([day((2026, 12, 29))] * 2, [0.15, 1.15], color='#2E7D32', lw=3); ax.text(day((2026, 12, 29)) - 1, 1.3, '29/12 baseline', rotation=90, fontsize=7, ha='center', va='bottom', color='#2E7D32')
+ax.plot(day((2026, 12, 30)), 0, '*', color='#C0392B', ms=16); ax.text(day((2026, 12, 30)) + 1, -0.85, 'inoculation\n30 Dec (evening)', ha='center', fontsize=7.5, color='#C0392B')
+pre = [(2027, 1, 1), (2027, 1, 4), (2027, 1, 7)]
+post = [(2027, 1, 11), (2027, 1, 18), (2027, 1, 25), (2027, 2, 1), (2027, 2, 8), (2027, 2, 15), (2027, 2, 22), (2027, 3, 1), (2027, 3, 8), (2027, 3, 15)]
+for d in pre + post:
+    c = '#E67E22' if d in pre else '#2E75B6'; ax.plot([day(d)] * 2, [0.15, 1.15], color=c, lw=2.5)
+    ax.text(day(d), 1.3, '%d/%d' % (d[2], d[1]), rotation=90, fontsize=7, ha='center', va='bottom')
+for d in [(2027, 1, 7), (2027, 1, 18), (2027, 2, 8), (2027, 3, 1)]: ax.plot(day(d), 2.75, 's', color='#7B1FA2', ms=7)
+spr = [dt.date(2026, 12, 29) + dt.timedelta(days=7 * i) for i in range(12)]
+for i, d in enumerate(spr):
+    if d > dt.date(2027, 3, 15): break
+    ax.plot((d - d0).days + (0 if i == 0 else 0), -1.2, '^', color='#00897B', ms=6)
+ax.text(day((2026, 11, 17)), -1.25, 'fungicide on the healthy block ▲ (29 Dec, then every 7 days, day after a flight)', fontsize=7.8, color='#00897B')
+ax.text(day((2026, 12, 29)) - 2, 3.9, 'flights of all four cameras + scoring of 5 plants per subplot + ASD of the centre plant (baseline + 13 dates)', fontsize=8.5)
+ax.text(day((2026, 11, 17)), 2.65, 'physiology (4 dates) ■', fontsize=8.5, color='#7B1FA2')
+ax.text(day((2026, 11, 17)), 3.25, 'baseline DAI −1 (green); pre-symptomatic 2, 5, 8 DAI (orange); post-symptomatic 12–75 DAI weekly (blue)', fontsize=8.0)
+save(fig, 'g04_timeline.png')
+
+# g06 Part B chain
+fig, ax = plt.subplots(figsize=(11.5, 5.0)); ax.set_xlim(0, 100); ax.set_ylim(0, 60); ax.axis('off')
+row1 = ['B1 Radiometric\ncalibration', 'B2 Mosaics,\ngeoreferencing', 'B3 HS band subset\n613 → 483', 'B4 Savitzky–Golay\n(5, order 2)', 'B5 UTM 43N,\nclip to field', 'B6 Co-registration,\nresampling to HS grid', 'B7 Plot and\nsubplot ROIs']
+row2 = ['B8 Training ROIs\nsoil, shadow, grass,\nmustard + flowers', 'B9 SAM (0.3 rad)\n+ NDVI\n(R898, R684)', 'B10 Crop mask\nNDVI > 0.6 × SAM\nmustard, erode 1 px', 'B11 Crop\npolygons', 'B12 SMACC\nendmembers\n(check only)', 'B13 Subplot spectrum\n= mean of crop-mask\npixels (flowers kept)']
+for i, t in enumerate(row1):
+    x = 1 + i * 14.1; boxes(ax, [(x, 38, 12.4, 14, t, G)], fs=7.8)
+    if i: arrow(ax, (x - 1.5, 45), (x - 0.2, 45))
+for i, t in enumerate(row2):
+    x = 1 + i * 16.5; boxes(ax, [(x, 12, 14.6, 16, t, B_ if i < 5 else O)], fs=7.8)
+    if i: arrow(ax, (x - 1.7, 20), (x - 0.2, 20))
+arrow(ax, (92, 38), (8, 28.5), connectionstyle='arc3,rad=-0.12')
+ax.text(50, 3, 'Repeated on every date (baseline + 13). Output: one table per camera, one row per subplot and date (mean of crop-mask pixels; temperatures for thermal).', ha='center', fontsize=9)
+save(fig, 'g06_processing.png')
+
+# g11 model families and pseudo-image (schematic)
+fig, ax = plt.subplots(1, 2, figsize=(11.5, 4.2), gridspec_kw=dict(width_ratios=[1.6, 1]))
+a = ax[0]; a.set_xlim(0, 100); a.set_ylim(0, 100); a.axis('off')
+boxes(a, [(2, 70, 30, 24, 'Machine learning\nSVM/SVR, random forest,\nk-NN, PLS-DA/PLSR\n(SFFS ≤ 15 features)', B_),
+          (36, 70, 30, 24, 'Feature-fusion networks\nDNN-F1 (input-level)\nDNN-F2 (one sub-network per\ncamera, concatenation)', P_),
+          (70, 70, 28, 24, 'Pseudo-image networks\nDT-EDNet, EfficientNet-B0,\nResNet18, ConvNeXt V2\n(Tasks A and B)', O),
+          (2, 30, 96, 26, 'Same 33 training plots and same 15 test plots for every model and sensor set; inputs from the one z-score table (Step D3)\nML: SFFS and grid search by GroupKFold(3) over the training plots → refit on all 33 training plots\nNetworks: fit on 22 training plots; early stopping on 11 validation plots → test once', Y)], fs=8.6)
+for x in (17, 51, 84): arrow(a, (x, 70), (x, 56.5))
+b = ax[1]; k = 5; lab = ['OW'] * 12 + ['VI'] * 5 + ['TF'] * 5 + ['0'] * 3
+col = {'OW': '#2E75B6', 'VI': '#E67E22', 'TF': '#C0392B', '0': '#FFFFFF'}
+for i in range(k):
+    for j in range(k):
+        t = lab[i * k + j]; b.add_patch(plt.Rectangle((j, k - 1 - i), 1, 1, fc=col[t], ec='#555'))
+        b.text(j + 0.5, k - 0.5 - i, t, ha='center', va='center', fontsize=8, color='w' if t != '0' else 'k')
+b.set_xlim(0, k); b.set_ylim(0, k); b.set_aspect('equal'); b.set_xticks([]); b.set_yticks([])
+b.set_title('Pseudo-image k × k (k = smallest integer ≥ √p; 22 features → 5 × 5;\nfeature groups in order, empty cells 0) – schematic', fontsize=9)
+save(fig, 'g11_models.png')
+
+# g14 leaf chain and link
+fig, ax = plt.subplots(figsize=(11.5, 6.0)); ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis('off')
+it = ['L1 Leaf table, mean of\n2 readings, checks,\nsplice-step check', 'L2 Same 7:3\nsplit by plot,\n22 : 11 for networks', 'L3 SG smoothing,\n400–2400 nm, FD,\n5-nm bands, z-score', 'L4 48 indices (incl.\nRBI_R) + 3 red-edge\nparameters', 'L5 Leaf Objective 1:\nR² maps, SHAP-CARS,\nWRI, ReliefF, VIF, JM, PCA',
+      'L6 ML + DL models\n(leaf DSF)', 'L7 Test leaves:\nmetrics (BA, QWK,\nwithin-one)', 'L8 Calendar and crop\nbaseline (inoculated\nleaves)', 'L9 Pre-symptomatic\nleaves (2, 5, 8 DAI)']
+for i, t in enumerate(it):
+    x = 1 + (i % 5) * 19.8; y = 70 if i < 5 else 40
+    boxes(ax, [(x, y, 17.5, 22, t, P_)], fs=8.2)
+    if i % 5: arrow(ax, (x - 2.1, y + 11), (x - 0.2, y + 11))
+arrow(ax, (90, 70), (10, 62.5), connectionstyle='arc3,rad=-0.12')
+lk = ['K1 Match\nleaves to\nsubplots', 'K2 Centre plant\nvs subplot DI', 'K3 Resample to\nHeadwall / MS\nbands', 'K4 Band-wise\nagreement', 'K5 Overlap of\nOW, VI, WRI\n(± 10 nm)', 'K6 Leaf indices\non UAV spectra', 'K7 Frozen leaf\nmodel on canopy']
+for i, t in enumerate(lk):
+    x = 1 + i * 14.1; boxes(ax, [(x, 6, 12.4, 20, t, K)], fs=8.0)
+    if i: arrow(ax, (x - 1.5, 16), (x - 0.2, 16))
+ax.text(50, 30, 'Part K – link of the leaf (Part L) and canopy (Objectives 1–2) results on the same subplots and dates', ha='center', fontsize=9.5, style='italic')
+save(fig, 'g14_leaf_chain.png')
+print('figures written')
