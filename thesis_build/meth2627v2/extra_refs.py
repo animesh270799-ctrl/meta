@@ -84,4 +84,6 @@ EXTRA = [
  'Albattah, W., Javed, A., Nawaz, M., Masood, M., Albahli, S. (2022). Artificial intelligence-based drone system for multiclass plant disease detection using an improved efficient convolutional neural network. Frontiers in Plant Science 13, 808380. https://doi.org/10.3389/fpls.2022.808380',
  'Zeng, C., King, D.J., Richardson, M., Shan, B. (2017). Fusion of multispectral imagery and spectrometer data in UAV remote sensing. Remote Sensing 9, 696. https://doi.org/10.3390/rs9070696',
  'Lin, F., Li, B., Zhou, R., Chen, H., Zhang, J. (2024). Early detection of rice sheath blight using hyperspectral remote sensing. Remote Sensing 16, 2047. https://doi.org/10.3390/rs16122047',
+ 'Ouhami, M., Hafiane, A., Es-Saady, Y., El Hajji, M., Canals, R. (2021). Computer vision, IoT and data fusion for crop disease detection using machine learning: a survey and ongoing research. Remote Sensing 13, 2486. https://doi.org/10.3390/rs13132486',
+ 'Lu, J., Huang, J., Han, X., Wang, W., Lan, Y., Tong, H. (2025). Fusion of multisensor and multitemporal data for early diagnosis of litchi downy blight disease. IEEE Sensors Journal 25(13), 25647. https://doi.org/10.1109/JSEN.2025.3532312',
 ]

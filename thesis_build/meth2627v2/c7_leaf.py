@@ -2,7 +2,7 @@ from c_lib import *
 
 
 def add():
-    h1('9. Part L – Analysis of the ASD FieldSpec leaf spectra')
+    h1('10. Part L – Analysis of the ASD FieldSpec leaf spectra')
     p('Part L analyses the 7488 leaf spectra of the centre plant of every subplot on the 13 dates after inoculation (Step A4), each with its own leaf grade (the 576 baseline leaves of 29 December are used only as baseline, Steps 1.8.0 and L9). It uses the same 7:3 split by plots, the same three tasks at leaf level and the same selection and model steps as the UAV data, '
       'so that leaf and canopy results can be compared (Part K). The spectra are exported from ViewSpec Pro with the parabolic splice correction (Step A4); Step L1 checks the remaining step at the detector joins. Normalisation follows the single scheme of Step D3: physical (white reference, splice correction), formulas (derivative, indices) and one z-score with the training-leaf constants (Step L3).')
     myfig('leafchain', 'g14_leaf_chain.png', 'Steps of Part L (ASD leaf spectra) and the link to the canopy (Part K).')
@@ -52,7 +52,7 @@ def add():
                  ('Mandal et al. (2023)', 'Rice blast; 1-nm spectra averaged to 10-nm bands before band selection and the two-band index search.', 'Band averaging (here 5 nm) for the searches.'),
                  ('Bijlwan et al. (2025)', 'Crop disease severity models; inputs centred and scaled with the training-part constants.', 'One z-score with training-leaf constants.')])
     step('L4', 'Indices, red-edge parameters and continuum-removal parameters', part=P,
-         what='The 48 published indices and the 3 red-edge parameters of Chapter 12 are computed for every leaf from the smoothed 1-nm spectrum.',
+         what='The 48 published indices and the 3 red-edge parameters of Chapter 13 are computed for every leaf from the smoothed 1-nm spectrum.',
          why='Same index set as the UAV HS data, so leaf and canopy indices can be compared.',
          do=['Compute the 48 indices at 1 nm, including the rice blast index RBI_{R} = (R_{1068} − R_{1560})/(R_{1068} + R_{1560}) (Selvaprakash et al., 2026).', 'REP, D_{r}, SD_{r} from the first derivative over 680–760 nm.',
              'Continuum removal as Step C1.1 on the smoothed 1-nm leaf spectrum: whole-spectrum hull over 400–2400 nm (first and last band = 1.0) for the CR spectrum of L5.1 (Shukla et al., 2023), and feature-wise hulls for band depth over eight regions: the five regions of Shukla et al. (2023) – 400–560, 561–750, 750–760, 930–1100 and 1110–1350 nm – and, because the contact probe measures leaf water and dry matter, 1350–1800 nm (water, 1450 nm), 1800–2100 nm (water, 1940 nm) and 2100–2400 nm (dry matter, 2100 and 2300 nm; Kokaly and Clark, 1999); MBD, λ_{MBD} and area per region (24 features); full CR spectrum stored for L5.1.'],

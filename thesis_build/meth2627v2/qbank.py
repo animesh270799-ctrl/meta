@@ -88,4 +88,10 @@ Q = {
  'K4': 'Why might leaf and canopy disagree? → The canopy adds soil, shadow, leaf angle, flowers and stagheads; leaf contact spectra have none of these.',
  'K5': 'Why the 10-nm rule? → Bands within 10 nm measure the same feature; Lv et al. (2023) merged features of two experiments within 10 nm.',
  'K6': 'Why choose the threshold on the training plots? → The threshold is learned; choosing it on the test plots would make the balanced accuracy optimistic.',
+ 'S2': 'Why the plot and not the subplot for stagheads? → Stagheads are counted on whole plants and are fewer than leaf pustules; a plot count is more stable and matches how incidence was recorded in mustard trials (Ram and Awasthi, 2018).',
+ 'S3': 'How can a camera see a staghead? → Stagheads are swollen, greenish-white, distorted racemes among yellow flowers, so their colour, texture and the share of such pixels differ from healthy inflorescences, as colour and texture of infected wheat ears differed in Huang et al. (2020).',
+ 'S4': 'Why select features again for stagheads? → Leaf pustules and malformed inflorescences change different parts of the canopy; features must be chosen with the staghead labels.',
+ 'S5': 'Why no deep networks for stagheads? → Only plot-dates after flowering are available (about 200–300 for training), too few for deep networks.',
+ 'S6': 'How do you know the model sees stagheads and not leaf rust? → The partial correlation with observed staghead severity, controlling for the leaf DI of the same plot and date, must stay significant.',
+ 'S7': 'Why other weather limits for stagheads? → Staghead formation was favoured by 20–29 °C maximum temperature with > 12 °C minimum and > 97% morning RH, warmer than the leaf-infection limits (Chattopadhyay et al., 2011).',
 }

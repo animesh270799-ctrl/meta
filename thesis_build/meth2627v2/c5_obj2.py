@@ -24,6 +24,12 @@ def add():
                  ('Mahlein et al. (2019)', 'Fusarium head blight; SVM on each sensor alone and on every combination of thermal, fluorescence and hyperspectral parameters (seven data sets).', 'Every single sensor and every combination compared.')])
 
     h2('Activity 2.2 – Feature-level fusion of the selected camera features')
+    rows = [['Fusion level', 'What is joined', 'Used here', 'Step', 'Research papers'],
+            ['Data (pixel) level – early fusion', 'raw images or bands of the cameras', 'no – the cameras differ in resolution and in what they measure; only one crop mask is shared (B10.1)', '—', 'Maimaitijiang et al. (2020); Samadzadegan et al. (2025)'],
+            ['Feature level', 'selected features of the cameras in one input table', 'yes – ML models and DNN-F1', '2.2–2.5', 'Feng et al. (2022); Samadzadegan et al. (2025)'],
+            ['Intermediate level', 'learned representation of each camera inside one network', 'yes – DNN-F2', '2.5', 'Maimaitijiang et al. (2020)'],
+            ['Decision (model) level – late fusion', 'predictions of one model per camera', 'yes – voting and stacking', '2.5.1', 'Feng et al. (2020); Fei et al. (2023); Ouhami et al. (2021)']]
+    tab('fusionlevels', rows=rows, caption='Fusion levels and where each is used.', widths=[1900, 2200, 2700, 800, 2000], size=15)
     step('2.2', 'Feature-level fusion of the camera feature sets selected in Objective 1', part=P,
          data='33 training plots only (1320 subplot-dates per camera).',
          what='The disease-specific feature sets of the cameras, selected once on the training plots in Objective 1 (Step 1.6.5), are joined for each of the 15 sensor sets; VIF < 10 is applied again to the joined set on the training plots.',
@@ -87,6 +93,28 @@ def add():
                  ('Deng et al. (2024)', 'Wheat stripe rust; RustQNet gave UAV RGB, multispectral and index images each its own encoder and fused them inside the network to estimate the DI (R² 0.80 for three modalities, better than one or two).', 'One branch per camera fused inside the network, and regression of the DI.'),
                  ('Liu et al. (2020)', 'Wheat Fusarium head blight; a neural network classifier on UAV hyperspectral bands, indices and texture.', 'Neural network on selected UAV features.'),
                  ('Martínez-Martínez et al. (2018)', 'Bean angular leaf spot; PCA followed by an artificial neural network estimated severity from leaf reflectance (R² up to 0.87).', 'Network regression of severity.')])
+    step('2.5.1', 'Model-level (decision-level) fusion of the single-camera models', part=P,
+         data='33 training plots: out-of-fold predictions from GroupKFold(3) by plot; 15 test plots used once.',
+         what='For every fused sensor set, one model is trained for each camera on that camera\'s own feature set (Steps 2.3–2.4), and only their predictions are combined: (1) majority voting of the predicted classes; (2) soft voting – mean of the class probabilities (Tasks A, B) or of the predicted DI (Task C); (3) stacking – a second-level model learns how to combine the camera predictions.',
+         why='Decision-level fusion is the third classic fusion level besides data-level and feature-level fusion. It keeps each camera\'s model separate, so a camera that is missing or noisy on a date affects only its own vote, and it shows whether combining decisions is as good as combining features (Step 2.2) or learning a joint representation (DNN-F2, Step 2.5).',
+         do=['Camera models: for each camera, the best ML model of Step 2.4 on its own DSF (single-camera sets S1–S4).',
+             'Out-of-fold predictions: for every training sample, the prediction of each camera model fitted on the other two GroupKFold(3) folds (no sample is predicted by a model that saw its plot).',
+             'Majority voting (Tasks A, B): equal votes; the class predicted by most cameras of the set; a tie is broken by the highest mean probability.',
+             'Soft voting: unweighted mean of the probabilities (Tasks A, B) or of the predicted DI (Task C).',
+             'Stacking: second-level model trained on the out-of-fold predictions of the camera models – multinomial logistic regression for Tasks A and B, ridge regression for Task C – tuned by GroupKFold(3) by plot.',
+             'Refit the camera models on all 33 training plots, apply the second-level rule to their test-plot predictions once, and compute the metrics of Step 2.7 for the 11 fused sensor sets.',
+             'Compare decision-level, feature-level (Step 2.4) and intermediate fusion (DNN-F2) on the same test plots; fusion gain = fused set − best single camera.'],
+         settings=['Second-level learners: logistic regression (C by GroupKFold(3)) and ridge regression (α by GroupKFold(3)); equal voting weights.'],
+         check=['Out-of-fold predictions only for training the second-level model; no test plot used before the final test.'],
+         out='Decision-level fusion results for the 11 fused sensor sets → 2.7, 2.8.',
+         alt='A Bayesian decision rule (Lu et al., 2025) can replace soft voting when calibrated probabilities are available.',
+         q='What is the difference between feature-, intermediate- and decision-level fusion? → Feature-level joins the camera features into one input (Step 2.2); intermediate fusion learns a separate representation for each camera inside one network and joins them (DNN-F2); decision-level fusion trains a model per camera and combines only their predictions by voting or stacking (Maimaitijiang et al., 2020; Ouhami et al., 2021).',
+         papers=[('Maimaitijiang et al. (2020)', 'Soybean yield from UAV RGB, multispectral and thermal data; multimodal fusion can be done at data level (early fusion), feature level and decision level (late fusion), and within a network at input-level or intermediate-level features.', 'The three fusion levels compared in this study.'),
+                 ('Ouhami et al. (2021)', 'Review of computer vision, IoT and data fusion for crop disease detection: in decision (late) fusion the data of each sensor are processed separately to reach preliminary decisions, which are combined in a second stage.', 'One model per camera, decisions combined afterwards.'),
+                 ('Feng et al. (2020)', 'Rice leaf diseases from three spectral datasets (hyperspectral imaging, mid-infrared, LIBS): decision-level fusion by majority voting with equal weights – the value predicted by two or three of the single-dataset models was the final prediction, otherwise the sample was unidentified.', 'Majority voting with equal votes.'),
+                 ('Fei et al. (2023)', 'Wheat yield from UAV RGB, multispectral and thermal sensors: stacking ensemble with base learners including ridge regression and random forest and ridge regression as the second-level learner.', 'Stacking with a ridge second-level learner (Task C).'),
+                 ('Lu et al. (2025)', 'Litchi downy blight from hyperspectral and environmental data: a feature-level fusion network compared with a classical decision-level (Bayesian) fusion over two seasons.', 'Decision-level fusion compared with feature-level fusion on the same data.'),
+                 ('Samadzadegan et al. (2025)', 'Review of more than 950 remote-sensing fusion studies: fusion at pixel, feature and decision levels; feature-level fusion most common.', 'Decision-level fusion as the alternative to the feature-level approach.')])
     step('2.6', 'Pseudo-image networks: Dual Transformer Early Detection Network and its comparison networks', part=P,
          what='The selected features are arranged as a k × k pseudo-image and classified (Tasks A and B) by DT-EDNet, EfficientNet-B0, ResNet18 and ConvNeXt V2-Atto with identical settings.',
          why='DT-EDNet is the network of the core reference paper; the three others are its comparison networks.',

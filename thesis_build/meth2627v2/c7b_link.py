@@ -2,7 +2,7 @@ from c_lib import *
 
 
 def add():
-    h1('10. Part K – Link between the leaf (ASD) and the canopy (UAV) analyses (Part III)')
+    h1('11. Part K – Link between the leaf (ASD) and the canopy (UAV) analyses (Part III)')
     p('Part K joins the two analyses on the same subplots and dates. Every ASD leaf belongs to the centre plant of one subplot that the UAV images on the same day, and every subplot DI is built from the grades of five plants including that centre plant. '
       'The link is made in seven steps: match the data (K1), compare the labels (K2), bring the leaf spectra to the camera bands (K3), compare the spectra band by band (K4), compare the selected features (K5), test the leaf indices on canopy spectra (K6) and test a frozen leaf model on canopy spectra (K7). Leaf and canopy selections stay separate (Parts L and Objective 1); Part K only compares and transfers them.')
     rows = [['Step', 'Question', 'Leaf data', 'Canopy data', 'Output'],

@@ -24,7 +24,7 @@ NS['tir'] = [['Feature', 'Definition', 'Reference'],
 
 
 def add():
-    h1('11. Work plan, software and record keeping')
+    h1('12. Work plan, software and record keeping')
     rows = [['Month', 'Work', 'Deliverable'],
             ['1', 'Parts A–B for all 14 dates (baseline + 13) and cameras; crop mask and subplot spectra; leaf table and checks (L1); microclimate data', 'calibrated, co-registered images; subplot crop-mask spectra; checked leaf table'],
             ['2', 'Parts C–D: features, covariates, split column, folds, one z-score; Activity 1.1; Step 1.8.0; L3–L5.1', 'feature, scaled and covariate tables; response curves (canopy and leaf)'],
@@ -40,7 +40,7 @@ def add():
        'Log every setting: bands removed, ROI files, selected features, hyper-parameters, epochs.',
        'Keep raw, intermediate and final tables separate and versioned; never overwrite the raw ASD or image files.')
 
-    h1('12. Definitions of indices and features')
+    h1('13. Definitions of indices and features')
     p('R_{λ} is the reflectance at λ nm (nearest available band). The same 48 published indices and 3 red-edge parameters are used for the UAV HS data (Step C2) and the ASD leaf spectra (Step L4).')
     tab('hsidx', rows=NS['H'], caption='The 39 base hyperspectral indices with formulas and original references.', widths=[1900, 1700, 4100, 1900], size=15)
     NS['H2T'] = [[c.replace('Ramalingam et al. 2026', 'Selvaprakash et al. 2026') for c in r] for r in NS['H2T']]
@@ -61,7 +61,7 @@ def add():
     tab('rgbidx', rows=NS['rgb'], caption='RGB colour indices and GLCM texture measures; P(i, j) is the normalised frequency of grey levels i and j in neighbouring pixels.', widths=[2300, 4900, 2400], size=15)
     tab('tiridx', rows=NS['tir'], caption='Thermal features.', widths=[2800, 4500, 2300], size=15)
 
-    h1('13. Likely questions of the Advisory Committee')
+    h1('14. Likely questions of the Advisory Committee')
     qa('Why a 7:3 split by whole plots?', 'The 7:3 proportion is that of the DT-EDNet study (Ma et al., 2026) and close to the one-third hold-out of Mandal et al. (2023). Whole plots are assigned so that subplots and leaves of one plot are never in both training and test data; the test then measures performance on new plots.')
     qa('How are the models tuned without the test plots?', 'Inside the 33 training plots: GroupKFold(3) by plot for the machine-learning models, as Tian et al. (2021) and Lv et al. (2023) used cross-validation for SFFS and the SVM, and one third of the training plots for the early stopping of the networks, as Ma et al. (2026) used a validation set.')
     qa('Why five scored plants but only one ASD plant per subplot?', 'Five plants (centre and corners) give a disease index that represents the subplot seen by the UAV, with the leaf-based formula of Mishra et al. (2009) and Liu et al. (2024). The ASD is slow, so only the centre plant is measured: 576 leaves per date, and every ASD leaf still has its own grade (Mandal et al., 2023).')

@@ -8,7 +8,7 @@ ROWS = [('what', 'Concept (what)'), ('why', 'Why (justification)'), ('pos', 'Pos
         ('out', 'Output → next step'), ('alt', 'Notes and alternatives'), ('q', 'Interview question'), ('refs', 'References')]
 DATA = {'A': 'All 48 plots (field records of 2026-27).', 'B': 'All 48 plots on every flight date (baseline + 13 dates), every camera.', 'C': 'All 192 subplots on every flight date (baseline + 13 dates), every camera.',
         'D': 'All samples; the split decides which plots train and which test.', 'Objective 2': '33 training plots (1320 subplot-dates per camera) for selection, tuning and fitting; 15 test plots (600) used once.',
-        'Objective 3': 'Pre-symptomatic samples: 396 from the training plots, 180 from the test plots.', 'L': 'ASD leaf table (7488 leaves; 5148 training, 2340 test).', 'K': 'Matched leaf–canopy table.'}
+        'Objective 3': 'Pre-symptomatic samples: 396 from the training plots, 180 from the test plots.', 'L': 'ASD leaf table (7488 leaves; 5148 training, 2340 test).', 'K': 'Matched leaf–canopy table.', 'S': 'Plot-dates from flowering onward (48 plots; 33 training, 15 test).'}
 from qbank import Q as QBANK
 STEPS = []          # (part, code, title) for the master checklist
 PAPERS = []         # (code, title, [references]) for the cross-check table
