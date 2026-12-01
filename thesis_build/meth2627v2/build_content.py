@@ -60,6 +60,8 @@ FULL = {'Ma et al. (2026)', 'Guo et al. (2021)', 'Yu et al. (2021)', 'Liu et al.
         'Tian et al. (2021)', 'Mandal et al. (2023)', 'Chen et al. (2023)', 'Mahlein et al. (2013)', 'Mustafa et al. (2023)', 'Maimaitijiang et al. (2020)', 'Shafiee et al. (2021)',
         'Bohnenkamp et al. (2019)', 'Bohnenkamp et al. (2021)', 'Huang et al. (2020)', 'Calderón et al. (2013)', 'Zhang et al. (2012)', 'Krishna et al. (2014)',
         'Lv et al. (2023); Tian et al. (2021)', 'Mahlein et al. (2019)', 'Deng et al. (2024)', 'Yu et al. (2025)', 'Abdulridha et al. (2023)', 'Nguyen et al. (2023)', 'Cross et al. (2024)', 'Selvaprakash et al. (2026)', 'Terentev et al. (2023)', 'Gold et al. (2020)', 'Zhang et al. (2024)', 'Martínez-Martínez et al. (2018)', 'Chen et al. (2023); Mandal et al. (2023)', 'Mahlein et al. (2013); Apan et al. (2004)'}
+FULL |= set(json.load(open(os.path.join(HERE, 'verified_refs.json')))) if os.path.exists(os.path.join(HERE, 'verified_refs.json')) else set()
+FULL |= {'Chou et al. (2000)', 'Zhang et al. (2022)', 'Calderón et al. (2014)', 'Huang et al. (2014)', 'Martínez-Martínez et al. (2018)'}
 CONF = set()
 def mark(r):
     parts = [x.strip() for x in r.split(';')]

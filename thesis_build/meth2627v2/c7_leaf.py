@@ -18,7 +18,7 @@ def add():
          papers=[('Chen et al. (2023)', 'Tobacco viruses; ASD FieldSpec 4 leaf spectra (350–2500 nm) organised with their severity grades.', 'Leaf spectra joined to their grades.'),
                  ('Lv et al. (2023)', 'Southern corn leaf blight; leaf-clip spectra of asymptomatic and symptomatic leaves organised by stage and severity.', 'One spectrum per leaf with its labels.'),
                  ('Mandal et al. (2023)', 'Rice blast; ASD spectra pre-processed before analysis (noisy water-absorption bands removed, Savitzky–Golay filter).', 'Checks and pre-processing before analysis.'),
-                 ('Hueni and Bialek (2017)', 'ASD spectroradiometers; the steps at the 1000 and 1800 nm detector joins come from the temperature sensitivity of the VNIR detector; a correction was derived and the remaining step used as a quality measure.', 'Remaining splice step checked for every leaf spectrum.')])
+                 ('Hueni and Bialek (2017)', 'ASD full-range spectroradiometers; climate-chamber experiments showed that the radiometric steps at the detector joins depend on instrument temperature (relative radiance errors up to 16% for VNIR and 21% for SWIR2; reflectance errors typically 2–6%); a physically based temperature model corrected them (RMSE 0.6% on other ASD instruments).', 'Remaining splice step checked for every leaf spectrum.')])
     step('L2', 'Same 7:3 split and inner validation', part=P,
          what='Leaves of the 15 test plots form the leaf test set; leaves of the 33 training plots are used for selection and training, with GroupKFold(3) by plot for ML and the 11 validation plots for the networks.',
          why='Leaf and canopy models must be tested on the same new plots.',
@@ -32,12 +32,16 @@ def add():
     step('L3', 'Pre-processing: smoothing, range, derivative and 5-nm bands', part=P,
          what='Each spectrum is smoothed (Savitzky–Golay, window 11, order 2), trimmed to 400–2400 nm (water bands kept), differentiated, and reduced to 5-nm bands for the band searches.',
          why='Smoothing must come before the derivative; the detector ends are noisy; with a contact probe the water bands measure leaf water; neighbouring 1-nm values are almost identical.',
-         do=['Savitzky–Golay smoothing on 350–2500 nm (window 11 nm, order 2).', 'Trim to 400–2400 nm (2001 bands); keep the water regions.', 'First derivative with the same filter (derivative 1).',
+         do=['Savitzky–Golay smoothing on 350–2500 nm: moving window of 2n + 1 = 11 points (n = 5; 11 nm at the 1-nm ASD sampling), second-order polynomial – the same setting as the 2025-26 leaf analysis.', 'Trim to 400–2400 nm (2001 bands); keep the water regions.', 'First derivative with the same filter (derivative 1).',
              '5-nm bands = mean of the five 1-nm values around 400, 405 … 2400 nm (401 R and 401 FD bands) for the band searches; indices use the 1-nm spectra.',
              'Scaling (layer 3 of Step D3), once for the leaf data: z-score every leaf feature (5-nm R and FD bands, indices) with the mean and SD of the 5148 training leaves; store the constants. Band-pair searches, indices and the WRI search use the unscaled reflectance; selection, PCA and models use the scaled table.'],
          check=['2001 bands at 1 nm and 401 bands at 5 nm per leaf; no missing values; scaled training features have mean ≈ 0 and SD ≈ 1.'],
          out='Smoothed spectra, derivatives, 5-nm bands and the scaled leaf table → L4, L5.',
-         papers=[('Ma et al. (2026); Selvaprakash et al. (2026)', 'Rice blast; Savitzky–Golay smoothing of canopy (Ma) and leaf (Selvaprakash, 350–2500 nm) spectra before band selection.', 'Same filter before the searches.'),
+         alt='Leaf ASD studies used shorter windows: 5 points with a second-order polynomial (Chen et al., 2023) or a five-point window (Shukla et al., 2023); the 11-point window is kept for continuity with the 2025-26 analysis and because the first derivative of 1-nm ASD data is noisy. If a 5-point window is preferred, it must be applied to both seasons.',
+         papers=[('Savitzky and Golay (1964)', 'Smoothing and differentiation of data by a moving least-squares polynomial fitted in a window of 2n + 1 points; the same convolution gives the smoothed value and the derivatives.', 'Smoothing and first derivative with one filter.'),
+                 ('Abdulridha et al. (2023)', 'Wheat stem rust from drone hyperspectral images; spectra smoothed with a Savitzky–Golay procedure using an 11-band moving window and second-order polynomial fitting before classification and feature selection.', 'Same 11-point window and second order.'),
+                 ('Mandal et al. (2022)', 'Rice blast, ASD spectra (IARI); Savitzky–Golay filter with a window of 2n + 1 points (n = half-width) used to reduce random noise; first derivative by least-squares polynomial fitting.', 'Window rule and derivative by the same filter on ASD data.'),
+                 ('Ma et al. (2026); Selvaprakash et al. (2026)', 'Rice blast; Savitzky–Golay smoothing of canopy (Ma) and leaf (Selvaprakash, 350–2500 nm) spectra before band selection.', 'Same filter before the searches.'),
                  ('Chen et al. (2023)', 'Tobacco viruses; Savitzky–Golay smoothing of ASD leaf spectra gave the best SVM model; full 350–2500 nm range used.', 'Smoothing; full range including water bands.'),
                  ('Meng et al. (2020)', 'Southern corn rust; leaf-clip spectra trimmed at the noisy ends (400–2450 nm) before building disease indices.', 'Noisy ends removed.'),
                  ('Lv et al. (2023); Zhang et al. (2012)', 'Southern corn leaf blight: first derivatives at every band; wheat powdery mildew: derivative features of the red edge.', 'First derivative.'),
@@ -90,7 +94,7 @@ def add():
          out='Leaf indices → L5.4, K5, K6.',
          papers=[('Mahlein et al. (2013)', 'Sugar-beet diseases; spectral disease index = normalised difference of two wavelengths at least 50 nm apart plus a weighted single wavelength (weights −1 to 1); 6-nm resolution; best 25% of RELIEF-F wavelengths searched.', 'WRI form, 50-nm rule and weights (search space changed, see notes).'),
                  ('Ma et al. (2026)', 'Rice blast; R² maps of all NDSI and RSI band pairs used to locate the bands related to severity.', 'Candidate pairs taken from the R² map.'),
-                 ('Thenkabail et al. (2004)', 'Crop hyperspectral data; adjacent narrow bands were highly correlated, and a limited set of well-spaced bands carried most of the information.', 'Coarser steps (5 nm, λ_{3} 10 nm) justified by band redundancy.'),
+                 ('Thenkabail et al. (2004)', 'Hyperspectral narrow bands (400–2500 nm) for crops and vegetation: 22 optimal bands characterised and classified the vegetation; accuracy rose only marginally up to 30 bands, leaving 138 of 168 narrow bands redundant.', 'Coarser steps (5 nm, λ_{3} 10 nm) justified by band redundancy.'),
                  ('Mandal et al. (2023); Selvaprakash et al. (2026)', 'Rice blast; exhaustive two-band searches gave new blast indices (Mandal et al.: RBI = R1148/R1301 and NDBI from the same pair; Selvaprakash et al.: RBI = (R1068 − R1560)/(R1068 + R1560)).', 'Exhaustive pair search.')])
     step('L5.4', 'Redundancy filter and Relief-F ranking of the leaf indices', part=P,
          data='5148 training leaves only.',
@@ -138,7 +142,7 @@ def add():
          papers=[('Ma et al. (2026)', 'Rice blast; DT-EDNet and comparison networks with identical settings.', 'Same networks and settings.'),
                  ('Tian et al. (2021); Lv et al. (2023)', 'Leaf spectra; SFFS-wrapped SVM, k-NN and LDA.', 'SFFS + ML models.'),
                  ('Chen et al. (2023); Mandal et al. (2023)', 'Tobacco viruses: SVM and random forest on ASD leaf spectra (binary and six-grade models); rice blast: SVM, random forest, PLS and MARS on ASD canopy spectra.', 'Same ML models on ASD spectra.'),
-                 ('Zhang et al. (2022)', 'Rice leaf blast severity grades classified with SVM and a probabilistic neural network from leaf spectra (88–98% accuracy).', 'SVM and a neural network on leaf spectra for grades.')])
+                 ('Zhang et al. (2022)', 'Rice leaf blast severity grades classified with SVM and a probabilistic neural network (PNN) at the jointing, booting and heading stages; with the standard deviation of whole-leaf reflectance as input, SVM accuracy was 92.20–97.78% (full-spectrum SVM 85.26–88.89%).', 'SVM and a neural network on leaf spectra for grades.')])
     step('L7', 'Leaf test metrics', part=P,
          what='Metrics on the 2340 test leaves: OA, balanced accuracy, kappa, macro-F1, per-class F1, sensitivity, specificity, AUC (Task A); within-one accuracy and quadratic weighted kappa (Task B); R², RMSE, RPD (Task C).',
          why='Same metrics as the UAV models (Step 2.7).',
