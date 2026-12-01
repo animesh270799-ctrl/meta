@@ -25,7 +25,7 @@ def add():
 
     h2('Activity 2.2 – Feature-level fusion of the selected camera features')
     rows = [['Fusion level', 'What is joined', 'Used here', 'Step', 'Research papers'],
-            ['Data (pixel) level – early fusion', 'raw images or bands of the cameras', 'no – the cameras differ in resolution and in what they measure; only one crop mask is shared (B10.1)', '—', 'Maimaitijiang et al. (2020); Samadzadegan et al. (2025)'],
+            ['Data (pixel) level – early fusion', 'raw images or bands of the cameras', 'not used – disease severity is scored per plot and subplot (Step A3); pixel-level ground truth cannot be collected', '—', 'Samadzadegan et al. (2025)'],
             ['Feature level', 'selected features of the cameras in one input table', 'yes – ML models and DNN-F1', '2.2–2.5', 'Feng et al. (2022); Samadzadegan et al. (2025)'],
             ['Intermediate level', 'learned representation of each camera inside one network', 'yes – DNN-F2', '2.5', 'Maimaitijiang et al. (2020)'],
             ['Decision (model) level – late fusion', 'predictions of one model per camera', 'yes – voting and stacking', '2.5.1', 'Feng et al. (2020); Fei et al. (2023); Ouhami et al. (2021)']]

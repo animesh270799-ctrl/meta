@@ -33,7 +33,7 @@ def add():
             ['5', 'Objective 2: DT-EDNet and comparison networks, ablation, SHAP, calendar and crop baseline, maps; L7–L8; Part K', 'network comparison; maps; leaf–canopy link'],
             ['6', 'Objective 3 and L9; Bharatpur independent test; glasshouse data; writing', 'earliest detection day; risk maps; independent test; thesis chapters']]
     tab('plan', rows=rows, caption='Six-month analysis plan.', widths=[900, 5200, 3500], size=16)
-    rows = [['Task', 'Software'], ['Image processing, registration, resampling, ROI averages', 'ENVI or Python (GDAL, rasterio); Agisoft Metashape for mosaics'],
+    rows = [['Task', 'Software'], ['Image processing, co-registration, crop polygons, zonal statistics, ROI averages', 'ENVI or Python (GDAL, rasterio); Agisoft Metashape for mosaics'],
             ['Features, selection, machine learning', 'Python: numpy, pandas, scikit-learn, shap, ReliefF, mRMR, mlxtend (SFFS)'], ['Deep learning', 'PyTorch'], ['ASD files', 'ASD ViewSpec export; Python for the leaf table']]
     tab('software', rows=rows, caption='Software.', widths=[3600, 6000], size=16)
     bl('Fix random seeds (42); store the split column, inner folds and validation plots as files and reuse them for every sensor set and model.',

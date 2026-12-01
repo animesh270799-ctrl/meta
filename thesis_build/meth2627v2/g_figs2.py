@@ -68,7 +68,7 @@ save(fig, 'g04_timeline.png')
 
 # g06 Part B chain
 fig, ax = plt.subplots(figsize=(11.5, 5.0)); ax.set_xlim(0, 100); ax.set_ylim(0, 60); ax.axis('off')
-row1 = ['B1 Radiometric\ncalibration', 'B2 Mosaics,\ngeoreferencing', 'B3 HS band subset\n613 → 483', 'B4 Savitzky–Golay\n(5, order 2)', 'B5 UTM 43N,\nclip to field', 'B6 Co-registration,\nresampling to HS grid', 'B7 Plot and\nsubplot ROIs']
+row1 = ['B1 Radiometric\ncalibration', 'B2 Mosaics,\ngeoreferencing', 'B3 HS band subset\n613 → 483', 'B4 Savitzky–Golay\n(5, order 2)', 'B5 UTM 43N,\nclip to field', 'B6 Co-registration\nto HS (no resampling)', 'B7 Plot and\nsubplot ROIs']
 row2 = ['B8 Training ROIs\nsoil, shadow, grass,\nmustard + flowers', 'B9 SAM (0.3 rad)\n+ NDVI\n(R898, R684)', 'B10 Crop mask\nNDVI > 0.6 × SAM\nmustard, erode 1 px', 'B11 Crop\npolygons', 'B12 SMACC\nendmembers\n(check only)', 'B13 Subplot spectrum\n= mean of crop-mask\npixels (flowers kept)']
 for i, t in enumerate(row1):
     x = 1 + i * 14.1; boxes(ax, [(x, 38, 12.4, 14, t, G)], fs=7.8)
