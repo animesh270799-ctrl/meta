@@ -58,7 +58,7 @@ def add():
          data='Leaf features of L5 (training leaves) and canopy features of Activities 1.2–1.4 (training plots).',
          what='Leaf and canopy optimal wavelengths, selected indices and WRI bands are compared; two bands are counted as common when they lie within 10 nm of each other.',
          why='Features selected at both scales are robust white rust features; features found at one scale only show what the other scale misses.',
-         do=['Table of leaf OW and canopy OW with the nearest partner band and the distance in nm.', 'Common indices of leaf VI and canopy VI.', 'Distance between the bands of the leaf and canopy WRI.'],
+         do=['Table of leaf OW and canopy OW with the nearest partner band and the distance in nm.', 'Common indices of leaf VI and canopy VI.', 'Distance between the bands of the leaf and canopy WRI.', 'Overlap of the sensitive regions of the leaf and canopy continuum-removed spectra (Steps L5.1 and 1.1.4) in the four regions both can measure.'],
          check=['Overlap table for Tasks A, B and C.'],
          out='Robust white rust bands → discussion, Objective 2 interpretation.',
          papers=[('Lv et al. (2023)', 'Southern corn leaf blight; sensitive features of two experiments merged when they lay within 10 nm of each other.', 'The 10-nm rule for common bands.'),

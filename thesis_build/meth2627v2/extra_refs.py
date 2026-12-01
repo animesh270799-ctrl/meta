@@ -51,4 +51,6 @@ EXTRA = [
  'Vanderplank, J.E. (1963). Plant Diseases: Epidemics and Control. Academic Press, New York.',
  'Verma, P.K., Negi, H.S., Annu, Kaur, G., Singh, V., Kumar, R. (2023). Effect of weather variables on white rust disease of Indian mustard. International Journal of Statistics and Applied Mathematics 8(5S), 01–05.',
  'Vickers, A.J., Altman, D.G. (2001). Analysing controlled trials with baseline and follow up measurements. BMJ 323(7321), 1123–1124. https://doi.org/10.1136/bmj.323.7321.1123',
+ 'Kokaly, R.F., Clark, R.N. (1999). Spectroscopic determination of leaf biochemistry using band-depth analysis of absorption features and stepwise multiple linear regression. Remote Sensing of Environment 67(3), 267–287. https://doi.org/10.1016/S0034-4257(98)00084-4',
+ 'Shukla, K.K., Birah, A., Nigam, R., Kanojia, A.K., Khokhar, M.K., Bhattacharya, B.K., Chander, S. (2023). Selection of sensitive bands for assessing Alternaria blight disease severity grades in mustard crops using hyperspectral reflectance. Journal of Agrometeorology 25(2), 274–279. https://doi.org/10.54386/jam.v25i2.2057',
 ]

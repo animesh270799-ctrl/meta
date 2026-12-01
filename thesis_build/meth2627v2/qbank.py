@@ -28,6 +28,7 @@ Q = {
  '1.1.1': 'Why mean spectra by DI class first? → They show, without any model, where and in which direction white rust changes reflectance; every selected feature is later interpreted against them.',
  '1.1.2': 'Why correlation with every band? → It shows the strength and sign of the relation at every wavelength; Zhang et al. (2012) used the same univariate screening.',
  '1.1.3': 'Why look within growth stages? → Flowering changes the canopy strongly; a disease signal must hold within each stage, otherwise it may be a stage effect (Blasch et al., 2023).',
+ '1.1.4': 'Why use the |r| > 0.65 rule? → It is the sensitivity rule of Shukla et al. (2023) for mustard leaf spectra; with p < 0.01 it marks the regions where the continuum-removed spectrum follows severity.',
  '1.2.1': 'Why R² > 0.5 in both maps? → It is the rule of Ma et al. (2026); if no pair reaches 0.5, the top 5% of pairs (Tian et al., 2021) keeps the most related regions.',
  '1.2.2': 'Why SHAP before CARS? → SHAP removes bands with no model contribution; CARS then removes redundant neighbours and keeps a compact subset (Ma et al., 2026).',
  '1.3.1': 'Why at least 10 nm between the two bands? → Adjacent bands are almost identical; a pair closer than 10 nm would measure noise rather than a spectral contrast.',

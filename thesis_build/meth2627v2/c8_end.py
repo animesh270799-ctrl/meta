@@ -45,6 +45,15 @@ def add():
     tab('hsidx', rows=NS['H'], caption='The 39 base hyperspectral indices with formulas and original references.', widths=[1900, 1700, 4100, 1900], size=15)
     tab('hsidx2', rows=NS['H2T'], caption='The 9 SWIR disease indices, the 3 red-edge parameters and the data-driven indices.', widths=[1900, 1700, 4100, 1900], size=15)
     NS['H2T'] = [[c.replace('Ramalingam et al. 2026', 'Selvaprakash et al. 2026') for c in r] for r in NS['H2T']]
+    cr = [['Parameter', 'Definition', 'Reference'],
+          ['Continuum R_{c}(λ)', 'upper convex hull of the reflectance over an absorption region, through the local maxima; first and last band of the region on the hull', 'Kokaly and Clark 1999; Shukla et al. 2023'],
+          ['Continuum-removed reflectance CR(λ)', 'R(λ) / R_{c}(λ); 1 at the region ends, < 1 inside an absorption feature', 'Kokaly and Clark 1999'],
+          ['Band depth BD(λ)', '1 − CR(λ)', 'Kokaly and Clark 1999'],
+          ['Maximum band depth MBD and its wavelength λ_{MBD}', 'largest BD in the region and the wavelength where it occurs', 'Kokaly and Clark 1999'],
+          ['Absorption area A', 'Σ BD(λ) × Δλ over the region', 'Kokaly and Clark 1999'],
+          ['Regions, UAV hyperspectral', '400–560, 561–750, 930–1100, 1110–1330 nm (12 parameters)', 'Shukla et al. 2023'],
+          ['Regions, ASD leaf spectra', '400–560, 561–750, 750–760, 930–1100, 1110–1350, 1350–1800, 1800–2100, 2100–2400 nm (24 parameters)', 'Shukla et al. 2023; Kokaly and Clark 1999']]
+    tab('cridx', rows=cr, caption='Continuum-removal parameters.', widths=[2600, 4800, 2200], size=15)
     ms = [r for r in NS['ms']]; ms = [[c.replace('[[T:rgbfeat]]', 'Table below') for c in r] for r in ms]
     tab('msidx', rows=ms, caption='Multispectral features.', widths=[2200, 5000, 2400], size=15)
     tab('rgbidx', rows=NS['rgb'], caption='RGB colour indices and GLCM texture measures; P(i, j) is the normalised frequency of grey levels i and j in neighbouring pixels.', widths=[2300, 4900, 2400], size=15)

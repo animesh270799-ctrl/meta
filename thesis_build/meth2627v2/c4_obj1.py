@@ -48,6 +48,17 @@ def add():
                  ('Chattopadhyay et al. (2011)', 'White rust of mustard; disease development related to weather in different sowings.', 'DI related to weather and sowing date.'),
                  ('Zhang et al. (2022)', 'Rice leaf blast severity classified separately at the jointing, booting and heading stages.', 'Results reported within each growth stage.')])
 
+    step('1.1.4', 'Continuum-removed spectra by disease index class and sensitive regions', part=P,
+         data=DESC,
+         what='Mean continuum-removed spectra (Step C1.1) of each DI class, Pearson r of CR with the DI at every band, and the sensitive regions where |r| > 0.65 (p < 0.01); these are compared with the sensitive regions of reflectance and first derivative (Step 1.1.2).',
+         why='Shows which absorption features white rust deepens or flattens, and whether continuum removal and the correlation of reflectance and derivatives point to the same regions (as found for Alternaria blight of mustard).',
+         do=['Mean ± SD CR spectra of each DI class over the four regions of Step C1.1.', 'r(CR, DI) at every band; sensitive region = consecutive bands with |r| > 0.65 and p < 0.01; the band of largest |r| in each region = sensitive band.',
+             'Table of sensitive regions and bands from reflectance, first derivative and CR, with the regions common to all three (as Table 1 of Shukla et al., 2023).'],
+         check=['CR curves for every DI class; table of sensitive regions of R, FD and CR.'],
+         out='Sensitive regions → interpretation of 1.2–1.6; comparison with leaf CR regions (K5).',
+         papers=[('Shukla et al. (2023)', 'Alternaria blight of mustard (Bharatpur, 2016-17 and 2017-18); ASD FieldSpec 4 leaf spectra of severity grades 0–4; noisy regions removed and Savitzky–Golay smoothing; sensitivity analysis (correlation of reflectance, first and second derivatives with the grade, r > 0.65) and continuum removal (convex hull through the local maxima, end bands = 1) used side by side to select sensitive regions; continuum-removed spectra differed between grades in 400–560, 561–750, 750–760, 930–1100 and 1110–1350 nm, with sensitive bands at 424, 712 and 757 nm; both methods gave nearly the same regions.', 'Same CR curves by severity, the same r > 0.65 rule and the same comparison of regions from R, FD and CR.'),
+                 ('Kokaly and Clark (1999)', 'Continuum-removed band depth over absorption features related to leaf chemistry.', 'Band depth as the measure of each absorption feature.')])
+
     h2('Activity 1.2 – Optimal wavelengths of the hyperspectral camera by Shapley additive explanations and competitive adaptive reweighted sampling')
     step('1.2.1', 'Effective wavelength ranges from normalised difference spectral index and ratio spectral index maps', part=P,
          data=SEL,
@@ -110,7 +121,7 @@ def add():
     p('Shown for the hyperspectral indices; the same filter and ranking are used for the multispectral spectral group, the RGB colour group and the thermal group (Steps 1.6.2–1.6.4).')
     step('1.4.1', 'Redundancy filter of the indices', part=P,
          data=SEL,
-         what='Among the 48 published indices, 3 red-edge parameters, NDSI_best, RSI_best and WRI, indices correlated at |r| ≥ 0.95 form clusters; from each cluster the index most correlated with the DI is kept.',
+         what='Among the 48 published indices, 3 red-edge parameters, 12 continuum-removal parameters (Step C1.1), NDSI_best, RSI_best and WRI, indices correlated at |r| ≥ 0.95 form clusters; from each cluster the index most correlated with the DI is kept.',
          why='Many indices are near-copies (NDVI family, simple ratios); ReliefF ranks are unreliable among near-identical features.',
          do=['Correlation matrix of all indices.', 'Cluster indices with |r| ≥ 0.95; keep the one with the highest |r| with the DI.'],
          check=['List of kept and removed indices.'],
@@ -155,7 +166,7 @@ def add():
       'This keeps the contribution of every camera visible and stops the few thermal or RGB features from being swamped by about 1000 hyperspectral features. All steps of this activity use the 33 training plots and are repeated for each task (A, B, C); Step 1.6.6 only describes the result.')
     rows = [['Camera', 'Feature group (candidates)', 'Selection inside the group', 'Kept', 'Disease papers'],
             ['Hyperspectral', 'Bands: reflectance and first derivative (966)', 'NDSI/RSI R² maps → effective ranges → SHAP top 40% → CARS (Steps 1.2.1–1.2.2)', 'OW, 10–15', 'Ma et al. (2026)'],
-            ['', 'Indices: 48 published + 3 red-edge + NDSI_best, RSI_best, WRI (54)', '|r| ≥ 0.95 filter → ReliefF / RReliefF (Steps 1.3–1.4)', 'VI, 5', 'Ma et al. (2026); Mahlein et al. (2013)'],
+            ['', 'Indices: 48 published + 3 red-edge + 12 continuum-removal parameters + NDSI_best, RSI_best, WRI (66)', '|r| ≥ 0.95 filter → ReliefF / RReliefF (Steps 1.3–1.4)', 'VI, 5', 'Ma et al. (2026); Mahlein et al. (2013)'],
             ['', 'Texture: GLCM of 3 principal components (24)', '|r| ≥ 0.95 filter → mRMR → TTFI (Step 1.5)', '6 + TTFI', 'Ma et al. (2026); Guo et al. (2021)'],
             ['Multispectral', 'Spectral: 5 bands + 12 indices + best two-band normalised difference (18)', '|r| ≥ 0.95 filter → ReliefF / RReliefF', '5', 'Liu et al. (2024); Ma et al. (2026)'],
             ['', 'Texture: GLCM of the 5 bands (40)', '|r| ≥ 0.95 filter → mRMR → TTFI-MS', '6 + TTFI', 'Liu et al. (2024); Ma et al. (2026)'],
@@ -169,7 +180,7 @@ def add():
          what='The hyperspectral chain of Activities 1.2–1.5: bands give the optimal wavelengths (OW), indices give the selected indices (VI), and texture gives six texture features (TF) and the TTFI; these are pooled for the VIF step.',
          why='Bands are many and collinear, indices must separate overlapping classes and texture features are correlated, so each type gets its own selector, as in the core reference.',
          do=['Bands: 966 reflectance and first-derivative bands → effective ranges of the NDSI/RSI maps (Step 1.2.1) → SHAP top 40% → CARS → OW, about 10–15 bands (Step 1.2.2).',
-             'Indices: 48 published indices, 3 red-edge parameters, NDSI_best, RSI_best and WRI (Steps 1.3.1–1.3.2) → |r| ≥ 0.95 filter (Step 1.4.1) → ReliefF / RReliefF top five = VI (Step 1.4.2).',
+             'Indices: 48 published indices, 3 red-edge parameters, 12 continuum-removal parameters (Step C1.1), NDSI_best, RSI_best and WRI (Steps 1.3.1–1.3.2) → |r| ≥ 0.95 filter (Step 1.4.1) → ReliefF / RReliefF top five = VI (Step 1.4.2).',
              'Texture: 24 PCA texture features → |r| ≥ 0.95 filter → mRMR top six = TF1–TF6 → TTFI (Steps 1.5.1–1.5.2).',
              'Pool OW + VI + TF + TTFI (about 27 features) and pass them to Step 1.6.5.'],
          check=['Candidate list of the HS camera for each task, with the group of every feature.'],

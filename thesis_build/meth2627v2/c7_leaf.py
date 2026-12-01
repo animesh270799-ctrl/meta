@@ -43,22 +43,25 @@ def add():
                  ('Lv et al. (2023); Zhang et al. (2012)', 'Southern corn leaf blight: first derivatives at every band; wheat powdery mildew: derivative features of the red edge.', 'First derivative.'),
                  ('Mandal et al. (2023)', 'Rice blast; 1-nm spectra averaged to 10-nm bands before band selection and the two-band index search.', 'Band averaging (here 5 nm) for the searches.'),
                  ('Bijlwan et al. (2025)', 'Crop disease severity models; inputs centred and scaled with the training-part constants.', 'One z-score with training-leaf constants.')])
-    step('L4', 'Indices and red-edge parameters', part=P,
+    step('L4', 'Indices, red-edge parameters and continuum-removal parameters', part=P,
          what='The 48 published indices and the 3 red-edge parameters of Chapter 12 are computed for every leaf from the smoothed 1-nm spectrum.',
          why='Same index set as the UAV HS data, so leaf and canopy indices can be compared.',
-         do=['Compute the 48 indices at 1 nm, including the rice blast index RBI_{R} = (R_{1068} − R_{1560})/(R_{1068} + R_{1560}) (Selvaprakash et al., 2026).', 'REP, D_{r}, SD_{r} from the first derivative over 680–760 nm.'],
-         check=['51 values per leaf; REP between about 690 and 730 nm.'],
+         do=['Compute the 48 indices at 1 nm, including the rice blast index RBI_{R} = (R_{1068} − R_{1560})/(R_{1068} + R_{1560}) (Selvaprakash et al., 2026).', 'REP, D_{r}, SD_{r} from the first derivative over 680–760 nm.',
+             'Continuum removal as Step C1.1 on the smoothed 1-nm leaf spectrum over eight regions: the five regions of Shukla et al. (2023) – 400–560, 561–750, 750–760, 930–1100 and 1110–1350 nm – and, because the contact probe measures leaf water and dry matter, 1350–1800 nm (water, 1450 nm), 1800–2100 nm (water, 1940 nm) and 2100–2400 nm (dry matter, 2100 and 2300 nm; Kokaly and Clark, 1999); MBD, λ_{MBD} and area per region (24 features); full CR spectrum stored for L5.1.'],
+         check=['51 index values and 24 continuum-removal parameters per leaf; REP between about 690 and 730 nm.'],
          out='Leaf index table → L5.',
          papers=[('Mandal et al. (2023)', 'Rice blast; 26 published indices and two new blast indices; REP, red-edge amplitude and area.', 'Published indices and red-edge parameters.'),
                  ('Zhang et al. (2012)', 'Wheat powdery mildew; 11 indices and red-edge parameters among the leaf spectral features.', 'Indices plus red-edge parameters at leaf level.'),
                  ('Mahlein et al. (2013); Apan et al. (2004)', 'Sugar-beet diseases (Healthy Index); sugarcane orange rust (DWSI).', 'Disease indices included.'),
-                 ('Selvaprakash et al. (2026)', 'Rice blast (IARI); leaf spectral index RBI = (R1068 − R1560)/(R1068 + R1560) from the best band pair.', 'RBI_{R} in its published normalised-difference form.')])
+                 ('Selvaprakash et al. (2026)', 'Rice blast (IARI); leaf spectral index RBI = (R1068 − R1560)/(R1068 + R1560) from the best band pair.', 'RBI_{R} in its published normalised-difference form.'),
+                 ('Shukla et al. (2023)', 'Alternaria blight of mustard (Bharatpur, 2016-17 and 2017-18); ASD FieldSpec 4 leaf spectra of severity grades 0–4; noisy regions removed and Savitzky–Golay smoothing; sensitivity analysis (correlation of reflectance, first and second derivatives with the grade, r > 0.65) and continuum removal (convex hull through the local maxima, end bands = 1) used side by side to select sensitive regions; continuum-removed spectra differed between grades in 400–560, 561–750, 750–760, 930–1100 and 1110–1350 nm, with sensitive bands at 424, 712 and 757 nm; both methods gave nearly the same regions.', 'Same continuum removal on ASD leaf spectra of mustard and the same five regions.'),
+                 ('Kokaly and Clark (1999)', 'Leaf biochemistry from dried-leaf spectra: continuum removed over absorption features (around 1730, 2100 and 2300 nm), band depth BD = 1 − R/R_{c} normalised by the depth at the band centre, and related to nitrogen, lignin and cellulose by stepwise regression.', 'SWIR absorption features at 2100 and 2300 nm added for the contact-probe spectra.')])
 
     h2('L5 – Objective 1 with the leaf spectra')
     p('As for the UAV data, L5.1 and L5.7 describe all 7488 leaves; the selection steps L5.2–L5.5 use the 5148 training leaves only, and their leaf DSF is used unchanged by the leaf models (L6).')
     step('L5.1', 'Leaf response: mean spectra, differences and correlation', part=P,
          data='All 7488 leaves: description only.',
-         what='Mean ± SD spectra and first derivatives of each leaf grade, % difference from grade 0, Pearson r of every 5-nm band and index with the grade; by leaf position, growth stage, variety and date.',
+         what='Mean ± SD spectra, first derivatives and continuum-removed spectra of each leaf grade, % difference from grade 0, Pearson r of every 5-nm band, CR band and index with the grade, and the sensitive regions (|r| > 0.65, p < 0.01) of R, FD and CR compared as in Shukla et al. (2023); by leaf position, growth stage, variety and date.',
          why='Model-free evidence of where and how white rust changes the leaf spectrum.',
          do=['All leaves; 5-nm bands.', 'Mean, SD and difference spectra; r curves; same plots by leaf position and stage.'],
          check=['Curves for all grades and strata.'],
@@ -91,7 +94,7 @@ def add():
                  ('Mandal et al. (2023); Selvaprakash et al. (2026)', 'Rice blast; exhaustive two-band searches gave new blast indices (Mandal et al.: RBI = R1148/R1301 and NDBI from the same pair; Selvaprakash et al.: RBI = (R1068 − R1560)/(R1068 + R1560)).', 'Exhaustive pair search.')])
     step('L5.4', 'Redundancy filter and Relief-F ranking of the leaf indices', part=P,
          data='5148 training leaves only.',
-         what='Indices correlated at |r| ≥ 0.95 are reduced to the one most correlated with the grade; ReliefF (Tasks A, B) and RReliefF (Task C) with k = 10 rank the rest; the top five per task are the leaf VI.',
+         what='The 51 indices and red-edge parameters, the 24 continuum-removal parameters and the leaf NDSI_best, RSI_best and WRI are filtered: indices correlated at |r| ≥ 0.95 are reduced to the one most correlated with the grade; ReliefF (Tasks A, B) and RReliefF (Task C) with k = 10 rank the rest; the top five per task are the leaf VI.',
          why='Same rule as the UAV indices (Activity 1.4).',
          do=['Correlation clusters at |r| ≥ 0.95.', 'ReliefF / RReliefF on the scaled table of L3, k = 10 (ReliefF divides each difference by the feature range itself); top five per task.'],
          check=['Leaf VI of Tasks A, B and C.'],

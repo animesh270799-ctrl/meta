@@ -158,6 +158,7 @@ def add():
             ['Inoculation and healthy plots', 'date and suspension only', 'inoculation date checked against white rust studies (A1.1); fungicide programme, mock sprays and hygiene for the healthy block (A1.2)', 'Chattopadhyay et al. (2011); Pandey et al. (2013); Ram and Awasthi (2018)'],
             ['Weather and microclimate', 'favourable days described only', 'date-level, sowing-date-level and plot-level analysis of disease progress (Activity 1.9); in-canopy sensors (A6.1)', 'Chattopadhyay et al. (2011); Singh et al. (2024); Verma et al. (2023)'],
             ['Validation', 'described in several steps', 'one table of all validation types with their training and checking data (D7)', 'Hastie et al. (2009); Roberts et al. (2017)'],
+            ['Continuum removal', 'not used', 'continuum-removed spectra and absorption-feature parameters (band depth, position, area) for the UAV hyperspectral camera (C1.1, 1.1.4) and the ASD leaves (L4, L5.1); parameters join the index group', 'Shukla et al. (2023); Kokaly and Clark (1999)'],
             ['Leaf–canopy link', 'one step (L9)', 'Part K with seven steps (matching, label agreement, band resampling, band-wise agreement, feature overlap, index transfer, frozen-model transfer)', 'Bohnenkamp et al. (2019); Zheng et al. (2018); Lv et al. (2023)']]
     tab('corrected', rows=rows, caption='Corrections made in version 2.', widths=[1500, 2500, 3900, 1700], size=15)
     h2('1.11 Deviations from the reference papers (approved)')
