@@ -83,4 +83,5 @@ EXTRA = [
  'Patil, R.R., Kumar, S. (2022). Rice-Fusion: a multimodality data fusion framework for rice disease diagnosis. IEEE Access 10. https://doi.org/10.1109/ACCESS.2022.3140815',
  'Albattah, W., Javed, A., Nawaz, M., Masood, M., Albahli, S. (2022). Artificial intelligence-based drone system for multiclass plant disease detection using an improved efficient convolutional neural network. Frontiers in Plant Science 13, 808380. https://doi.org/10.3389/fpls.2022.808380',
  'Zeng, C., King, D.J., Richardson, M., Shan, B. (2017). Fusion of multispectral imagery and spectrometer data in UAV remote sensing. Remote Sensing 9, 696. https://doi.org/10.3390/rs9070696',
+ 'Lin, F., Li, B., Zhou, R., Chen, H., Zhang, J. (2024). Early detection of rice sheath blight using hyperspectral remote sensing. Remote Sensing 16, 2047. https://doi.org/10.3390/rs16122047',
 ]
