@@ -26,7 +26,6 @@ def add():
                  ('Guo et al. (2021)', 'Wheat yellow rust; canopy spectra of plots with different disease index.', 'Canopy spectra by severity from a UAV.'),
                  ('Mandal et al. (2023)', 'Rice blast; canopy spectra of each 0–9 severity level and the difference of each level from healthy plants; the red (about 690 nm) and near-infrared (800–1100 nm) regions differed most.', 'Mean curves and difference from class 0.'),
                  ('Bohnenkamp et al. (2021)', 'Wheat foliar diseases; hyperspectral library from infection to symptoms with spectral turning points confirmed by histology.', 'Spectral signatures described stage by stage and class by class.')])
-    myfig('specdemo', 'g07_spectra_demo.png', 'Demo of the outputs of Step 1.1.1 (simulated spectra): (a) mean reflectance by DI class, (b) % difference from class 0, (c) first derivative at the red edge.')
     step('1.1.2', 'Correlation of each feature with the disease index', part=P,
          data=DESC,
          what='Pearson r between the DI and every band, derivative band and feature of every camera.',
@@ -37,11 +36,11 @@ def add():
          papers=[('Zhang et al. (2012)', 'Wheat powdery mildew; correlation coefficient of each of 32 leaf spectral features with the disease index (higher |r| = more sensitive) and t-tests between damage levels.', 'Univariate correlation of every feature with the DI.'),
                  ('Ma et al. (2026)', 'Rice blast; correlation of vegetation indices and texture features with severity.', 'Correlation of indices and texture with severity.'),
                  ('Guo et al. (2021)', 'Wheat yellow rust; correlation of indices and texture with the disease index.', 'Same analysis on UAV features.')])
-    step('1.1.3', 'Response by variety, sowing date, growth stage, days after inoculation and weather', part=P,
+    step('1.1.3', 'Response by variety, sowing date, growth stage and days after inoculation (weather described)', part=P,
          data=DESC,
-         what='Mean DI and the class curves of 1.1.1 are shown separately by variety, sowing date, growth stage and DAI; DI is plotted against the favourable-day counts.',
-         why='Growth stage (especially flowering) and date change the canopy signal independently of disease; the disease signal must hold within each stratum.',
-         do=['Table of mean DI by variety × sowing date × date.', 'Class curves within each growth stage (vegetative, flowering, pod formation).', 'DI against favourable days (Step A6).'],
+         what='Mean DI and the class curves of 1.1.1 are shown separately by variety, sowing date, growth stage and DAI; the weather of each flight date is tabulated beside the mean DI to describe the epidemic.',
+         why='Growth stage (especially flowering) and date change the canopy signal independently of disease; the disease signal must hold within each stratum. Weather is the same for all plots on one date, so it is described, not used as a separate stratum or model input.',
+         do=['Table of mean DI by variety × sowing date × date.', 'Class curves within each growth stage (vegetative, flowering, pod formation).', 'Weather of each date (Step A6) beside the mean DI of the date (description only).'],
          check=['Every stratum has a table row.'],
          out='Strata → 2.10.',
          papers=[('Blasch et al. (2023)', 'Wheat rusts; UAV detection depended on the crop growth stage.', 'Results by growth stage.'),
@@ -55,7 +54,7 @@ def add():
          what='For every pair of HS bands, NDSI = (R_{i} − R_{j})/(R_{i} + R_{j}) and RSI = R_{i}/R_{j} are computed and their R² with the DI drawn as maps; bands in pairs with R² > 0.5 for both indices are the effective ranges.',
          why='The maps show which band combinations follow the disease and restrict SHAP-CARS to informative regions.',
          do=['Use the 483 HS bands with reduced sampling (every 2nd band).', 'Compute R² of NDSI and RSI with the DI for every pair; draw the two maps.',
-             'Effective ranges = bands taking part in pairs with R² > 0.5 in both maps; if no pair reaches 0.5, use the pairs in the top 5% of R².'],
+             'Effective ranges = bands taking part in pairs with R² > 0.5 in both maps; if no pair reaches 0.5, use the pairs in the top 5% of R² of each map (above its 95th percentile).', 'Indices are computed from the unscaled reflectance (Step D3, layer 2).'],
          settings=['about 29 000 band pairs per index.'],
          check=['Both maps drawn; effective ranges written in nm.'],
          out='Effective ranges → 1.2.2; best NDSI and RSI pairs → 1.3.1.',
@@ -63,20 +62,18 @@ def add():
                  ('Tian et al. (2021)', 'Rice leaf blast; kept the top 5% of features by separability when choosing disease-sensitive features.', 'Top-5% fall-back if no pair reaches 0.5.'),
                  ('Mandal et al. (2023)', 'Rice blast; R² contour maps of ratio and normalised-difference indices of all band pairs (350–2500 nm) against the blast score, first at 10-nm and then at 1-nm sampling, drawn on the two-thirds calibration data only.', 'Band-pair R² maps on the training data only, with reduced sampling.'),
                  ('Huang et al. (2014)', 'Winter wheat diseases; optimised two-band indices from exhaustive band combinations.', 'Exhaustive two-band search.')])
-    myfig('ndsidemo', 'g08_ndsi_demo.png', 'Demo of Step 1.2.1 (simulated): NDSI R² map with the R² = 0.5 contour that marks the effective ranges.', width=360)
     step('1.2.2', 'Optimal wavelengths by Shapley additive explanations and competitive adaptive reweighted sampling', part=P,
          data=SEL,
          what='Candidates are the R and FD bands inside the effective ranges. (1) A random forest predicts the DI and the bands are ranked by mean |SHAP|; the top-ranked bands are kept. (2) Monte Carlo cross-validation chooses the number of PLS components. (3) CARS eliminates redundant bands; the subset with the best cross-validated performance gives the optimal wavelengths (OW).',
          why='Hundreds of correlated bands cannot be given directly to a model; SHAP removes uninformative bands, then CARS removes redundant ones.',
-         do=['Standardise the candidate bands (z-score; PLS is scale-sensitive and reflectance and first-derivative values differ by about 100 times).', 'Random forest regression of the DI (500 trees); mean |SHAP| per band (TreeSHAP); keep the top 40%.', 'MCCV (50 random 80/20 divisions by plot) chooses the PLS components (1–15).',
+         do=['Read the candidate bands from the scaled table of Step D3 (PLS is scale-sensitive, and reflectance and first-derivative values differ by about 100 times); no new scaling here.', 'Random forest regression of the DI (500 trees); mean |SHAP| per band (TreeSHAP); keep the top 40%.', 'MCCV (50 random 80/20 divisions by plot) chooses the PLS components (1–15).',
              'CARS: 50 iterations of PLS-weighted, exponentially decreasing band subsets with adaptive reweighted sampling; keep the subset with the lowest GroupKFold(3) RMSE.', 'Label the bands R_{λ} or FD_{λ}.'],
          settings=['Random forest 500 trees, seed 42; CARS 50 iterations; MCCV 50 divisions.'],
          check=['OW list of about 10–15 bands with wavelength and type.'],
          out='OW → 1.6.1, 2.6 (configurations).',
          papers=[('Ma et al. (2026)', 'Rice blast; SHAP-CARS – an ensemble model ranked the bands by mean |SHAP|, MCCV chose the PLS components, CARS eliminated redundant variables over many iterations, and the subset was fixed by validation performance; 12 key wavelengths were kept.', 'The three stages in the same order.'),
                  ('Tian et al. (2021)', 'Rice leaf blast; reflectance bands, 97 indices and wavelet features screened by their single-threshold separability of infected and healthy leaves on each day; the top 5% kept and only one representative feature per common region retained before modelling.', 'Band selection before the models.'),
-                 ('Bijlwan et al. (2025)', 'Crop disease severity models; inputs of scale-sensitive models centred and scaled, tree models used without scaling.', 'Bands z-scored before PLS/CARS; the random forest SHAP ranking uses unscaled bands.')])
-    myfig('shapdemo', 'g09_shapcars_demo.png', 'Demo of Step 1.2.2 (simulated): (a) SHAP ranking and the top 40% kept; (b) bands kept by CARS.')
+                 ('Bijlwan et al. (2025)', 'Crop disease severity models; inputs of the artificial neural network centred and scaled, random forest used without scaling.', 'PLS/CARS on the z-scored table of Step D3; the random forest SHAP ranking is unaffected by the scaling.')])
 
     h2('Activity 1.3 – Spectral index construction')
     step('1.3.1', 'Best normalised difference spectral index and ratio spectral index', part=P,
@@ -92,14 +89,13 @@ def add():
          data=SEL,
          what='A three-band index WRI = NDSI(λ_{1}, λ_{2}) + w × R_{λ3} is searched.',
          why='A third band can correct an effect that a two-band index cannot; the index is specific to white rust and can be carried to cheaper sensors.',
-         do=['Bands at 6-nm steps inside the effective ranges; λ_{1} and λ_{2} at least 50 nm apart; w ∈ {−1, −0.5, 0, 0.5, 1}.', 'Score each candidate by |r| with the DI and by the balanced accuracy of healthy vs diseased (single threshold).', 'Keep the best formula; repeat once with SWIR bands and keep the better one.'],
+         do=['Unscaled reflectance; bands at 6-nm steps inside the effective ranges; λ_{1} and λ_{2} at least 50 nm apart; w ∈ {−1, −0.5, 0, 0.5, 1}.', 'Score each candidate by |r| with the DI and by the balanced accuracy of healthy vs diseased (single threshold).', 'Keep the best formula; repeat once with SWIR bands and keep the better one.'],
          check=['WRI formula with λ_{1}, λ_{2}, λ_{3} and w.'],
          out='WRI → 1.4, Objectives 2–3, L9.',
          papers=[('Mahlein et al. (2013)', 'Sugar-beet diseases; each spectral disease index = a normalised difference of two wavelengths at least 50 nm apart plus a weighted single wavelength (weights −1, −0.5, 0, 0.5, 1); spectral resolution reduced to 6 nm; the best 25% of RELIEF-F-weighted wavelengths and differences searched exhaustively; balanced accuracy with an optimised threshold.', 'Same form, 6-nm steps, 50-nm rule, weights and balanced accuracy.'),
                  ('Zheng et al. (2018)', 'Wheat yellow rust; a new three-band index for Sentinel-2.', 'Three-band disease index.'),
                  ('Liu et al. (2026)', 'Wheat powdery mildew; a specific vegetation index developed on the ground and used from UAV.', 'A disease-specific index for field use.')])
-    demo('wri', [['Rank', 'λ1 (nm)', 'λ2 (nm)', 'λ3 (nm)', 'w', '|r| with DI', 'Balanced accuracy'], ['1', '754', '700', '532', '−0.5', '0.71', '0.83'], ['2', '760', '694', '550', '−0.5', '0.70', '0.82'], ['3', '790', '718', '—', '0', '0.68', '0.80']],
-         'WRI search output', widths=[900, 1300, 1300, 1300, 900, 1700, 2200])
+    tab('wri', rows=[['Rank', 'λ1 (nm)', 'λ2 (nm)', 'λ3 (nm)', 'w', '|r| with DI', 'Balanced accuracy'], ['1 … 10', 'from the search', '', '', '', '', '']], caption='Output table of the WRI search (template: the ten best formulas of the training plots).', widths=[900, 1300, 1300, 1300, 900, 1700, 2200], size=16)
     step('1.3.3', 'Two-band indices of the multispectral camera', part=P,
          data=SEL,
          what='The 10 normalised differences of the five MS bands are compared, and the best is added to the MS group.',
@@ -125,7 +121,7 @@ def add():
          data=SEL,
          what='The remaining indices are ranked with ReliefF (DI classes, Tasks A and B) and RReliefF (DI, Task C); the top five per task are the selected indices (VI).',
          why='ReliefF rewards features that separate classes among similar samples and can reward a feature that is useful together with others.',
-         do=['Min–max scale the indices to 0–1 (the ReliefF difference between two samples is |x1 − x2| divided by the feature range, so every feature counts equally).', 'ReliefF / RReliefF with k = 10 nearest neighbours.', 'Keep the top five per task.'],
+         do=['Read the indices from the scaled table of Step D3; ReliefF itself divides each difference |x1 − x2| by the range of the feature in the training plots, so every feature counts equally (no separate scaling step).', 'ReliefF / RReliefF with k = 10 nearest neighbours.', 'Keep the top five per task.'],
          check=['VI lists of Tasks A, B and C.'],
          out='VI → 1.6.1.',
          papers=[('Ma et al. (2026)', 'Rice blast; the Relief algorithm selected the five vegetation indices with the highest weights (RVI, PSSRb, CIre, CIgreen, SR).', 'Relief ranking, top five.'),
@@ -151,8 +147,8 @@ def add():
          check=['Best TTFI formula and triplet.'],
          out='TTFI → 1.6.1, 2.6.',
          papers=[('Ma et al. (2026)', 'Rice blast; ordered triplets of the six mRMR texture features combined into TTFIs; TTFI3 had the highest correlation with infection (|r| = 0.756) and was used for modelling.', 'Same construction and selection by |r|.')])
-    demo('ttfi', [['Formula', 'TF1, TF2, TF3 (demo values 0.8, 1.2, 0.5)', 'Value'], ['TTFI1 = (TF1 + TF2)/TF3', '(0.8 + 1.2)/0.5', '4.00'], ['TTFI2 = TF1 × TF2/TF3', '0.8 × 1.2/0.5', '1.92'], ['TTFI3 = TF1 × (TF1 + TF2)/(TF2 + TF3)', '0.8 × 2.0/1.7', '0.94']],
-         'Worked example of the three TTFI formulas', widths=[3800, 3800, 2000])
+    tab('ttfi', rows=[['Formula', 'TF1, TF2, TF3 (illustrative values 0.8, 1.2, 0.5)', 'Value'], ['TTFI1 = (TF1 + TF2)/TF3', '(0.8 + 1.2)/0.5', '4.00'], ['TTFI2 = TF1 × TF2/TF3', '0.8 × 1.2/0.5', '1.92'], ['TTFI3 = TF1 × (TF1 + TF2)/(TF2 + TF3)', '0.8 × 2.0/1.7', '0.94']],
+         caption='Worked example of the three TTFI formulas (illustrative values).', widths=[3800, 3800, 2000], size=16)
 
     h2('Activity 1.6 – Feature selection for each camera separately')
     p('The methods of Activities 1.2–1.5 are now applied to each camera on its own. Inside a camera, features compete only with features of the same type; the survivors of the camera are pooled and thinned by the variance inflation factor (VIF), which gives the disease-specific feature set (DSF) of that camera. Cameras are joined only in Objective 2 (Step 2.2). '
@@ -185,7 +181,7 @@ def add():
          data=SEL,
          what='The 67 multispectral features are split into a spectral group (5 bands, 12 indices and the best two-band normalised difference of Step 1.3.3) and a texture group (40 GLCM features); each group is thinned with the method used for the same type of hyperspectral feature.',
          why='Five bands are too few for SHAP-CARS, so the bands enter the spectral group with the indices; multispectral texture is as correlated as hyperspectral texture and is treated the same way.',
-         do=['Spectral group (18): |r| ≥ 0.95 filter → min–max scaling → ReliefF (Tasks A, B) or RReliefF (Task C), k = 10 → top five.',
+         do=['Spectral group (18): |r| ≥ 0.95 filter → ReliefF (Tasks A, B) or RReliefF (Task C), k = 10 → top five.',
              'Texture group (40 = 8 GLCM measures × 5 bands): |r| ≥ 0.95 filter → mRMR with the DI → top six (MS-TF1 to MS-TF6) → TTFI-MS from the 120 ordered triplets and three formulas of Step 1.5.2, highest |r| with the DI.',
              'Pool the five spectral features, six textures and TTFI-MS (12 features) and pass them to Step 1.6.5.'],
          check=['Candidate list of the MS camera for each task.'],
@@ -197,7 +193,7 @@ def add():
          data=SEL,
          what='The 33 RGB features are split into a colour group (6 colour indices and mean hue, saturation and value) and a texture group (24 GLCM features of the R, G and B images), thinned like the hyperspectral indices and texture.',
          why='Colour indices record chlorosis and the white pustules; texture records the uneven canopy; both are cheap features whose value must be judged on their own.',
-         do=['Colour group (9): |r| ≥ 0.95 filter → min–max scaling → ReliefF / RReliefF (k = 10) → top five.',
+         do=['Colour group (9): |r| ≥ 0.95 filter → ReliefF / RReliefF (k = 10) → top five.',
              'Texture group (24 = 8 GLCM measures × 3 colour channels): |r| ≥ 0.95 filter → mRMR → top six → TTFI-RGB (rules of Step 1.5.2).',
              'Pool the five colour features, six textures and TTFI-RGB (12 features) and pass them to Step 1.6.5.'],
          check=['Candidate list of the RGB camera for each task.'],
@@ -208,8 +204,8 @@ def add():
     step('1.6.4', 'Feature selection for the thermal camera', part=P,
          data=SEL,
          what='The 18 thermal features (6 temperature statistics including MTD, 4 normalised temperatures and 8 texture features) form one group; it is filtered and ranked, and the four normalised temperatures are always passed on.',
-         why='The thermal group is small, so one group is enough; raw temperatures follow the air temperature and humidity of the flight, so the weather-corrected forms of Step D3 are kept whatever their rank.',
-         do=['|r| ≥ 0.95 filter among the 6 statistics and 8 texture features.', 'ReliefF / RReliefF (k = 10) after min–max scaling → top five.',
+         why='The thermal group is small, so one group is enough; raw temperatures follow the air temperature and humidity of the flight, so the forms normalised by air temperature and by the healthy plots (Step C5) are kept whatever their rank.',
+         do=['|r| ≥ 0.95 filter among the 6 statistics and 8 texture features.', 'ReliefF / RReliefF (k = 10) → top five.',
              'Add the four normalised temperatures (CTD, CTR, NRCT, difference from healthy) and pass the 9 features to Step 1.6.5, where VIF removes the collinear ones.'],
          check=['Candidate list of the thermal camera for each task.'],
          out='Thermal candidates → 1.6.5.',
@@ -227,10 +223,8 @@ def add():
          papers=[('Lv et al. (2023)', 'Southern corn leaf blight; features with a variance inflation factor above 10 were not used for model development.', 'Same VIF < 10 rule.'),
                  ('Tian et al. (2021)', 'Rice leaf blast; the collinearity of the disease-specific feature pool was reduced by VIF and only features with VIF < 10 entered ML-SFFS.', 'VIF before SFFS.'),
                  ('Mustafa et al. (2023)', 'Wheat Fusarium head blight; VIF analysis on the Boruta-selected features of the hyperspectral, fluorescence and phenotyping data; features with VIF < 10 kept as the selected disease-specific features.', 'VIF on the selected features of each sensor.')])
-    demo('vif', [['Round', 'Largest VIF', 'Feature removed', 'Features left'], ['1', '86.4', 'FD_722', '26'], ['2', '31.2', 'NDVI780', '25'], ['3', '14.8', 'PC2-Var', '24'], ['…', '…', '…', '…'], ['12', '8.9 (< 10)', '—', '15 = DSF of the HS camera']], 'VIF elimination for the hyperspectral camera', widths=[1200, 2200, 3000, 3200])
-    demo('dsfdemo', [['Camera', 'Candidates', 'DSF (Task C, demo)', 'Size'], ['Hyperspectral', '27', 'R_{560}, FD_{716}, FD_{742}, R_{1450}, WRI, PSRI, CI_{rededge}, PC2-Mea, PC2-Con, TTFI …', '15'],
-                     ['Multispectral', '12', 'NDRE, PSRI, MTCI, RE band, NIR-Con, RE-Hom, TTFI-MS', '7'], ['RGB', '12', 'ExG − ExR, VARI, saturation, G-Ent, R-Con, TTFI-RGB', '6'], ['Thermal', '9', 'CTD, NRCT, ΔT, MTD', '4']],
-         'Disease-specific feature set of each camera (Step 1.6.5 output)', widths=[1500, 1300, 5400, 1400])
+    tab('vif', rows=[['Round', 'Largest VIF', 'Feature removed', 'Features left'], ['1, 2, …', 'from the training plots', '', ''], ['last', '< 10', '—', 'DSF of the camera']], caption='Record of the VIF elimination of each camera and task (template).', widths=[1200, 2200, 3000, 3200], size=16)
+    tab('dsfdemo', rows=[['Camera', 'Candidates', 'DSF of Task A / B / C', 'Size'], ['Hyperspectral', '≈ 27', 'listed after Step 1.6.5', ''], ['Multispectral', '12', '', ''], ['RGB', '12', '', ''], ['Thermal', '9', '', '']], caption='Disease-specific feature set of each camera (template of the Step 1.6.5 output).', widths=[1500, 1300, 5400, 1400], size=16)
     step('1.6.6', 'Stability of the selected features across growth stages and severity levels', part=P,
          data=DESC,
          what='Every DSF feature of every camera is compared between healthy and diseased subplots and correlated with the DI separately in the vegetative, flowering and pod-formation stages, and its mean is shown for each DI class within each stage.',
@@ -275,11 +269,27 @@ def add():
                  ('Zarco-Tejada et al. (2018)', 'Xylella in olive; pigment, fluorescence and temperature traits from imagery explained the disease signal.', 'Traits explain the spectral signal.')])
 
     h2('Activity 1.8 – Characterisation of the pre-symptomatic stage')
+    step('1.8.0', 'Baseline flight analysis: balance, change from baseline and spray-effect check', part=P,
+         data='All 48 plots: baseline (DAI −1) and pre-symptomatic dates (2, 5, 8 DAI); plot means.',
+         what='The baseline date (Step A2.1) is used in three ways: (1) a balance test of healthy vs inoculated plots before treatment; (2) the infection effect on each pre-symptomatic date as the change from each plot\'s own baseline, compared between later-infected and healthy plots (before–after × control–treatment); (3) a check that the healthy-block fungicide spray has not created a difference that could be mistaken for infection.',
+         why='Before symptoms the infection signal is small; removing each plot\'s own starting level and the common date effect leaves the part that is due to infection.',
+         do=['Balance: for every DSF feature of every camera, compare plot means of healthy and inoculated plots on DAI −1 (t-test and the 90% confidence interval of the difference); a difference before treatment is reported and the change-from-baseline analysis is used for that feature.',
+             'Change from baseline: Δx = x(date) − x(DAI −1) for every subplot and feature on 2, 5 and 8 DAI.',
+             'Infection effect (ANCOVA, plot means): x(date) = β0 + β1·group + β2·x(DAI −1) + variety + sowing date + ε, with group = later-infected vs healthy; β1 is the baseline-adjusted infection effect; p-values corrected by Benjamini–Hochberg over features.',
+             'Spray-effect check: repeat the comparison for inoculated subplots that never develop pustules vs healthy subplots; an effect of the same size in never-infected and later-infected subplots is a spray (or inoculation-spray) effect, not infection; such features are flagged and not interpreted as infection signals.',
+             'Report β1 with its 95% interval per feature, camera and date; the first date with a significant β1 is the earliest baseline-adjusted response (used in 1.8.3).'],
+         check=['Balance table on DAI −1; ANCOVA table for 2, 5, 8 DAI; list of flagged spray-effect features.'],
+         out='Baseline-adjusted pre-symptomatic responses → 1.8.1–1.8.3, 3.2–3.4.',
+         q='Why ANCOVA with the baseline instead of comparing groups on each date? → The baseline removes each plot\'s own starting level; ANCOVA with the baseline as covariate is the most powerful of the usual analyses of trials with a baseline (Vickers and Altman, 2001), and the healthy plots remove the date effect (Stewart-Oaten et al., 1986).',
+         papers=[('Stewart-Oaten et al. (1986)', 'BACI design: the treatment effect is the change in the treated–control difference between the before and after periods.', 'Later-infected vs healthy difference measured relative to the baseline date.'),
+                 ('Vickers and Altman (2001)', 'Trials with baseline and follow-up: ANCOVA adjusting for the baseline is more powerful than follow-up scores or change scores.', 'ANCOVA with the DAI −1 value as covariate.'),
+                 ('Lv et al. (2023)', 'Southern corn leaf blight; healthy-baseline normalisation removed cultivar and date differences before asymptomatic detection.', 'Baseline-based correction before pre-symptomatic analysis.'),
+                 ('Tian et al. (2021)', 'Rice leaf blast; physiological and spectral differences of infected vs healthy leaves tested day by day before symptoms (paired t-test; Wilcoxon if not normal).', 'Day-by-day tests of the pre-symptomatic difference.')])
     step('1.8.1', 'Pre-symptomatic response curves and tests', part=P,
          data=DESCP,
          what='On 1, 4 and 7 January (2, 5, 8 DAI), mean spectra and features of later-infected subplots are compared with healthy subplots; a t-test of plot means is done for every feature and date.',
          why='Shows whether and where a signal exists before pustules are visible.',
-         do=['Labels of Step A5 (healthy vs later-infected).', 'Mean curves of the two groups per date and their difference.', 't-test of plot means (plot = unit) per feature and date.'],
+         do=['Labels of Step A5 (healthy vs later-infected).', 'Mean curves of the two groups per date and their difference, for calibrated reflectance and for the healthy-baseline-normalised reflectance (Step 3.2).', 't-test of plot means (plot = unit) per feature and date.'],
          check=['Curves and test table for the three dates.'],
          out='Responding features → 1.8.2.',
          papers=[('Zhu et al. (2017)', 'Tobacco mosaic virus; hyperspectral images of inoculated and healthy leaves 2, 4 and 6 days after inoculation, before visible symptoms.', 'Pre-symptomatic comparison of the two groups.'),
@@ -288,7 +298,7 @@ def add():
                  ('Zhang et al. (2024)', 'Tomato bacterial leaf spot; pre-symptomatic detection relied on water-related (about 1400 nm) and red-edge (about 750 nm) bands rather than pigments.', 'Water and red-edge features examined before symptoms.')])
     step('1.8.2', 'Pre-symptomatic feature selection', part=P,
          data=SELP,
-         what='The selection of each camera (Steps 1.6.1–1.6.5) is run again with the binary label (later-infected vs healthy) on the 396 pre-symptomatic samples of the training plots.',
+         what='The selection of each camera (Steps 1.6.1–1.6.5) is run again with the binary label (later-infected vs healthy) on the 396 pre-symptomatic samples of the training plots, using the healthy-baseline-normalised features (Step 3.2) z-scored with the pre-symptomatic training-plot constants (Step D3).',
          why='Features that respond before symptoms can differ from those that grade visible severity.',
          do=['HS: NDSI/RSI maps with R² of the binary label; SHAP-CARS with a classification model; filter + ReliefF for indices; mRMR + TTFI for texture.', 'MS and RGB: filter + ReliefF for the spectral or colour group; mRMR + TTFI for texture.', 'Thermal: filter + ReliefF; normalised temperatures kept.', 'VIF < 10 within each camera → pre-symptomatic DSF of each camera.'],
          check=['Pre-symptomatic DSF of each camera.'],
@@ -298,11 +308,73 @@ def add():
                  ('Terentev et al. (2023)', 'Wheat leaf rust detected with 97–100% accuracy from the fourth day after inoculation with an SVM; the most important wavebands (502, 466, 598, 718 nm …) were identified.', 'Selection of the bands that respond earliest.')])
     step('1.8.3', 'Earliest-responding features', part=P,
          data=DESCP,
-         what='For every feature of the pre-symptomatic DSF, the first date with a significant difference (Step 1.8.1) is recorded.',
+         what='For every feature of the pre-symptomatic DSF, the first date with a significant difference (Step 1.8.1) and the first date with a significant baseline-adjusted effect (Step 1.8.0) are recorded.',
          why='Tells which camera and feature responds first.',
          do=['Earliest significant date per feature; summary per camera.'],
          check=['Table of earliest dates.'],
          out='Earliest features → 3.5.',
          papers=[('Mahlein et al. (2019)', 'Fusarium head blight; a water index from hyperspectral images responded from 3 days after inoculation, thermal and fluorescence parameters from 5 days.', 'Earliest responding feature per sensor.'),
                  ('Zarco-Tejada et al. (2018)', 'Xylella; traits that changed before visual symptoms.', 'Earliest responding traits.')])
-    myfig('presdemo', 'g15_presym_demo.png', 'Demo of Steps 1.8.1–1.8.3 and 3.5 (simulated): (a) difference of one feature between later-infected and healthy subplots; (b) pre-symptomatic AUC by date.')
+
+    h2('Activity 1.9 – Weather, plot microclimate and disease progress (epidemiological analysis)')
+    p('Disease studies of white rust relate severity to the weather of the week before each assessment, using many epidemics: 10 weekly sowings over nine seasons at three sites (Chattopadhyay et al., 2011), 112 epidemics from eight sowing dates over 15 seasons (Singh et al., 2024), or four sowings of four varieties in one season (Verma et al., 2023). In this experiment all plots are inoculated on one day and share one weather station, so the station weather is the same for every plot on a date. Activity 1.9 therefore separates three levels: the date level (station weather vs the rate of disease increase between scoring dates), the sowing-date level (the same weather meets crops of different ages) and the plot level (in-canopy microclimate that differs from plot to plot). None of these variables enters feature selection or the calendar and crop baseline.')
+    rows = [['Level', 'Variable', 'Varies between', 'Number of distinct values', 'Use', 'Step'],
+            ['Date', 'station summaries of the 7 days before each scoring date (mean Tmax, Tmin, morning and afternoon RH, hours or days of high RH, favourable days, rainfall, fog days)', 'dates only', '10 post-symptomatic intervals', 'related to the rate of disease increase of each treatment group', '1.9.2'],
+            ['Sowing date', 'favourable days counted within each crop stage of each sowing', 'sowing dates (and dates)', '4 × 10', 'related to AUDPC and highest DI of each treatment group', '1.9.3'],
+            ['Plot', 'leaf wetness duration, hours RH ≥ 90%, in-canopy temperature, CTD, canopy cover', 'plots and dates', 'up to 48 × 10', 'mixed model of the plot-level rate of increase', '1.9.4']]
+    tab('wxlevels', rows=rows, caption='Three levels at which weather and microclimate are linked with disease.', widths=[1100, 3300, 1300, 1300, 1700, 900], size=15)
+    step('1.9.1', 'Disease progress variables of every plot and treatment group', part=P,
+         data='All 36 inoculated plots (subplot DI averaged per plot) and the 12 treatment groups (mean of R1–R3).',
+         what='From the DI of the 10 post-symptomatic dates: crop age at first appearance, highest DI and crop age at highest DI, AUDPC, and the apparent infection rate between consecutive scoring dates.',
+         why='Cumulative DI rises with time whatever the weather; weather acts on the new infections of an interval, which the rate of increase measures.',
+         do=['Crop age (days after sowing) at the first date with DI > 0, at the highest DI, and the highest DI of each plot.',
+             'AUDPC = Σ [(DI_{i} + DI_{i+1})/2] × (t_{i+1} − t_{i}) over the 10 dates (trapezoid rule).',
+             'Apparent infection rate between dates t_{1} and t_{2}: r = [ln(x_{2}/(1 − x_{2})) − ln(x_{1}/(1 − x_{1}))] / (t_{2} − t_{1}), x = DI/100 (x = 0 replaced by 0.001).',
+             'Also the simple increase ΔDI = DI(t_{2}) − DI(t_{1}).'],
+         check=['One row per plot and interval; AUDPC per plot.'],
+         out='Disease progress table → 1.9.2–1.9.4.',
+         papers=[('Chattopadhyay et al. (2011)', 'White rust of Indian mustard; crop age at first appearance, highest severity and crop age at peak severity of every sowing as the variables to forecast.', 'Same disease variables per plot and group.'),
+                 ('Singh et al. (2024)', 'White rust of mustard at Pantnagar, 112 epidemics (8 weekly sowings, 2006–2021): crop age at first appearance, crop age at highest severity, highest severity and AUDPC (trapezoid method) as response variables.', 'AUDPC by the trapezoid rule and the same four variables.'),
+                 ('Verma et al. (2023)', 'White rust of Indian mustard; PDI, AUDPC and the apparent infection rate r (Vanderplank, 1963) compared between sowing dates.', 'Apparent infection rate between scoring dates.'),
+                 ('Shaner and Finney (1977)', 'AUDPC computed by the trapezoid rule from repeated severity assessments.', 'AUDPC formula.')])
+    step('1.9.2', 'Date level: station weather of the 7 days before each scoring date and the rate of disease increase', part=P,
+         data='10 post-symptomatic intervals; response = mean rate of increase of each of the 12 treatment groups (inoculated plots).',
+         what='For each scoring date a station summary of the preceding 7 days – mean Tmax and Tmin, mean morning and afternoon RH, hours (or days) with RH > 97%, favourable days by the limits of Chattopadhyay et al. (2011), rainfall and fog days – is related to the rate of disease increase of the interval. Because new pustules appear one latent period (9–12 days) after infection, the 7-day window just before the scoring date and the infection window 10–16 days before it are both tested.',
+         why='The station summary is the same for all plots, so it cannot explain differences between plots on a date; it can explain why the disease increased faster in some intervals than in others. This is the use of weather in the white rust studies, which relate severity to the weather of the week before assessment.',
+         do=['Build the weather table: one row per interval with the summaries of the window 0–7 days and 10–16 days before the scoring date.',
+             'Response: apparent infection rate r (or ΔDI) of each treatment group in the interval (Step 1.9.1), not the cumulative DI.',
+             'Spearman correlation of r with each weather summary over the 10 intervals, for each variety and pooled.',
+             'Linear mixed model: r_{gj} = β0 + β1·W_{j} + β2·crop age_{gj} + u_{g} + ε_{gj} (g = treatment group, j = interval, W = one weather summary, u_{g} random group effect); one weather variable at a time because there are only 10 distinct weather values.',
+             'Compare the direction of the effects with the published favourable limits; report the analysis as descriptive (one season).'],
+         check=['Weather table complete; correlations and mixed-model estimates with 95% intervals.'],
+         out='Weather variables related to disease progress in 2026-27 → discussion; combined with 2025-26 and Bharatpur for multi-season models.',
+         alt='Cumulative DI is not related to weather, because both change with time: e.g. cumulative PDI correlated positively with Tmax in Verma et al. (2023) because both rose through the season. With several seasons or sites the same weather summaries can enter forecasting models (Chattopadhyay et al., 2011; Singh et al., 2024).',
+         q='The 7-day station summary is the same for all plots – how can I use it? → At the date level: it explains why disease increased faster in some weeks than in others (rate of increase of the treatment groups), not why one plot is more diseased than another; plot differences need the in-canopy data of Step 1.9.4.',
+         papers=[('Chattopadhyay et al. (2011)', 'Weather variables of 1 week preceding each assessment (Tmax, Tmin, morning and afternoon RH, sunshine, wind) related to leaf severity and staghead formation by regression; composite weather indices weighted by correlation, stepwise multiple regression; models built on 8 seasons and validated on the 9th with a paired t-test.', 'Same 7-day window and variables; here at the date level of one season.'),
+                 ('Singh et al. (2024)', 'Daily weather converted to weekly means; weighted and unweighted weather indices as predictors of white rust variables; ANN, elastic net, LASSO, ridge and random forest; random 70:30 calibration–validation split and 10-fold cross-validation; one model per sowing date.', 'Weekly summaries and weather indices; multi-season data needed for predictive models.'),
+                 ('Verma et al. (2023)', 'Weekly PDI of four varieties correlated with Tmax, Tmin, RH (max, min) and rainfall of the observatory, and a multiple linear regression fitted (R² 0.97–0.98); four sowing dates compared by PDI, AUDPC and apparent infection rate.', 'Correlation and regression of disease with weekly weather; here the rate of increase is used to avoid the common time trend.'),
+                 ('Pandey et al. (2013)', 'Latent period of ~~A. candida~~ 9–12 days at 18–20 °C.', 'Infection window 10–16 days before each scoring date.')])
+    step('1.9.3', 'Sowing-date level: the same weather on crops of different ages', part=P,
+         data='12 treatment groups (4 sowing dates × 3 varieties), inoculated plots.',
+         what='Favourable days (station, limits of Chattopadhyay et al., 2011) are counted separately within each crop stage of each sowing (vegetative, flowering, pod formation, from the BBCH records of Step A6) and related to the AUDPC and highest DI of each group.',
+         why='All plots meet the same weather, but each sowing meets it at a different crop age and stage; this gives sowing-date-specific exposure – the design that sowing-date experiments of white rust use.',
+         do=['For each sowing date: favourable days from inoculation to the end of each crop stage.', 'Spearman correlation and simple regression of AUDPC and highest DI of the 12 groups on the stage-specific favourable days; variety as a factor.', 'Compare with the published result that later sowings have more white rust.'],
+         check=['Exposure table by sowing date and stage.'],
+         out='Sowing-date effects on epidemics → discussion.',
+         papers=[('Chattopadhyay et al. (2011)', 'Ten weekly sowings at New Delhi and two other sites; highest leaf severity increased with later sowing (Varuna at New Delhi 12.2% for 1 October vs 31.4% for 3 December).', 'Sowing date as the source of different weather exposure.'),
+                 ('Verma et al. (2023)', 'Four sowings (27 October to 27 November): lowest PDI, AUDPC and apparent infection rate in the first sowing; disease appeared earlier in later sowings.', 'Sowing-date comparison of progress variables.'),
+                 ('Singh et al. (2024)', 'One model per sowing date because the weather met the crop at different growth stages.', 'Stage-specific weather exposure.')])
+    step('1.9.4', 'Plot level: in-canopy microclimate and the plot-level rate of increase', part=P,
+         data='Plots with microclimate sensors (Step A6.1); fitted on training plots, evaluated on test plots.',
+         what='A linear mixed model relates the plot-level rate of increase in each interval to the plot microclimate of the infection window (leaf wetness duration, hours RH ≥ 90%, in-canopy temperature during wetness, CTD, canopy cover), with the calendar and crop covariates and a random date effect that absorbs the station weather.',
+         why='This is the only level at which weather-type variables can explain why plots differ on the same date and can help predict plot severity.',
+         do=['r_{pj} = β0 + β·M_{pj} + DAI + variety + sowing date + (1 | plot) + (1 | date) + ε (p = plot, j = interval, M = microclimate variables of the window 10–16 days before the scoring date).',
+             'Fit on the training plots that carry sensors; predict the rate of increase of the test plots; report R² and RMSE and the gain over the same model without M.',
+             'Report which microclimate variables are significant (likelihood-ratio test).'],
+         check=['Model diagnostics (residuals); same plots in training and test as Step D1.'],
+         out='Microclimate effect on plot-level disease progress → discussion; candidate predictors for future seasons.',
+         q='Which micrometeorological variables differ from plot to plot? → Leaf wetness duration, in-canopy humidity and temperature, canopy temperature and canopy cover; they depend on canopy density, variety and sowing date, unlike the station weather.',
+         papers=[('Huber and Gillespie (1992)', 'Leaf wetness and canopy microclimate as drivers of infection; wetness duration depends on canopy structure.', 'Plot microclimate as predictor of infection.'),
+                 ('Rowlandson et al. (2015)', 'Leaf wetness duration measured in the canopy for disease management; station-based estimates differ from in-canopy values.', 'In-canopy wetness per plot.'),
+                 ('Chattopadhyay et al. (2011)', 'Leaf wetness > 10 h in 3 days favoured white rust progress.', 'Leaf wetness duration as the first microclimate variable.'),
+                 ('Calderón et al. (2014)', 'Downy mildew of opium poppy; canopy temperature normalised by air temperature from UAV thermal images related to infection.', 'CTD as a plot-level microclimate variable.')])
