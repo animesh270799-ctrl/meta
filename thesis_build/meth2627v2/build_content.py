@@ -53,7 +53,7 @@ def references(text):
     return sorted(set(chosen.values()), key=str.lower), sorted(set(missing))
 
 
-FULL = {'Ma et al. (2026)', 'Guo et al. (2021)', 'Yu et al. (2021)', 'Liu et al. (2020)', 'Zheng et al. (2018)', 'Liu et al. (2026)', 'Blasch et al. (2023)', 'Yuan et al. (2025)',
+FULL = {'Ma et al. (2026)', 'Guo et al. (2021)', 'Yu et al. (2021)', 'Liu et al. (2020)', 'Zheng et al. (2018)', 'Liu et al. (2026a)', 'Blasch et al. (2023)', 'Yuan et al. (2025)',
         'Chattopadhyay et al. (2011)', 'Conn et al. (1990)', 'Mishra et al. (2009)', 'Zhang et al. (2014a)', 'Liu et al. (2024)', 'Bijlwan et al. (2025)', 'Feng et al. (2022)',
         'Ruan et al. (2022)', 'Zhu et al. (2017)', 'Zhang et al. (2022)', 'Poblete et al. (2023)', 'Guo et al. (2021); Feng et al. (2022)',
         'Lv et al. (2023)', 'Calderón et al. (2014)', 'Oerke et al. (2006)', 'Zarco-Tejada et al. (2018)',

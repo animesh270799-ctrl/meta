@@ -89,7 +89,7 @@ def add():
             ['Ma et al. (2026)', 'rice blast; UAV hyperspectral; DT-EDNet', 'D1, 1.2–1.6, 2.6–2.8, 2.11, L5, L6'],
             ['Guo et al. (2021)', 'wheat yellow rust; UAV hyperspectral', 'A3, B1, B2, B5, B10, B13, C3, 1.1, 1.5'],
             ['Feng et al. (2022)', 'wheat powdery mildew; hyperspectral + thermal + RGB fusion', 'A2, B4, C5, C6, 2.2, 2.8'],
-            ['Liu et al. (2024); Liu et al. (2026)', 'wheat powdery mildew; UAV multispectral + thermal; ground-to-UAV index', 'A3, C4, C5, 1.3, 1.6.2, 1.6.6, 2.10, L9'],
+            ['Liu et al. (2024); Liu et al. (2026a)', 'wheat powdery mildew; UAV multispectral + thermal; ground-to-UAV index', 'A3, C4, C5, 1.3, 1.6.2, 1.6.6, 2.10, L9'],
             ['Mustafa et al. (2023)', 'wheat Fusarium head blight; hyperspectral + fluorescence + phenotyping images', '1.6 (selection within each sensor, VIF), 2.2, 2.3'],
             ['Maimaitijiang et al. (2020)', 'soybean yield (method support); UAV RGB + multispectral + thermal', '2.1 (single cameras and all combinations), 2.5 (DNN-F1, DNN-F2), C5'],
             ['Calderón et al. (2014)', 'opium poppy downy mildew; UAV thermal + multispectral', 'A4, C5, D2'],
@@ -107,7 +107,7 @@ def add():
     p('Most steps follow studies published in the last five years. The table lists them with what each contributes; older papers are used mainly for the original definitions of methods and indices.')
     rows = [['Study', 'Disease, crop and data', 'What it contributes', 'Steps'],
             ['Ma et al. (2026)', 'rice blast; UAV hyperspectral; DT-EDNet', '7:3 split; effective ranges; SHAP-CARS; Relief indices; mRMR texture; TTFI; network comparison and ablation', 'D1, 1.2–1.5, 2.6, 2.8'],
-            ['Liu et al. (2026)', 'wheat powdery mildew; leaf and canopy spectrometers, UAV', 'disease-specific index carried from ground to UAV', '1.3.2, L9'],
+            ['Liu et al. (2026a)', 'wheat powdery mildew; leaf and canopy spectrometers, UAV', 'disease-specific index carried from ground to UAV', '1.3.2, L9'],
             ['Selvaprakash et al. (2026)', 'rice blast (IARI); 800 handheld-spectroradiometer leaf spectra, 350–2500 nm', 'Savitzky–Golay, SNV and MSC; random-forest top 10 bands → exhaustive search → RBI; PCA', 'A4, L3, L5'],
             ['Yuan et al. (2025)', 'rice bacterial blight; UAV + satellite', 'mRMR; RF, SVM, k-NN; UAV-to-satellite transfer', '1.5.1, 2.4, 2.11'],
             ['Yu et al. (2025)', 'rice sheath blight; spectral + physiological signatures', 'physiology analysed with spectra; multimodal network', 'A7, 2.5'],

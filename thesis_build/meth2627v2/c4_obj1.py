@@ -105,7 +105,7 @@ def add():
          out='WRI → 1.4, Objectives 2–3, L9.',
          papers=[('Mahlein et al. (2013)', 'Sugar-beet diseases; each spectral disease index = a normalised difference of two wavelengths at least 50 nm apart plus a weighted single wavelength (weights −1, −0.5, 0, 0.5, 1); spectral resolution reduced to 6 nm; the best 25% of RELIEF-F-weighted wavelengths and differences searched exhaustively; balanced accuracy with an optimised threshold.', 'Same form, 6-nm steps, 50-nm rule, weights and balanced accuracy.'),
                  ('Zheng et al. (2018)', 'Wheat yellow rust; a new three-band index for Sentinel-2.', 'Three-band disease index.'),
-                 ('Liu et al. (2026)', 'Wheat powdery mildew; a specific vegetation index developed on the ground and used from UAV.', 'A disease-specific index for field use.')])
+                 ('Liu et al. (2026a)', 'Wheat powdery mildew; a specific vegetation index developed on the ground and used from UAV.', 'A disease-specific index for field use.')])
     tab('wri', rows=[['Rank', 'λ1 (nm)', 'λ2 (nm)', 'λ3 (nm)', 'w', '|r| with DI', 'Balanced accuracy'], ['1 … 10', 'from the search', '', '', '', '', '']], caption='Output table of the WRI search (template: the ten best formulas of the training plots).', widths=[900, 1300, 1300, 1300, 900, 1700, 2200], size=16)
     step('1.3.3', 'Two-band indices of the multispectral camera', part=P,
          data=SEL,
@@ -123,11 +123,12 @@ def add():
          data=SEL,
          what='Among the 48 published indices, 3 red-edge parameters, 12 continuum-removal parameters (Step C1.1), NDSI_best, RSI_best and WRI, indices correlated at |r| ≥ 0.95 form clusters; from each cluster the index most correlated with the DI is kept.',
          why='Many indices are near-copies (NDVI family, simple ratios); ReliefF ranks are unreliable among near-identical features.',
-         do=['Correlation matrix of all indices.', 'Cluster indices with |r| ≥ 0.95 (cut-off chosen in this study; no disease paper with this value yet); keep the one with the highest |r| with the DI.'],
+         do=['Correlation matrix of all indices.', 'Cluster indices with |r| ≥ 0.95; keep the one with the highest |r| with the DI. No universal cut-off exists; Nitu et al. (2025) treat |r| > 0.9 as strong redundancy, and 0.95 (kept from the 2025-26 analysis) removes only near-duplicates.'],
          check=['List of kept and removed indices.'],
          out='Non-redundant indices → 1.4.2.',
          papers=[('Ma et al. (2026)', 'Rice blast; correlation analysis among vegetation indices showed that PSSRb, SR, RNDVI and FRI3 were strongly correlated (redundant) while WBI and others carried different information.', 'Correlation among indices to remove redundancy.'),
-                 ('Lv et al. (2023)', 'Southern corn leaf blight; features sensitive in two experiments were merged when they lay within 10 nm of each other, giving one pool before SFFS.', 'Near-duplicate features merged before selection.')])
+                 ('Lv et al. (2023)', 'Southern corn leaf blight; features sensitive in two experiments were merged when they lay within 10 nm of each other, giving one pool before SFFS.', 'Near-duplicate features merged before selection.'),
+                 ('Nitu et al. (2025)', 'Vegetation indices as features for crop recognition in hyperspectral data: Pearson and Spearman correlations among indices; NDVI-type indices correlated above 0.95; the authors note that no universal threshold exists and treat coefficients above 0.9 as strong redundancy.', 'Correlation among indices as the redundancy filter; cut-off of the same order.')])
     step('1.4.2', 'Relief-F ranking of the indices', part=P,
          data=SEL,
          what='The remaining indices are ranked with ReliefF (DI classes, Tasks A and B) and RReliefF (DI, Task C); the top five per task are the selected indices (VI).',

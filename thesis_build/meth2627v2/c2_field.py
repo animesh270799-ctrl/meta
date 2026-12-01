@@ -274,7 +274,7 @@ def add():
          out='Independent test table → 2.11.',
          papers=[('Ma et al. (2026)', 'Rice blast; models built on 2023 data and tested on an independent 2024 data set from natural infection.', 'Independent test data never used for training.'),
                  ('Yuan et al. (2025)', 'Rice bacterial blight; UAV models carried to other areas and scales (UAV to satellite).', 'Transfer of UAV disease models to new fields.'),
-                 ('Liu et al. (2026)', 'Wheat powdery mildew; a disease index developed on the ground and applied to UAV images of other fields and dates.', 'A model built in one setting applied to new fields.'),
+                 ('Liu et al. (2026a)', 'Wheat powdery mildew; a disease index developed on the ground and applied to UAV images of other fields and dates.', 'A model built in one setting applied to new fields.'),
                  ('Chattopadhyay et al. (2011)', 'White rust field experiments at Bharatpur, New Delhi and Kangra with weather-based forecasting models.', 'Bharatpur is an established white rust site.')])
 
     step('A9', 'Glasshouse (pot) experiment', part=PART,

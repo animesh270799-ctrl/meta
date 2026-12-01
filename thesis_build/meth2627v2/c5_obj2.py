@@ -175,5 +175,5 @@ def add():
          out='Independent test results and farm maps → conclusions.',
          papers=[('Ma et al. (2026)', 'Rice blast; trained models evaluated on an independent 2024 data set from natural infection.', 'Frozen models tested once on independent data.'),
                  ('Yuan et al. (2025)', 'Rice bacterial blight; UAV disease models applied at another scale and area.', 'Transfer of UAV models.'),
-                 ('Liu et al. (2026)', 'Wheat powdery mildew; an index developed on the ground applied to UAV images of other fields.', 'Application to new fields.'),
+                 ('Liu et al. (2026a)', 'Wheat powdery mildew; an index developed on the ground applied to UAV images of other fields.', 'Application to new fields.'),
                  ('Poblete et al. (2023)', 'Vascular pathogens (Xylella, Verticillium) in olive and almond; detection with WorldView-2 and -3 satellite imagery compared with airborne hyperspectral and thermal results.', 'Testing whether UAV-level detection holds on other data.')])

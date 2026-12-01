@@ -70,7 +70,7 @@ def add():
          do=['Compute each leaf index on the subplot spectra of all dates.', 'r with the subplot DI (training plots).', 'Threshold for healthy vs diseased chosen on the training plots (maximum balanced accuracy); balanced accuracy, sensitivity and specificity on the test plots.', 'Compare with the canopy WRI of Step 1.3.2.'],
          check=['Index values, r and test metrics for every leaf index.'],
          out='Leaf-to-canopy transfer of the indices → conclusions.',
-         papers=[('Liu et al. (2026)', 'Wheat powdery mildew; a specific vegetation index developed from ground spectra and used to track the disease from UAV images.', 'Leaf/ground index tested at UAV scale.'),
+         papers=[('Liu et al. (2026a)', 'Wheat powdery mildew; a specific vegetation index developed from ground spectra and used to track the disease from UAV images.', 'Leaf/ground index tested at UAV scale.'),
                  ('Mahlein et al. (2013)', 'Spectral disease indices with a single optimised threshold scored by balanced accuracy.', 'Threshold and balanced accuracy for the transferred index.'),
                  ('Yu et al. (2021)', 'Pine wilt disease; ground-spectrometer features compared with UAV hyperspectral features for early detection.', 'Ground-derived features applied to UAV data.')])
     step('K7', 'Frozen leaf model applied to canopy spectra', part=P,
