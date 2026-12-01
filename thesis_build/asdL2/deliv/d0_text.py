@@ -144,10 +144,11 @@ def steps(T, F):
     # ------------------------------------------------------------------ L5.3
     l53 = F['l53']; w = l53['wri']; wn = l53['wri_best_nonzero']
     add('L5.3', 'Leaf indices: best NDSI, RSI and the White Rust Index', 'L5.3', 'After L5.2 (same R² maps); the new indices join the published indices and the CR parameters in L5.4.', '%d training leaves.' % F['n_train'],
-        'Best NDSI and RSI pair with bands ≥ 10 nm apart; WRI = NDSI(λ1, λ2) + w·R(λ3) over the 200 best NDSI pairs with λ1, λ2 ≥ 50 nm apart, w ∈ {−1, −0.5, 0, 0.5, 1}, λ3 every 10 nm; scored by |r| with the grade; the indices are then computed at 1 nm for every leaf.',
-        ['WRI = (Rλ1 − Rλ2) / (Rλ1 + Rλ2) + w × Rλ3'],
+        'Best NDSI and RSI pair with bands ≥ 10 nm apart; WRI = NDSI(λ1, λ2) + w·R(λ3) over the 200 best NDSI pairs with λ1, λ2 ≥ 50 nm apart, w ∈ {−1, −0.5, 0, 0.5, 1}, λ3 every 10 nm; scored by |r| with the grade (chooses the index) and by the balanced accuracy of healthy vs diseased with one threshold (reported); the indices are then computed at 1 nm for every leaf.',
+        ['WRI = (Rλ1 − Rλ2) / (Rλ1 + Rλ2) + w × Rλ3', 'Balanced accuracy at the best single threshold: BA = (sensitivity + specificity)/2 = (1 + max Youden J)/2, healthy (grade 0) vs diseased'],
         ['Best NDSI = NDSI(%d, %d), R² = %.3f; best RSI = RSI(%d, %d), R² = %.3f.' % (l53['ndsi'][0], l53['ndsi'][1], l53['ndsi'][2], l53['rsi'][0], l53['rsi'][1], l53['rsi'][2]),
-         'WRI search: 1000 combinations; the best was w = 0, i.e. WRI = NDSI(%d, %d), r = %.3f. The best combination with a third band (w = %g, λ3 = %d nm) gave r = %.3f, lower.' % (w['l1'], w['l2'], w['r'], wn['w'], wn['l3'], wn['r'])],
+         'WRI search: 1000 combinations; the best was w = 0, i.e. WRI = NDSI(%d, %d), r = %.3f. The best combination with a third band (w = %g, λ3 = %d nm) gave r = %.3f, lower.' % (w['l1'], w['l2'], w['r'], wn['w'], wn['l3'], wn['r']),
+         'Second score (balanced accuracy, healthy vs diseased, one threshold): chosen WRI %.3f; highest of all combinations %.3f for NDSI(%d, %d) (r = %.3f). The index is chosen by |r| because the grade is the label of Tasks B and C; the difference in balanced accuracy is %.3f.' % (l53['ba_chosen'], l53['ba_best']['ba'], l53['ba_best']['l1'], l53['ba_best']['l2'], l53['ba_best']['r'], l53['ba_best']['ba'] - l53['ba_chosen'])],
         ['WRI (NDSI of %d and %d nm, on the NIR shoulder after the red edge) falls steadily from grade 0 to grade 9.' % (w['l1'], w['l2'])],
         'NDSI_best, RSI_best, WRI → L5.4.', 'The third band added nothing, so the WRI reduces to a normalised difference. The best NDSI pair (%d, %d nm) is only 10 nm apart and acts like a derivative of the NIR shoulder.' % (l53['ndsi'][0], l53['ndsi'][1]),
         [], ['c26', 'c27'])
@@ -260,7 +261,7 @@ def literature(T, F):
 DEV = [('DEV-1', 'L1', 'Average the 2 readings of each leaf', 'Files contain one spectrum per leaf (instrument average)', 'Not applicable', '—'),
        ('DEV-2', 'L2', 'Leaf counts of the 2026-27 plan', '2025-26: 1571 training / 684 test leaves', 'Same plot split applied', 'Same plots as the 2026-27 plan'),
        ('DEV-3', 'L5.3', 'WRI = NDSI + w·R(λ3)', 'Best weight w = 0', 'WRI reported as NDSI(780, 830); λ3 not used', 'The search itself chose w = 0 (best |r|)'),
-       ('DEV-4', 'L6', 'SFFS stability over 100 divisions', 'Run time', '50 random GroupKFold(3) divisions (SVM, k-NN, PLS); 20 divisions with 100 trees (RF)', 'Keeps the check feasible on 4 CPU cores'),
-       ('DEV-5', 'L7', 'Low-severity check on DI ≤ 5 / ≤ 10 (canopy)', 'Leaf data', 'Grade-1 leaves (Task A recall) and grades 0–1 (Task C RMSE)', 'Leaf-level equivalent'),
+       ('DEV-4', 'L6', 'SFFS stability over 100 repeated divisions (2026-27 plan)', 'Run time', '50 random GroupKFold(3) divisions (SVM, k-NN, PLS); 20 divisions with 100 trees (RF)', 'Keeps the check feasible on 4 CPU cores'),
+       ('DEV-5', 'L7', 'Low-severity check on DI ≤ 5 / ≤ 10 (canopy, 2026-27 plan; extra check here)', 'Leaf data', 'Grade-1 leaves (Task A recall) and grades 0–1 (Task C RMSE)', 'Leaf-level equivalent'),
        ('DEV-6', 'L6–L8', 'Task C predictions', 'Predictions outside 0–9', 'Clipped to 0–9', 'Grade scale limits'),
        ('DEV-7', 'L8', 'Days after inoculation (DAI) in the baseline', 'Natural infection, no inoculation date', 'Days after sowing (DAS) used', 'Methodology, Table 1.2')]

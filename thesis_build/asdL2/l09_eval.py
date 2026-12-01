@@ -12,7 +12,7 @@ MAIN = LM.MAIN; ORDER = ['SVM', 'RF', 'k-NN', 'PLS', 'DNN-F1', 'DT-EDNet', 'Effi
 def metrics(task, d): return LM.metrics(task, d.y.values, d.pred.values, d.score.values)
 def main_value(task, d): return LM.main_value(task, d.y.values, d.pred.values, d.score.values)
 rng = np.random.default_rng(C.SEED); tplots = np.array(sorted(M.loc[M.split == 'TEST', 'plot'].unique())); hp, up = tplots[tplots <= 12], tplots[tplots > 12]
-BOOT = [np.concatenate([rng.choice(hp, len(hp)), rng.choice(up, len(up))]) for _ in range(1000)]
+BOOT = [np.concatenate([rng.choice(hp, len(hp)), rng.choice(up, len(up))]) for _ in range(2000)]
 rows, cms, strata, low = [], [], [], []
 for (task, model), d in P.groupby(['task', 'model']):
     d = d.sort_values('leaf'); m, cm = metrics(task, d); byplot = {q: g for q, g in d.groupby('plot')}

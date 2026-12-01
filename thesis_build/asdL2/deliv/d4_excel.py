@@ -387,7 +387,9 @@ charts_block(ws, ['c21', 'c22', 'c23', 'c24', 'c25'], r, data_col=110)
 # ---------------- L5.3
 ws = sheet('L5.3', '548235'); r = title(ws, 'Step L5.3 – Best NDSI, RSI and the White Rust Index'); r = card(ws, st['L5.3'], r)
 hr, fr, lr, _ = table(ws, r, 1, T['l53_wri_w'], 'Table L5.3.1 – Best WRI combination for each weight w (λ3 blank when w = 0)'); r = lr + 2
-hr, fr, lr, _ = table(ws, r, 1, T['l53_wri'], 'Table L5.3.2 – The 50 best WRI combinations of the search'); r = lr + 2
+hr, fr, lr, _ = table(ws, r, 1, T['l53_wri'], 'Table L5.3.2 – The 50 best WRI combinations of the search by |r| (with the balanced accuracy of healthy vs diseased, training leaves)'); r = lr + 2
+hr, fr, lr, _ = table(ws, r, 1, T['l53_wri_ba'], 'Table L5.3.2b – The 10 combinations with the highest balanced accuracy'); r = lr + 2
+hr, fr, lr, _ = table(ws, r, 1, T['l53_ba'], 'Table L5.3.2c – Balanced accuracy of the three leaf indices (1 nm, training leaves)'); r = lr + 2
 hr, fr, lr, _ = table(ws, r, 1, T['l53_by_grade'], 'Table L5.3.3 – Mean and SD of NDSI_best, RSI_best and WRI by grade (training leaves)'); r = lr + 2
 charts_block(ws, ['c26', 'c27'], r)
 # ---------------- L5.4
@@ -572,9 +574,12 @@ more = ['L1: one spectrum per leaf; 2151 bands 350–2500 nm; no missing values;
         'L5.4: no two kept features of a task have |Pearson r| or |Spearman ρ| > 0.9.', 'L6: SFFS features are a subset of the task DSF; scalers are fitted on training leaves only (inside pipelines); network scaling uses the fitting leaves only.',
         'L7: each test leaf predicted once per model; bootstrap resamples whole plots (healthy and unsprayed separately).', 'L8: leaves of the fungicide block left out; M1 refitted on the unsprayed training leaves with fixed features and settings; no weather variable used.']
 for i, t in enumerate(more): put(ws, r + 1 + i, 1, '• ' + t)
+if 'v_checks' in T:
+    r += len(more) + 3; hr, fr, lr, _ = table(ws, r, 1, T['v_checks'], 'Independent recomputation of key results by a different route (script verify_v2.py: scipy ConvexHull, own Savitzky–Golay call, numpy VIF, sklearn metrics)', widths=[70, 14, 12, 12, 10])
+    for k in range(fr, lr + 1): ws.cell(k, 5).fill = GF if ws.cell(k, 5).value == 'PASS' else RF
 # ---------------- Findings and literature
 ws = sheet('Findings', '00B050'); r = title(ws, 'Main findings and comparison with the disease papers of the methodology')
-fnd = [x for c in ('L1.1', 'L4', 'L4.1', 'L5.1', 'L5.2', 'L5.3', 'L5.4', 'L5.6', 'L7', 'L8') if c in st for x in (st[c]['result'] if c not in ('L5.3', 'L8') else st[c]['mydata'][-1:] if c == 'L5.3' else st[c]['mydata'] + st[c]['result'])]
+fnd = [x for c in ('L1.1', 'L4', 'L4.1', 'L5.1', 'L5.2', 'L5.3', 'L5.4', 'L5.6', 'L7', 'L8') if c in st for x in (st[c]['result'] if c not in ('L5.3', 'L8') else st[c]['mydata'][1:] if c == 'L5.3' else st[c]['mydata'] + st[c]['result'])]
 put(ws, r, 1, 'Main findings', FS); r += 1
 for i, t in enumerate(fnd): put(ws, r + i, 1, '• ' + t, al=WR); ws.merge_cells(start_row=r + i, start_column=1, end_row=r + i, end_column=4); ws.row_dimensions[r + i].height = 30
 r += len(fnd) + 1; LIT = d0_text.literature(T, F); put(ws, r, 1, 'Comparison with the literature', FS); r += 1

@@ -143,11 +143,12 @@ sh = T['l52_shap'].set_index('feature').mean_abs_SHAP; T['l52_ow']['mean |SHAP|'
 F['l52'] = dict(maxR2_ndsi=SEL['map_max_R2']['NDSI'], maxR2_rsi=SEL['map_max_R2']['RSI'], thr=SEL['thresholds'], n_eff=len(e), ranges=list(T['l52_ranges'].Range), n_cand=SEL['n_candidates'],
                 n_shap=SEL['n_shap_kept'], ncomp=SEL['pls_components'], n_ow=len(ow), cars_it=SEL['cars_best_iteration'], cars_rmse=SEL['cars_best_rmse'])
 # ---------------- L5.3
-T['l53_wri'] = rd('L5_3_wri_search_all.csv').head(50); T['l53_wri_w'] = rd('L5_3_wri_best_by_w.csv'); wri = dict(SEL['wri']); wri['l3'] = None if wri['w'] == 0 else wri['l3']
+WBA = rd('L5_3_wri_search_ba.csv'); T['l53_wri'] = WBA.sort_values('abs_r', ascending=False).head(50); T['l53_wri_ba'] = WBA.sort_values('balanced_acc', ascending=False).head(10); BAJ = json.load(open(os.path.join(O, 'L5_3_wri_ba.json'))); T['l53_wri_w'] = rd('L5_3_wri_best_by_w.csv'); wri = dict(SEL['wri']); wri['l3'] = None if wri['w'] == 0 else wri['l3']
 ALL = rd('L5_all_features.csv'); tr = (M.split == 'TRAIN').values
 T['l53_by_grade'] = pd.DataFrame([dict(Grade=g, **{f + ' mean': ALL.loc[(M.grade == g).values & tr, f].mean() for f in ('NDSI_best', 'RSI_best', 'WRI')}, **{f + ' SD': ALL.loc[(M.grade == g).values & tr, f].std() for f in ('NDSI_best', 'RSI_best', 'WRI')}) for g in GR])
 wnz = T['l53_wri_w'][T['l53_wri_w'].w != 0].iloc[0]
-F['l53'] = dict(ndsi=SEL['ndsi'], rsi=SEL['rsi'], wri=wri, wri_best_nonzero=dict(l1=int(wnz.l1), l2=int(wnz.l2), w=float(wnz.w), l3=int(wnz.l3), r=float(wnz.r)))
+F['l53'] = dict(ndsi=SEL['ndsi'], rsi=SEL['rsi'], wri=wri, wri_best_nonzero=dict(l1=int(wnz.l1), l2=int(wnz.l2), w=float(wnz.w), l3=int(wnz.l3), r=float(wnz.r)), ba=BAJ['ba_of_indices'], ba_best=dict(l1=int(BAJ['best_ba']['l1']), l2=int(BAJ['best_ba']['l2']), w=float(BAJ['best_ba']['w']), ba=float(BAJ['best_ba']['balanced_acc']), r=float(BAJ['best_ba']['r'])), ba_chosen=float(BAJ['best_r']['balanced_acc']))
+T['l53_ba'] = pd.DataFrame([dict(Index=k, **{'Balanced accuracy, healthy vs diseased (training leaves, best threshold)': v}) for k, v in BAJ['ba_of_indices'].items()])
 # ---------------- L5.4
 fl4 = rd('L5_4_filter.csv'); fl4['removed_as_redundant'] = fl4.removed_as_redundant.fillna('—'); T['l54_filter'] = fl4
 rl = rd('L5_4_relieff.csv'); T['l54_relief_long'] = rl
@@ -190,6 +191,7 @@ if 'l8_models' in T:
     U = M.block.values != 'C'; F['l8'] = dict(train_leaves=int(((M.split == 'TRAIN') & U).sum()), test_leaves=int(((M.split == 'TEST') & U).sum()), train_plots=int(M[(M.split == 'TRAIN') & U]['plot'].nunique()), test_plots=int(M[(M.split == 'TEST') & U]['plot'].nunique()))
     assert F['l8']['train_leaves'] == int(T['l8_models'].train_leaves.iloc[0]) and F['l8']['test_leaves'] == int(T['l8_models'].test_leaves.iloc[0])
     lp = T['l8_pred'].copy(); lp.insert(1, 'plot', M['plot'].values[lp.leaf]); lp.insert(2, 'date', M.date.values[lp.leaf]); T['l8_pred'] = lp
+if os.path.isfile(os.path.join(O, 'V_checks.csv')): T['v_checks'] = rd('V_checks.csv')
 F['DSF'] = SEL['DSF']; F['OW'] = SEL['OW']
 pickle.dump(T, open(os.path.join(HERE, 'tables.pkl'), 'wb')); json.dump(F, open(os.path.join(HERE, 'facts.json'), 'w'), indent=1, default=float)
 print('tables', len(T)); print({k: (v.shape if hasattr(v, 'shape') else None) for k, v in T.items()})

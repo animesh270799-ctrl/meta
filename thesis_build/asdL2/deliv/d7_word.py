@@ -117,7 +117,8 @@ dtab(T['l52_cars'][['iteration', 'n_bands', 'GKF_RMSE']].iloc[:15], 'CARS: first
 dtab(T['l52_ow'], 'The %d optimal wavelengths with their SHAP importance.' % len(T['l52_ow'])); fig('c25')
 step_header('L5.3')
 w = F['l53']['wri']; p('The search over the 200 best NDSI pairs, five weights and λ3 every 10 nm (1000 combinations) found the highest |r| with w = 0: the third band did not improve the index, so WRI = NDSI(%d, %d) = (R%d − R%d)/(R%d + R%d), r = %.3f.' % (w['l1'], w['l2'], w['l1'], w['l2'], w['l1'], w['l2'], w['r']))
-dtab(T['l53_wri_w'], 'Best WRI combination for each weight w.'); fig('c27'); dtab(T['l53_wri'].head(20), 'The 20 best combinations of the WRI search.', size=13)
+dtab(T['l53_wri_w'], 'Best WRI combination for each weight w.'); fig('c27'); dtab(T['l53_wri'].head(20), 'The 20 best combinations of the WRI search by |r|, with the balanced accuracy of healthy vs diseased (training leaves).', size=13)
+dtab(T['l53_wri_ba'], 'The 10 combinations with the highest balanced accuracy.', size=13); dtab(T['l53_ba'], 'Balanced accuracy of the three leaf indices.', widths=[2500, 7100])
 dtab(T['l53_by_grade'], 'Mean and SD of NDSI_best, RSI_best and WRI by grade (training leaves).', size=13); fig('c26')
 step_header('L5.4')
 dtab(T['l54_counts'], 'Features in the pool, kept by the |r| > 0.9 filter and in the VI, by task.', size=13)
@@ -170,6 +171,7 @@ rows = [['Step', 'Check', 'Result'], ['L1', 'Leaf table: %d leaves; grade × dat
 if 'L7' in ST: rows += [['L7', 'Every metric of every model recomputed with Excel formulas from the predictions (confusion matrices, OA, kappa, macro-F1, sensitivity, specificity, within-one, QWK, R², RMSE, RPD, bias): difference < 1e-6', 'PASS'], ['L7', 'Each point estimate inside its plot-bootstrap 95% CI', 'PASS']]
 if 'L8' in ST: rows += [['L8', 'M0, M1, M2 (macro-F1 by COUNTIFS; R² by SUMXMY2/DEVSQ) and ΔS, ΔC recomputed in Excel from the predictions: difference < 1e-6', 'PASS']]
 tab(rows, 'Cross-check summary (details in the Excel sheet Checks).', widths=[800, 7600, 1200])
+if 'v_checks' in T: p('In addition, the script verify_v2.py recomputes key results by a different route (independent smoothing call, scipy convex hull for continuum removal, numpy VIF, sklearn metrics from the saved predictions).'); dtab(T['v_checks'], 'Independent recomputation of key results (verify_v2.py).', widths=[5600, 1200, 1000, 1000, 800], size=13)
 h1('%d. Deviations from the methodology' % (4 + len(ST)), newpage=False)
 tab([['Code', 'Step', 'Situation in 2025-26', 'What was done']] + [[d[0], d[1], d[3], d[4]] for d in d0_text.DEV], 'Deviations and adaptations.', widths=[900, 1000, 3800, 3900])
 if 'L7' in ST:
@@ -181,7 +183,7 @@ RL, MISS = refs.resolve(alltext); RL = sorted(RL + [refs.BEAL], key=str.lower); 
 h1('Appendix – Scripts and files', newpage=True)
 tab([['File', 'Step', 'Content'], ['asdL2/configL.py', 'all', 'paths, split, seeds and every setting'], ['asdL2/l01_qc.py', 'L1, L1.1', 'leaf table, checks, duplicates, parabolic splice correction'], ['asdL2/l02_split.py', 'L2', 'split, network parts, inner folds'],
      ['asdL2/l03_l04_features.py', 'L3–L4.1', 'Savitzky–Golay, derivative, 5-nm bands, indices, red edge, continuum removal'], ['asdL2/l05_describe.py', 'L5.1, L5.7', 'response curves (all leaves and 13 panels), correlations, PCA'], ['asdL2/l06_select.py, l06b_wri.py', 'L5.2–L5.6', 'R² maps, SHAP-CARS, WRI, filter, ReliefF, VIF, JM'],
-     ['asdL2/lmods.py, l07_ml.py', 'L6', 'ML models: SFFS + grid search'], ['asdL2/l08_nets.py', 'L6', 'DNN-F1, DT-EDNet and image networks'], ['asdL2/l09_eval.py', 'L7', 'test metrics, CIs, strata, low severity'], ['asdL2/l10_cov.py', 'L8', 'calendar and crop baseline'],
+     ['asdL2/l06c_wri_ba.py', 'L5.3', 'balanced accuracy of every WRI combination'], ['asdL2/verify_v2.py', 'all', 'independent recomputation of key results (cross-check)'], ['asdL2/lmods.py, l07_ml.py', 'L6', 'ML models: SFFS + grid search'], ['asdL2/l08_nets.py', 'L6', 'DNN-F1, DT-EDNet and image networks'], ['asdL2/l09_eval.py', 'L7', 'test metrics, CIs, strata, low severity'], ['asdL2/l10_cov.py', 'L8', 'calendar and crop baseline'],
      ['asdL2/l12_stability.py', 'L6 check', 'SFFS stability'], ['asdL2/deliv/*.py, *.js', 'deliverables', 'Excel, PPT, Word builders (one table source)']], 'Scripts of the analysis (thesis_build/asdL2).', widths=[3200, 1300, 5100])
 json.dump(dict(blocks=B, figdir=FG, out=OUT, author='Animesh Panda', doctitle='Leaf-level analysis of the 2025-26 ASD spectra (white rust)', header='White rust of Indian mustard · leaf-level analysis · ASD 2025-26 · updated methodology'),
           open(os.path.join(HERE, 'content.json'), 'w'), ensure_ascii=False)

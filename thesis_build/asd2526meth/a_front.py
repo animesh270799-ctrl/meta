@@ -65,7 +65,7 @@ def add():
     rows = [['Validation', 'Fitted on', 'Checked on', 'Used in', 'Reference'],
             ['Grouped hold-out by plot', '33 training plots', '15 test plots (once)', 'L7, L8', 'Roberts et al. (2017)'],
             ['GroupKFold(3) by plot', '2 folds of the training plots', '3rd fold', 'SFFS and grid search (L6), CARS subsets (L5.2), M0–M2 tuning (L8)', 'Roberts et al. (2017)'],
-            ['Monte Carlo cross-validation by plot', 'random 2/3 of training plots', 'remaining 1/3', 'PLS components in CARS (L5.2)', 'Ma et al. (2026)'],
+            ['Monte Carlo cross-validation by plot (50 random 80 : 20 divisions)', '80% of the training plots', 'remaining 20%', 'PLS components in CARS (L5.2)', 'Ma et al. (2026)'],
             ['22 : 11 plot division', '22 training plots', '11 validation plots', 'early stopping of the networks (L6)', 'Ma et al. (2026)'],
             ['Repeated GroupKFold(3)', 'training plots', 'held-out folds', 'SFFS stability (L6)', 'Roberts et al. (2017)'],
             ['Plot bootstrap (2000)', '–', 'test plots resampled', '95% intervals of all test metrics and ΔS, ΔC', 'Roberts et al. (2017)'],
