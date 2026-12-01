@@ -34,7 +34,7 @@ Q = {
  '1.3.1': 'Why at least 10 nm between the two bands? → Adjacent bands are almost identical; a pair closer than 10 nm would measure noise rather than a spectral contrast.',
  '1.3.2': 'Why a three-band index? → The third band can correct an effect that a two-band index cannot (for example background or brightness), as in the spectral disease indices of Mahlein et al. (2013).',
  '1.3.3': 'Why search two-band indices of the multispectral camera? → Five bands give only ten pairs; the best pair is a data-driven index for the cheaper camera.',
- '1.4.1': 'Why remove indices correlated at |r| ≥ 0.95? → Near-copies (for example the NDVI family) carry the same information and confuse ReliefF; one representative per cluster is kept.',
+ '1.4.1': 'Why |r| > 0.9 between indices? → No universal cut-off exists; Nitu et al. (2025) compared vegetation indices with Pearson and Spearman correlation and took coefficients above 0.9 as strong redundancy. Near-copies such as the NDVI family carry the same information and make ReliefF ranks unstable, so one representative per cluster is kept.',
  '1.4.2': 'Why ReliefF for indices? → It rewards features that separate nearby samples of different classes, which suits overlapping severity classes; Ma et al. (2026) kept the top five by Relief.',
  '1.5.1': 'Why mRMR for texture? → Texture features are numerous and correlated; mRMR keeps features that are relevant to the DI and different from each other (Ma et al., 2026).',
  '1.5.2': 'What is the TTFI? → A combination of three texture features in one of three formulas, chosen by its |r| with the DI; it was the best texture input in Ma et al. (2026).',

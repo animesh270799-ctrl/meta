@@ -102,13 +102,14 @@ def add():
                  ('Mandal et al. (2023); Selvaprakash et al. (2026)', 'Rice blast; exhaustive two-band searches gave new blast indices (Mandal et al.: RBI = R1148/R1301 and NDBI from the same pair; Selvaprakash et al.: RBI = (R1068 − R1560)/(R1068 + R1560)).', 'Exhaustive pair search.')])
     step('L5.4', 'Redundancy filter and Relief-F ranking of the leaf indices', part=P,
          data='5148 training leaves only.',
-         what='The 51 indices and red-edge parameters, the 24 continuum-removal parameters and the leaf NDSI_best, RSI_best and WRI are filtered: indices correlated at |r| ≥ 0.95 are reduced to the one most correlated with the grade; ReliefF (Tasks A, B) and RReliefF (Task C) with k = 10 rank the rest; the top five per task are the leaf VI.',
+         what='The 51 indices and red-edge parameters, the 24 continuum-removal parameters and the leaf NDSI_best, RSI_best and WRI are filtered: indices correlated at |r| > 0.9 are reduced to the one most correlated with the grade; ReliefF (Tasks A, B) and RReliefF (Task C) with k = 10 rank the rest; the top five per task are the leaf VI.',
          why='Same rule as the UAV indices (Activity 1.4).',
-         do=['Correlation clusters at |r| ≥ 0.95 (same cut-off as Step 1.4.1, a choice of this study).', 'ReliefF / RReliefF on the scaled table of L3, k = 10 (ReliefF divides each difference by the feature range itself); top five per task.'],
+         do=['Correlation clusters at Pearson or Spearman |r| > 0.9 (same rule as Step 1.4.1; Nitu et al., 2025).', 'ReliefF / RReliefF on the scaled table of L3, k = 10 (ReliefF divides each difference by the feature range itself); top five per task.'],
          check=['Leaf VI of Tasks A, B and C.'],
          out='Leaf VI → L5.5.',
          papers=[('Ma et al. (2026)', 'Rice blast; correlation among indices and Relief ranking (top five).', 'Same filter idea and Relief ranking.'),
-                 ('Lv et al. (2023)', 'Southern corn leaf blight; RELIEF-F weights ranked the features; the top 10% were kept.', 'Relief-F ranking of leaf features.')])
+                 ('Lv et al. (2023)', 'Southern corn leaf blight; RELIEF-F weights ranked the features; the top 10% were kept.', 'Relief-F ranking of leaf features.'),
+                 ('Nitu et al. (2025)', 'Pearson and Spearman correlation between vegetation indices; coefficients above 0.9 taken as strong redundancy (no universal threshold).', 'Same 0.9 redundancy cut-off for the leaf indices.')])
     step('L5.5', 'Variance inflation factor and the leaf disease-specific feature set', part=P,
          data='5148 training leaves only; the leaf DSF is the input of L6.',
          what='For each task, leaf OW + VI are pooled and the largest-VIF feature is removed until all VIF < 10; the rest is the leaf DSF.',
