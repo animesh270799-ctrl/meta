@@ -24,7 +24,7 @@ def add():
     step('K3', 'Resampling the leaf spectra to the Headwall bands', part=P,
          what='Each plot-mean leaf spectrum is converted to the 483 Headwall bands with a Gaussian response for each band.',
          why='Leaf and canopy spectra can be compared band by band, and leaf formulas and models applied to camera spectra, only on the same bands.',
-         do=['Band value = Σ R(λ) · w(λ) / Σ w(λ), with w a Gaussian centred on the band centre of the image header; full width at half maximum from the header, or the band spacing (about 1.76 nm in the VNIR and 6 nm in the SWIR) if the header gives none.', 'Bands whose response overlaps 990–1010 nm (removed in L1.1) are not used, besides the regions removed from the UAV data (900–915, 1335–1460, 1785–1965 nm).'],
+         do=['Band value = Σ R(λ) · w(λ) / Σ w(λ), with w a Gaussian centred on the band centre of the image header; full width at half maximum from the header, or the band spacing (about 1.76 nm in the VNIR and 6 nm in the SWIR) if the header gives none.', 'Bands in the regions removed from the UAV data (900–915, 1335–1460, 1785–1965 nm) are not compared.'],
          check=['483 resampled values per plot (minus unused bands); one resampled spectrum plotted over the original.'],
          out='Leaf spectra at the camera bands → K4, K6, K7.',
          papers=[('Zheng et al. (2018)', 'Wheat yellow rust; canopy hyperspectral data resampled to the Sentinel-2 bands with their spectral response functions to build and test a new index.', 'Resampling to another sensor with band responses.'),
@@ -46,11 +46,11 @@ def add():
          papers=[('Liu et al. (2026a)', 'Wheat powdery mildew; a specific vegetation index developed from ground spectra and used to track the disease from UAV images.', 'Ground index tested at UAV scale.'),
                  ('Mahlein et al. (2013)', 'Spectral disease indices with a single optimised threshold scored by balanced accuracy.', 'Threshold and balanced accuracy for the transferred index.')])
     step('K7', 'Frozen leaf model applied to the UAV plot spectra', part=P,
-         what='The best leaf model of Tasks A and B is refitted on training leaves resampled to the Headwall bands (features of the leaf DSF recomputed on these bands, same settings as L6), frozen and applied once to the UAV plot spectra of the 15 test plots.',
+         what='The best machine-learning leaf model of Task A and of Task C is refitted on training leaves resampled to the Headwall bands (its features recomputed on these bands; features that fall in the regions missing from the UAV spectra are left out), with the same settings as L6, frozen and applied once to the UAV plot spectra of the 15 test plots.',
          why='Tests directly whether a model learned from leaves can grade canopy spectra.',
-         do=['Refit on resampled training leaves (no new tuning beyond the L6 grid).', 'Apply to the 15 test plot spectra: Task A (plot DI = 0 vs > 0) and Task B (DI class with the limits of the leaf grades).', 'OA, balanced accuracy, macro-F1, within-one accuracy and quadratic weighted kappa.'],
+         do=['Resample the training leaves to the Headwall bands (K3), bring the leaf and UAV spectra to 1 nm and smooth them as in L3, and compute the model features by the same formulas.', 'Refit with the L6 settings (no new tuning); list the features left out.', 'Apply to the 15 test plot spectra: Task A (plot DI = 0 vs > 0: OA, sensitivity, specificity, balanced accuracy) and Task C (predicted grade vs the mean leaf grade of the plot: R², RMSE).'],
          check=['No refitting on UAV data.'],
          out='Transfer performance → conclusions.',
          q='Why not train one model on leaves and canopies together? → The scales differ in background, structure and flowers; Bohnenkamp et al. (2019) found that features transferred between scales performed worse, so each scale is modelled on its own and the transfer is only tested.',
          papers=[('Bohnenkamp et al. (2019)', 'Wheat yellow rust; models and features transferred from one imaging scale to another performed worse than those built on the data set itself.', 'Transfer tested with a frozen model.'),
-                 ('Mayee and Datar (1986)', '0–9 disease scale by leaf area affected (0, ≤ 1, 1–10, 11–25, 26–50, > 50%).', 'Same limits for leaf grades and plot DI classes.')])
+                 ('Conn et al. (1990)', 'Disease assessment key with drawings of leaves showing 1, 5, 10, 20, 30 and 50% of the area covered with lesions; usable for white rust.', 'Leaf grades of the key give the plot mean grade used for Task C.')])

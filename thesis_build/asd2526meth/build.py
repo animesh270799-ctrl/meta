@@ -1,9 +1,9 @@
 """Build the 2025-26 ASD leaf methodology: python3 g_meth.py && python3 build.py && NODE_PATH=/opt/node22/lib/node_modules node chair_build.js && python3 ../satmet/to_pdf.py <docx> <pdf>"""
 import json, os, re
-import dsl, c_lib, a_front, b_steps, c_kpart, d_end
+import dsl, c_lib, a_front, b_steps, d_end
 from extra_refs import EXTRA
 HERE = os.path.dirname(os.path.abspath(__file__))
-for m in (a_front, b_steps, c_kpart, d_end): m.add()
+for m in (a_front, b_steps, d_end): m.add()
 codes = [(c, t) for _, c, t in c_lib.STEPS]
 pos = {}
 for i, (c, t) in enumerate(codes):
@@ -38,7 +38,7 @@ def references(text):
         sur, second, yrs = m.group(1), m.group(2), (m.group(3) or '').replace(',', ' ').split() + [m.group(4)]
         for y in yrs: cites.add((sur, second, y))
     chosen, missing = {}, []
-    skip = {'Step', 'Table', 'Figure', 'Steps', 'Chapter', 'Part', 'March', 'February', 'December', 'January', 'November', 'Dec', 'Jan', 'Feb', 'Mar', 'Nov', 'May', 'Python', 'R', 'Month', 'Activity', 'Objective', 'Advisory', 'IARI', 'ICAR', 'WGS', 'Plot', 'Date', 'Rank', 'Earlier', 'In', 'Regions', 'The'}
+    skip = {'Step', 'Table', 'Figure', 'Steps', 'Chapter', 'Part', 'March', 'February', 'December', 'January', 'November', 'Dec', 'Jan', 'Feb', 'Mar', 'Nov', 'May', 'Python', 'R', 'Month', 'Activity', 'Objective', 'Advisory', 'IARI', 'ICAR', 'WGS', 'Plot', 'Date', 'Rank', 'Earlier', 'In', 'Regions', 'The', 'At'}
     for sur, second, y in sorted(cites, key=lambda c: (c[0], c[2])):
         if sur in skip or not (1900 < int(y[:4]) < 2028): continue
         c = [r for r in pool if r.startswith(sur + ',') and ('(%s)' % y in r or '(%s' % y in r[:200])]
@@ -63,7 +63,7 @@ CONF = set()
 def mark(r):
     parts = [x.strip() for x in r.split(';')]
     return '; '.join(('✓ ' if p in FULL else ('! ' if p in CONF else '○ ')) + p for p in parts)
-dsl.h1('8. Cross-check of every step against its references')
+dsl.h1('7. Cross-check of every step against its references')
 dsl.p('✓ = the paper\'s description was checked in the full text; ○ = description taken from the paper as read for the earlier methodology documents (abstract and methods), full text not re-checked.')
 rows = [['Step', 'Title', 'Papers and check status']] + [[c, t, '\n'.join(mark(r) for r in refs)] for c, t, refs in c_lib.PAPERS]
 dsl.tab('crosscheck', rows=rows, caption='Cross-check of the references of every step.', widths=[900, 3300, 5400], size=15, nokeep=True)

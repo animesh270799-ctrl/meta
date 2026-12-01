@@ -38,33 +38,34 @@ def box(x, y, w, h, t, c):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle='round,pad=0.25,rounding_size=0.8', fc=c, ec='#333', lw=0.8)); ax.text(x + w / 2, y + h / 2, t, ha='center', va='center', fontsize=8.3)
 def arr(a, b): ax.annotate('', xy=b, xytext=a, arrowprops=dict(arrowstyle='-|>', lw=1.0, color='#333'))
 P1, P2, P3, P4 = '#DCEBF7', '#E8F5E9', '#FDE9E7', '#FFF3D6'
-rows = [[('L1 Leaf table\nand checks', P1), ('L1.1 Detector join:\nremove 990–1010 nm', P1), ('L2 Split by plot\n33 / 15', P1), ('L3 SG 11/2 per\nsegment, FD, 5 nm', P1), ('L4 Indices and\nred-edge parameters', P1), ('L4.1 Continuum\nremoval (7 regions)', P1)],
+rows = [[('L1 Leaf table\nand checks', P1), ('L1.1 Parabolic splice\ncorrection + check', P1), ('L2 Split by plot\n33 / 15', P1), ('L3 SG 11/2, FD,\n5-nm bands', P1), ('L4 Indices and\nred-edge parameters', P1), ('L4.1 Continuum\nremoval (7 regions)', P1)],
         [('L5.1 Leaf response\ncurves by grade', P2), ('L5.2 R² maps →\nSHAP-CARS', P2), ('L5.3 NDSI, RSI,\nWRI', P2), ('L5.4 |r| > 0.9 filter,\nReliefF', P2), ('L5.5 VIF → DSF', P2), ('L5.6 JM; L5.7 PCA', P2)],
-        [('L6 Models (ML\nand networks)', P3), ('L7 Test metrics\n(once)', P3), ('L8 Calendar and\ncrop baseline\n(no weather)', P3), ('L9 Pre-symptomatic\n(not applicable)', '#EEEEEE'), ('K1–K7 Leaf–canopy\ncheck, 24 Feb 2026', P4)]]
+        [('L6 Models (ML\nand networks)', P3), ('L7 Test metrics\n(once)', P3), ('L8 Calendar and\ncrop baseline\n(no weather)', P3)]]
 for r, items in enumerate(rows):
-    y = 72 - r * 31; n = len(items); w = 14.2 if n == 6 else 17.5; gap = (100 - 2 - n * w) / (n - 1)
+    y = 72 - r * 31; n = len(items); w = 14.2 if n == 6 else 25.0; gap = (100 - 2 - n * w) / (n - 1)
     for i, (t, c) in enumerate(items):
         x = 1 + i * (w + gap); box(x, y, w, 20, t, c)
         if i: arr((x - gap + 0.3, y + 10), (x - 0.3, y + 10))
 arr((93, 72), (8, 61.5)); arr((93, 41), (8, 30.5))
-ax.text(50, 3, 'Blue: data preparation · green: description (L5.1, L5.7 all leaves) and selection (L5.2–L5.6, training leaves only) · pink: models and evaluation · yellow: leaf–canopy check', ha='center', fontsize=8.5, style='italic')
+ax.text(50, 3, 'Blue: data preparation · green: description (L5.1, L5.7 all leaves) and selection (L5.2–L5.6, training leaves only) · pink: models and evaluation', ha='center', fontsize=8.5, style='italic')
 save(fig, 'm01_chain.png')
 
-# m02 detector join handling (synthetic)
-w2 = np.arange(900, 1101, 1.0); r = PchipInterpolator(wl, leaf(0.3))(w2)
-raw = r + np.where(w2 >= 1001, 0.0, -0.0)  # SWIR reference
-raw = raw.copy(); raw[w2 <= 1000] -= 0.0045 * ((w2[w2 <= 1000] - 900) / 100) ** 2
-noise = np.random.default_rng(2).normal(0, 0.0009, len(w2)); raw = raw + noise
-fig, axs = plt.subplots(1, 2, figsize=(11.5, 3.8))
-ax = axs[0]; ax.plot(w2, raw, color='#555', lw=0.9, label='exported spectrum (illustrative)')
-ax.axvline(1000.5, color='#C0392B', ls=':', lw=1); ax.text(1003, raw.min() + 0.002, 'VNIR | SWIR1\njoin (1000/1001 nm)', fontsize=8, color='#C0392B')
-ax.set_title('(a) Residual step at the VNIR–SWIR1 join', fontsize=10); ax.set_xlabel('Wavelength (nm)'); ax.set_ylabel('Reflectance'); ax.legend(fontsize=8, frameon=False, loc='lower left')
-ax = axs[1]; keep = (w2 < 990) | (w2 > 1010)
-a = w2 < 990; b = w2 > 1010
-ax.plot(w2[a], savgol_filter(raw[a], 11, 2), color='#1757ac', lw=1.5, label='segment 1 (… 989 nm), smoothed alone')
-ax.plot(w2[b], savgol_filter(raw[b], 11, 2), color='#0e3d7e', lw=1.5, ls='--', label='segment 2 (1011 … nm), smoothed alone')
-ax.axvspan(990, 1010, color='#f4cccc'); ax.text(1000, raw.max() - 0.002, 'removed\n990–1010 nm', ha='center', fontsize=8, color='#900')
-ax.set_title('(b) Band removed; smoothing and derivative per segment', fontsize=10); ax.set_xlabel('Wavelength (nm)'); ax.legend(fontsize=8, frameon=False, loc='lower left')
+# m02 parabolic splice correction (synthetic)
+w2 = np.arange(700, 1101, 1.0); true = PchipInterpolator(wl, leaf(0.3))(w2)
+deficit = np.where((w2 >= 725) & (w2 <= 1000), 1 - 0.010 * ((w2 - 725) / 275) ** 2, 1.0)
+raw = true * deficit + np.random.default_rng(2).normal(0, 0.0006, len(w2))
+i0, i1 = int(np.where(w2 == 1000)[0][0]), int(np.where(w2 == 1001)[0][0])
+c = np.where((w2 >= 725) & (w2 <= 1000), (w2 - 725) ** 2 * (raw[i1] - raw[i0]) / (raw[i0] * (1000 - 725) ** 2) + 1, 1.0); cor = raw * c
+fig, axs = plt.subplots(1, 3, figsize=(15, 3.8))
+ax = axs[0]; ax.plot(w2, raw, color='#555', lw=0.9); ax.axvline(1000.5, color='#C0392B', ls=':', lw=1); ax.text(1004, raw[w2 >= 900].min() + 0.001, 'VNIR | SWIR1 join', fontsize=8, color='#C0392B')
+ax.set_xlim(900, 1100); ax.set_ylim(raw[(w2 >= 900)].min() - 0.003, raw[(w2 >= 900)].max() + 0.003)
+ax.set_title('(a) Exported spectrum with a step at 1000/1001 nm', fontsize=10); ax.set_xlabel('Wavelength (nm)'); ax.set_ylabel('Reflectance')
+ax = axs[1]; s = (w2 >= 700) & (w2 <= 1000); ax.plot(w2[s], c[s], color='#1757ac', lw=1.6); ax.axvline(725, color='#999', ls='--', lw=0.8)
+ax.text(728, 1.0005, 'c = 1 at 725 nm', fontsize=8); ax.text(1000, c[i0], '  c = R$_{1001}$/R$_{1000}$', fontsize=8, va='center', ha='right')
+ax.set_title('(b) Correction factor c(λ), 725–1000 nm\nc = (λ − 725)² (R$_{1001}$ − R$_{1000}$) / [R$_{1000}$ (275)²] + 1', fontsize=9.5); ax.set_xlabel('Wavelength (nm)'); ax.set_ylabel('c(λ)')
+ax = axs[2]; ax.plot(w2, raw, color='#bbb', lw=0.9, label='before'); ax.plot(w2, cor, color='#0e3d7e', lw=1.3, label='after (VNIR scaled to SWIR1)')
+ax.set_xlim(900, 1100); ax.set_ylim(raw[(w2 >= 900)].min() - 0.003, raw[(w2 >= 900)].max() + 0.003)
+ax.set_title('(c) Corrected spectrum: no step at the join', fontsize=10); ax.set_xlabel('Wavelength (nm)'); ax.legend(fontsize=8, frameon=False, loc='lower left')
 fig.tight_layout(); save(fig, 'm02_splice.png')
 
 # m03 continuum removal (synthetic)
@@ -78,14 +79,14 @@ def hull(x, y):
         pts.append((x[i], y[i]))
     hx, hy = np.array(pts).T
     return np.interp(x, hx, hy)
-r0 = leaf(0.0); m = (wl < 990) | (wl > 1010)
-xs, ys = wl[m], r0[m]; hc = hull(xs, ys)
+r0 = leaf(0.0)
+xs, ys = wl, r0; hc = hull(xs, ys)
 fig, axs = plt.subplots(1, 3, figsize=(15, 3.9))
-ax = axs[0]; ax.plot(xs[xs < 990], ys[xs < 990], color='#1757ac', lw=1.2, label='reflectance'); ax.plot(xs[xs > 1010], ys[xs > 1010], color='#1757ac', lw=1.2)
-ax.plot(xs, hc, color='#C0392B', lw=1.0, ls='--', label='whole-spectrum hull'); ax.axvspan(990, 1010, color='#f2f2f2')
+ax = axs[0]; ax.plot(xs, ys, color='#1757ac', lw=1.2, label='reflectance')
+ax.plot(xs, hc, color='#C0392B', lw=1.0, ls='--', label='whole-spectrum hull')
 ax.set_title('(a) Upper convex hull over 400–2400 nm', fontsize=10); ax.set_xlabel('Wavelength (nm)'); ax.set_ylabel('Reflectance'); ax.legend(fontsize=8, frameon=False)
-ax = axs[1]; cr = ys / hc; ax.plot(xs[xs < 990], cr[xs < 990], color='#0e3d7e', lw=1.2); ax.plot(xs[xs > 1010], cr[xs > 1010], color='#0e3d7e', lw=1.2)
-ax.axvspan(990, 1010, color='#f2f2f2'); ax.set_ylim(0, 1.05); ax.set_title('(b) Continuum-removed spectrum CR = R / R$_c$\n(1 on the hull, first and last band = 1)', fontsize=10); ax.set_xlabel('Wavelength (nm)'); ax.set_ylabel('CR')
+ax = axs[1]; cr = ys / hc; ax.plot(xs, cr, color='#0e3d7e', lw=1.2)
+ax.set_ylim(0, 1.05); ax.set_title('(b) Continuum-removed spectrum CR = R / R$_c$\n(1 on the hull, first and last band = 1)', fontsize=10); ax.set_xlabel('Wavelength (nm)'); ax.set_ylabel('CR')
 ax = axs[2]; s = (wl >= 561) & (wl <= 750); xr, yr = wl[s], r0[s]
 lc = np.interp(xr, [xr[0], xr[-1]], [yr[0], yr[-1]]); lc = np.maximum(lc, hull(xr, yr)); bd = 1 - yr / lc
 ax.fill_between(xr, 0, bd, color='#9dc8f7', alpha=0.8, label='absorption area A = Σ BD·Δλ'); ax.plot(xr, bd, color='#1757ac', lw=1.4, label='band depth BD = 1 − CR')
@@ -113,14 +114,14 @@ titles = ['(a) All leaves', '(b) one panel per variety (V1, V2, V3)', '(c) one p
 for k, ax in enumerate(axs.ravel()):
     if k < 5:
         for g in GR:
-            rr = leaf(g / 9.0); x5 = wl[::5]; y5 = rr[::5]; a = x5 < 990; b = x5 > 1010
-            ax.plot(x5[a], y5[a], color=COL[g], lw=1.2, label='Grade %d (n = …)' % g); ax.plot(x5[b], y5[b], color=COL[g], lw=1.2)
-        ax.axvspan(990, 1010, color='#f2f2f2'); ax.set_xlim(400, 2400); ax.set_ylim(0, 0.6)
+            rr = leaf(g / 9.0); x5 = wl[::5]; y5 = rr[::5]
+            ax.plot(x5, y5, color=COL[g], lw=1.2, label='Grade %d (n = …)' % g)
+        ax.set_xlim(400, 2400); ax.set_ylim(0, 0.6)
     else:
         r0 = leaf(0)
         for g in GR[1:]:
-            d = (leaf(g / 9.0) - r0) / r0 * 100; x5 = wl[::5]; a = x5 < 990; b = x5 > 1010
-            ax.plot(x5[a], d[::5][a], color=COL[g], lw=1.2, label='Grade %d' % g); ax.plot(x5[b], d[::5][b], color=COL[g], lw=1.2)
+            d = (leaf(g / 9.0) - r0) / r0 * 100; x5 = wl[::5]
+            ax.plot(x5, d[::5], color=COL[g], lw=1.2, label='Grade %d' % g)
         ax.axhline(0, color='#999', lw=0.8); ax.set_xlim(400, 2400); ax.set_ylim(-30, 60); ax.set_ylabel('Difference from grade 0 (%)')
     ax.set_title(titles[k], fontsize=10); ax.set_xlabel('Wavelength (nm)')
     if k in (0, 3): ax.set_ylabel('Reflectance')
