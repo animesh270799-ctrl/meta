@@ -58,4 +58,5 @@ EXTRA = [
  'Karthikeyan, L., Pan, M., Wanders, N., Kumar, D.N., Wood, E.F. (2017). Four decades of microwave satellite soil moisture observations: Part 1. A review of retrieval algorithms. Advances in Water Resources 109, 106–120. https://doi.org/10.1016/j.advwatres.2017.09.006',
  'Zhang, G., Cerra, D., Müller, R. (2020). Shadow detection and restoration for hyperspectral images based on nonlinear spectral unmixing. Remote Sensing 12(23), 3985. https://doi.org/10.3390/rs12233985',
  'Savitzky, A., Golay, M.J.E. (1964). Smoothing and differentiation of data by simplified least squares procedures. Analytical Chemistry 36(8), 1627–1639. https://doi.org/10.1021/ac60214a047',
+ 'Leinonen, I., Jones, H.G. (2004). Combining thermal and visible imagery for estimating canopy temperature and identifying plant stress. Journal of Experimental Botany 55(401), 1423–1431. https://doi.org/10.1093/jxb/erh146',
 ]
