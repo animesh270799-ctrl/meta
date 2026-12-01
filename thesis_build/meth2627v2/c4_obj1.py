@@ -71,7 +71,7 @@ def add():
          out='Effective ranges → 1.2.2; best NDSI and RSI pairs → 1.3.1.',
          papers=[('Ma et al. (2026)', 'Rice blast; R² contour maps of NDSI and RSI with severity (450–1000 nm, reduced sampling); effective ranges were the regions where R² of both indices exceeded 0.5 (455–503, 520–661 and 702–1000 nm).', 'Same maps, indices and 0.5 threshold.'),
                  ('Tian et al. (2021)', 'Rice leaf blast; kept the top 5% of features by separability when choosing disease-sensitive features.', 'Top-5% fall-back if no pair reaches 0.5.'),
-                 ('Mandal et al. (2023)', 'Rice blast; R² contour maps of ratio and normalised-difference indices of all band pairs (350–2500 nm) against the blast score, first at 10-nm and then at 1-nm sampling, drawn on the two-thirds calibration data only.', 'Band-pair R² maps on the training data only, with reduced sampling.'),
+                 ('Mandal et al. (2023)', 'Rice blast; R² contour maps of ratio and normalised-difference indices of all band pairs (350–2500 nm) against the blast score, first with reduced spectral sampling and then refined at 1-nm intervals in the sensitive regions, drawn on the two-thirds calibration data only.', 'Band-pair R² maps on the training data only, with reduced sampling.'),
                  ('Huang et al. (2014)', 'Winter wheat diseases; optimised two-band indices from exhaustive band combinations.', 'Exhaustive two-band search.')])
     step('1.2.2', 'Optimal wavelengths by Shapley additive explanations and competitive adaptive reweighted sampling', part=P,
          data=SEL,
@@ -123,7 +123,7 @@ def add():
          data=SEL,
          what='Among the 48 published indices, 3 red-edge parameters, 12 continuum-removal parameters (Step C1.1), NDSI_best, RSI_best and WRI, indices correlated at |r| ≥ 0.95 form clusters; from each cluster the index most correlated with the DI is kept.',
          why='Many indices are near-copies (NDVI family, simple ratios); ReliefF ranks are unreliable among near-identical features.',
-         do=['Correlation matrix of all indices.', 'Cluster indices with |r| ≥ 0.95; keep the one with the highest |r| with the DI.'],
+         do=['Correlation matrix of all indices.', 'Cluster indices with |r| ≥ 0.95 (cut-off chosen in this study; no disease paper with this value yet); keep the one with the highest |r| with the DI.'],
          check=['List of kept and removed indices.'],
          out='Non-redundant indices → 1.4.2.',
          papers=[('Ma et al. (2026)', 'Rice blast; correlation analysis among vegetation indices showed that PSSRb, SR, RNDVI and FRI3 were strongly correlated (redundant) while WBI and others carried different information.', 'Correlation among indices to remove redundancy.'),
