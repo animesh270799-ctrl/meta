@@ -180,6 +180,14 @@ r = r + len(STEPS) + 3; put(wsD, r, 1, 'Normalisation and scaling terms used in 
 for j, h in enumerate(['Term', 'Definition', 'Used in steps']): put(wsD, r, j + 1 if j == 0 else (j * 2), h, FH, HF, al=CEN, border=True)
 for i, (t_, d_, u_) in enumerate(d0_dataflow.TERMS):
     rr = r + 1 + i; put(wsD, rr, 1, t_, FB, border=True, al=WR); put(wsD, rr, 2, d_, al=WR, border=True); wsD.merge_cells(start_row=rr, start_column=2, end_row=rr, end_column=3); put(wsD, rr, 4, u_, al=WR, border=True); wsD.merge_cells(start_row=rr, start_column=4, end_row=rr, end_column=6); wsD.row_dimensions[rr].height = 32
+r = r + len(d0_dataflow.TERMS) + 3; put(wsD, r, 1, 'Does each step need scaling? Feature selection steps vs the fusion (concatenation) of the selected features', FS); r += 1
+put(wsD, r, 1, d0_dataflow.SCALE_NOTE, al=WR); wsD.merge_cells(start_row=r, start_column=1, end_row=r, end_column=9); wsD.row_dimensions[r].height = 62; r += 1
+for i, row_ in enumerate(d0_dataflow.SCALE_NEED):
+    rr = r + i
+    for j, v in enumerate(row_):
+        if i == 0: put(wsD, rr, j + 1, v, FH, HF, al=CEN, border=True)
+        else: put(wsD, rr, j + 1, v, FB if j == 0 else FN, al=WR, border=True)
+    if i: wsD.row_dimensions[rr].height = 44
 wsD.freeze_panes = 'C5'
 ws.freeze_panes = 'C5'
 # ---------------- Leaf table and spectra
@@ -615,7 +623,7 @@ for j, wdt in enumerate([8, 8, 36, 36, 40, 36]): ws.column_dimensions[CL(1 + j)]
 # ---------------- References
 ws = sheet('References', '7030A0'); r = title(ws, 'References (disease-sensing papers of each step and method references)')
 alltext = ' '.join(' '.join([p[0] for p in s['papers']] + s['mrefs']) for s in STEPS) + ' ' + ' '.join(T['l4_defs'].Reference.str.replace(r' (\d{4})', r' (\1)', regex=True))
-RL, MISS = refs.resolve(alltext + ' Conn et al. (1990) Selvaprakash et al. (2026) Hueni and Bialek (2017) Eljanyani et al. (2026) Kokaly and Clark (1999) Shukla et al. (2023)')
+RL, MISS = refs.resolve(alltext + ' Conn et al. (1990) Selvaprakash et al. (2026) Hueni and Bialek (2017) Eljanyani et al. (2026) Kokaly and Clark (1999) Shukla et al. (2023) ' + ' '.join(r_[4] for r_ in d0_dataflow.SCALE_NEED[1:]))
 RL = sorted(RL + [refs.BEAL], key=str.lower)
 for i, x in enumerate(RL): put(ws, r + i, 1, x, al=WR); ws.row_dimensions[r + i].height = 28
 ws.column_dimensions['A'].width = 160

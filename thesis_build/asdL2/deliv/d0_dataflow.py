@@ -35,16 +35,16 @@ def flow(F):
     d('L5.4', 'Training leaves: 75 features = 48 indices + REP, Dr, SDr (L4) + 21 CR parameters (L4.1) + NDSI_best, RSI_best, WRI (L5.3); targets: diseased (Task A), grade class (B), grade value (C).',
       'Redundancy filter: Pearson and Spearman r on the original values (scale-free); relevance = single-feature JM (A) or |r| (B, C), both scale-free. ReliefF / RReliefF: min–max scaling of every feature to 0–1 with the training-leaf minimum and maximum (part of the algorithm); RReliefF also scales the grade to 0–1.', 'training leaves (minimum and maximum, for ReliefF)',
       'L5_4_filter.csv, L5_4_relieff.csv, L5_selection.json (VI)', 'L5.4')
-    d('L5.5', 'Training leaves: the %d optimal wavelengths (5-nm first-derivative bands, L5.2) + the 5 VI features of each task (L5.4).' % OWn,
-      'VIF computed on z-scored features (training-leaf mean and SD); the VIF itself does not depend on the scale.', 'training leaves',
+    d('L5.5', 'Training leaves: the %d optimal wavelengths (5-nm first-derivative bands, L5.2) + the 5 VI features of each task (L5.4). The resulting DSF table = the RAW (unscaled) values of the selected first-derivative bands and continuum-removal parameters placed side by side (concatenated); no scaling is stored with it.' % OWn,
+      'VIF computed on z-scored features (training-leaf mean and SD); the VIF itself does not depend on the scale. The stored, concatenated DSF values stay raw – scaling is done later inside each scale-sensitive model (L6).', 'training leaves',
       'L5_5_vif_rounds.csv, L5_selection.json (DSF), L5_all_features.csv', 'L5.5, L5_features')
     d('L5.6', 'Training leaves: the task-B DSF features (L5.5) and the six grades.',
       'z-score of the task-B DSF features with the training-leaf mean and SD before the JM distance.', 'training leaves', 'L5_6_jm.csv', 'L5.6')
     d('L5.7', 'All %d leaves: 5-nm smoothed reflectance (401 bands, L3).' % n['n_final'],
       'z-score of each 5-nm band with the mean and SD of all %d leaves (descriptive step, not used for selection).' % n['n_final'], 'all %d leaves' % n['n_final'],
       'L5_7_pca_variance.csv, L5_7_pca_loadings.csv, L5_7_pca_scores.csv, L5_7_pca_ellipses.csv', 'L5.7')
-    d('L6', 'Training leaves: the DSF of each task (16–17 features, L5.5; values from L5_all_features.csv) with the targets. ML: all %d leaves with GroupKFold(3) folds by plot (L2). Networks: %d fitting + %d validation leaves.' % (n['n_train'], n['n_fit'], n['n_val']),
-      'SVM/SVR and k-NN: z-score (StandardScaler) inside the model pipeline – fitted on the training part of each inner fold during SFFS and grid search, and on all %d training leaves for the final model. PLS: built-in scaling (X and y standardised within each fit). Random forest: none (scale-free). Networks: z-score with the mean and SD of the %d network-fitting leaves; validation and test leaves use the same constants. Stability check: the same pipelines (SVM of Task A scaled inside each fold; RF none).' % (n['n_train'], n['n_fit']),
+    d('L6', 'Training leaves: the DSF of each task (16–17 features, L5.5) as concatenated RAW values (first-derivative bands in nm⁻¹ of the order of 10⁻⁴, continuum-removal wavelengths in nm of the order of 2000, band depths 0–1, areas 2–130; L5_all_features.csv) with the targets. ML: all %d leaves with GroupKFold(3) folds by plot (L2). Networks: %d fitting + %d validation leaves.' % (n['n_train'], n['n_fit'], n['n_val']),
+      'The concatenated raw DSF values are z-scored column by column inside each scale-sensitive model, after concatenation; because the z-score works on each column separately, this equals concatenating the z-scores of the single features. SVM/SVR and k-NN: z-score (StandardScaler) inside the model pipeline – fitted on the training part of each inner fold during SFFS and grid search, and on all %d training leaves for the final model. PLS: built-in scaling (X and y standardised within each fit). Random forest: none (scale-free). Networks: z-score with the mean and SD of the %d network-fitting leaves; validation and test leaves use the same constants. Stability check: the same pipelines (SVM of Task A scaled inside each fold; RF none).' % (n['n_train'], n['n_fit']),
       'inner-fold training part; %d training leaves (final ML models); %d fitting leaves (networks)' % (n['n_train'], n['n_fit']),
       'L6_ml_summary_*.csv, L6_sffs_paths_*.csv, L6_ml_predictions_*.csv, L6_dl_summary_*.csv, L6_dl_history_*.csv, L6_dl_predictions_*.csv, L6_models/ (fitted models), L6_stability_runs.csv, L6_stability_frequency.csv', 'L6')
     d('L7', 'Test leaves (%d, 15 plots): the DSF of each task, predicted once by every fitted L6 model; observed grades.' % n['n_test'],
@@ -55,7 +55,8 @@ def flow(F):
       'L8_covariates.csv, L8_models.csv, L8_gains.csv, L8_within_date.csv, L8_leave_one_date_out.csv, L8_importance.csv, L8_predictions.csv', 'L8, L8_Predictions')
     return D
 
-TERMS = [('z-score (standardisation)', 'z = (x − mean) / SD; mean 0 and SD 1 in the leaves that gave the constants', 'L5.2 (CARS–PLS), L5.5, L5.6, L5.7, L6 (SVM, k-NN, PLS, networks), L7, L8 (SVM)'),
+TERMS = [('feature concatenation (fusion of feature types)', 'selected features of different types (first-derivative bands, continuum-removal parameters) placed side by side in one table; stored as raw values; each scale-sensitive model z-scores every column with training-leaf constants – z-score of the joined table = joined z-scores', 'L5.5, L6'),
+         ('z-score (standardisation)', 'z = (x − mean) / SD; mean 0 and SD 1 in the leaves that gave the constants', 'L5.2 (CARS–PLS), L5.5, L5.6, L5.7, L6 (SVM, k-NN, PLS, networks), L7, L8 (SVM)'),
          ('min–max scaling', 'x′ = (x − min) / (max − min); range 0–1', 'L5.4 (ReliefF / RReliefF, inside the algorithm)'),
          ('continuum removal', 'CR = R / Rc (spectrum divided by its own convex hull); band depth = 1 − CR', 'L4.1, L5.1'),
          ('normalised-difference index', 'ND = (Ra − Rb) / (Ra + Rb): a definition of the index, not a scaling of the data', 'L4, L5.3'),
@@ -63,3 +64,26 @@ TERMS = [('z-score (standardisation)', 'z = (x − mean) / SD; mean 0 and SD 1 i
          ('splice correction', 'VNIR end and SWIR2 start multiplied by a parabolic factor to meet the SWIR1 at the detector joins', 'L1.1'),
          ('Savitzky–Golay smoothing / derivative', 'local polynomial fit (11 bands, order 2); the first derivative removes brightness offsets', 'L3'),
          ('no scaling', 'values used in their own units', 'L1, L2, R² maps and SHAP (L5.2), L5.3, redundancy filter (L5.4), random forest (L6, L8)')]
+
+# Does each step need scaling? (why, and the reference) – the answer to "scaling during individual selection or only at fusion?"
+SCALE_NEED = [
+ ['Step and method', 'Needs a z-score?', 'Why', 'In this analysis', 'Reference'],
+ ['L5.2 R² maps (NDSI, RSI vs grade)', 'No', 'R² (squared Pearson r) does not change when a variable is rescaled; indices must be formed from reflectance, not from z-scores', 'reflectance', 'Mandal et al. (2023); Ma et al. (2026)'],
+ ['L5.2 SHAP (random forest)', 'No', 'tree splits depend only on the order of the values', 'raw bands', 'Bijlwan et al. (2025)'],
+ ['L5.2 CARS–PLS', 'Yes', 'PLS weights depend on the variance of each band; without scaling, bands with larger variance dominate', 'z-score, training-leaf mean and SD', 'Shafiee et al. (2021); Hastie et al. (2009)'],
+ ['L5.3 indices, WRI search', 'No (must not)', 'a ratio or normalised difference of z-scores has no physical meaning', 'reflectance', 'Mahlein et al. (2013)'],
+ ['L5.4 redundancy filter (Pearson, Spearman), JM relevance', 'No', 'correlations and the Jeffries–Matusita distance do not change with rescaling', 'raw values', 'Lin et al. (2024)'],
+ ['L5.4 ReliefF / RReliefF', 'No separate step', 'the algorithm divides each feature difference by the feature range (0–1) itself', 'internal min–max', 'Robnik-Šikonja and Kononenko (2003)'],
+ ['L5.5 VIF', 'No', 'VIF comes from the correlation matrix, which does not change with rescaling', 'z-scored (no effect)', 'Lv et al. (2023)'],
+ ['L5.6 JM between grades', 'No', 'the Gaussian JM distance does not change when the same linear rescaling is applied to both grades', 'z-scored (numerical stability only)', 'Mandal et al. (2023)'],
+ ['L5.7 PCA', 'Yes', 'PCA follows variance; features with large units would dominate (correlation-matrix PCA)', 'z-score, all leaves', 'Jolliffe and Cadima (2016); Bijlwan et al. (2025)'],
+ ['L6 concatenation of the selected features (fusion of feature types)', 'Yes, for scale-sensitive models', 'joined features have very different units (10⁻⁴ nm⁻¹ vs 2000 nm); distance- and margin-based models would be dominated by the largest unit', 'raw values joined, then z-scored column by column inside each model', 'Shafiee et al. (2021); Bijlwan et al. (2025)'],
+ ['L6 ML-SFFS with SVM/SVR, k-NN, PLS', 'Yes', 'the wrapped model is scale-sensitive, so every subset SFFS tries must be scaled', 'StandardScaler inside the pipeline (each fold); PLS built-in', 'Shafiee et al. (2021); Hastie et al. (2009)'],
+ ['L6 random forest', 'No', 'scale-free', 'raw values', 'Bijlwan et al. (2025)'],
+ ['L6 networks (DNN-F1, pseudo-image networks)', 'Yes', 'gradient training needs inputs on a common scale; pseudo-image cells must be comparable', 'z-score, 1045 fitting leaves', 'Bijlwan et al. (2025)'],
+ ['L7 test leaves', 'Use the training constants', 'test leaves must never enter a mean or SD', 'constants of each fitted model', 'Roberts et al. (2017); Chen et al. (2023)']]
+SCALE_NOTE = ('Answer: scaling is not needed for the scale-free selection steps (R² maps, correlation filter, VIF, JM, random forest/SHAP; ReliefF scales internally), '
+              'but it is needed for every scale-sensitive step – CARS–PLS, PCA, the SFFS-wrapped SVM/SVR, k-NN and PLS models and the networks – and above all when '
+              'features of different types and units are joined (fusion). Because the z-score is computed column by column with training-leaf constants, z-scoring each '
+              'feature and then joining gives the same table as joining raw values and then z-scoring each column; in this analysis the raw values were joined and every '
+              'scale-sensitive model z-scored the columns itself (Shafiee et al., 2021; Bijlwan et al., 2025; Hastie et al., 2009).')

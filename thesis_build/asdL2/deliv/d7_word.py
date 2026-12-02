@@ -29,7 +29,8 @@ def fig(fid, caption=None, width=620):
     B.append(dict(t='fig', key='f%d' % NF[0], file=f, caption=cap, width=width)); return 'Figure %d' % NF[0]
 def card(code):
     s = ST[code]
-    rows = [['Item', 'Step %s – %s' % (code, s['title'])], ['Concept (what)', s['what'] or s['title']], ['Why (justification)', s['why'] or '—'], ['Position in the analysis', s['position']], ['Samples used', s['samples']], ['Settings', s['settings']],
+    rows = [['Item', 'Step %s – %s' % (code, s['title'])], ['Concept (what)', s['what'] or s['title']], ['Why (justification)', s['why'] or '—'], ['Position in the analysis', s['position']], ['Samples used', s['samples']], ['Input data (values used)', s.get('data') or '—'], ['Settings', s['settings']],
+            ['Normalisation / scaling', (s.get('norm') or '—') + ((' Constants from: ' + s['const'] + '.') if s.get('const') and s['const'] != '—' else '')],
             ['Formulas', '\n'.join('• ' + x for x in s['formulas']) or '—'], ['What the papers did', '\n'.join('• %s: %s' % pp for pp in s['papers']) or '—'], ['How it was done with my data', '\n'.join('• ' + x for x in s['mydata'])], ['Result', '\n'.join('• ' + x for x in s['result']) or '—'],
             ['Output → next step', s['output']], ['Notes and alternatives', s['notes'] or '—'], ['Interview question', s['q'] or '—'], ['References', '; '.join(dict.fromkeys([pp[0] for pp in s['papers']] + s['mrefs'])) or '—']]
     return tab(rows, 'Step card of Step %s – %s.' % (code, s['title']), widths=[2300, 7300], size=16, boldfirst=True, nokeep=True)
@@ -65,6 +66,11 @@ tab([['Step', 'All leaves (%d)' % F['n_final'], 'Training leaves (%d)' % F['n_tr
      ['L5.2–L5.6 selection', '', '✓', 'never used'], ['L6 ML (SFFS + grid, GroupKFold(3))', '', '✓ all %d' % F['n_train'], 'never used'], ['L6 networks', '', '✓ fit %d + validation %d' % (F['n_fit'], F['n_val']), 'never used'],
      ['L7 test metrics', '', '', '✓ once'], ['L8 calendar and crop baseline (unsprayed plots)', '', '✓ %s leaves' % F.get('l8', {}).get('train_leaves', ''), '✓ %s leaves' % F.get('l8', {}).get('test_leaves', '')]], 'Which leaves are used in which step.', widths=[3600, 2000, 2400, 1600])
 dtab(pd.DataFrame([dict(Step=s['code'], Title=s['title'], Output=s['output']) for s in STEPS]), 'Steps and their outputs.', widths=[900, 4300, 4400])
+import d0_dataflow as _DF
+h2('2.1 Normalisation, scaling and the concatenation (fusion) of the selected features')
+p('The selected features of different types – first-derivative bands (nm⁻¹, of the order of 10⁻⁴) and continuum-removal parameters (wavelength in nm of the order of 2000, band depth 0–1, area 2–130) – are joined side by side into the disease-specific feature set (DSF, Step L5.5). The DSF table stores their raw values. Every scale-sensitive model then z-scores each column with training-leaf constants (SVM/SVR and k-NN: inside the model pipeline, fitted on the training part of each inner fold and on all 1571 training leaves for the final model; PLS: its built-in scaling; networks: mean and SD of the 1045 network-fitting leaves); random forest uses the raw values because it is scale-free. Because the z-score works on each column separately, joining raw values and then z-scoring each column gives the same table as z-scoring each feature and then joining.',
+  _DF.SCALE_NOTE)
+tab(_DF.SCALE_NEED, 'Does each step need scaling? Individual feature-selection steps compared with the fusion (concatenation) of the selected features.', widths=[2100, 1100, 2700, 1800, 1900], size=14)
 # ---------------- per step
 def step_header(code): h1('%d. Step %s – %s' % (3 + list(ST).index(code), code, ST[code]['title'])); p(ST[code]['what'] or ''); card(code); h2('Results')
 step_header('L1')
