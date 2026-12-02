@@ -191,6 +191,10 @@ if 'l8_models' in T:
     U = M.block.values != 'C'; F['l8'] = dict(train_leaves=int(((M.split == 'TRAIN') & U).sum()), test_leaves=int(((M.split == 'TEST') & U).sum()), train_plots=int(M[(M.split == 'TRAIN') & U]['plot'].nunique()), test_plots=int(M[(M.split == 'TEST') & U]['plot'].nunique()))
     assert F['l8']['train_leaves'] == int(T['l8_models'].train_leaves.iloc[0]) and F['l8']['test_leaves'] == int(T['l8_models'].test_leaves.iloc[0])
     lp = T['l8_pred'].copy(); lp.insert(1, 'plot', M['plot'].values[lp.leaf]); lp.insert(2, 'date', M.date.values[lp.leaf]); T['l8_pred'] = lp
+    te8 = M[(M.split == 'TEST') & U]; cnt = te8.groupby('date').agg(healthy_leaves=('grade', lambda g: int((g == 0).sum())), diseased_leaves=('grade', lambda g: int((g > 0).sum())))
+    if 'l8_within' in T: T['l8_within'] = T['l8_within'].merge(cnt, left_on='date', right_index=True, how='left')
+    if 'l8_lodo' in T: T['l8_lodo'] = T['l8_lodo'].merge(cnt, left_on='held_out_date', right_index=True, how='left')
+    F['l8']['one_class_dates'] = [pd.Timestamp(d).strftime('%d %b') for d, r in cnt.iterrows() if r.healthy_leaves == 0]; F['l8']['healthy_test'] = int((te8.grade == 0).sum())
 if os.path.isfile(os.path.join(O, 'V_checks.csv')): T['v_checks'] = rd('V_checks.csv')
 F['DSF'] = SEL['DSF']; F['OW'] = SEL['OW']
 pickle.dump(T, open(os.path.join(HERE, 'tables.pkl'), 'wb')); json.dump(F, open(os.path.join(HERE, 'facts.json'), 'w'), indent=1, default=float)

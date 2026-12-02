@@ -434,7 +434,7 @@ if 'L7' in st:
     R = T['l7_metrics']; ws = sheet('L7', 'C55A11'); r = title(ws, 'Step L7 – Test metrics (684 test leaves, computed once)'); r = card(ws, st['L7'], r)
     for t, cols_ in (('A', ['model', 'family', 'n', 'OA', 'kappa', 'macro_P', 'macro_R', 'macro_F1', 'sensitivity', 'specificity', 'balanced_acc', 'F1_healthy', 'F1_diseased', 'AUC', 'CI_low', 'CI_high']),
                      ('B', ['model', 'family', 'n', 'OA', 'kappa', 'macro_F1', 'within1', 'QWK'] + ['F1_g%d' % g for g in C.GRADES] + ['CI_low', 'CI_high']), ('C', ['model', 'family', 'n', 'R2', 'RMSE', 'MAE', 'RPD', 'bias', 'r', 'CI_low', 'CI_high'])):
-        q = R[R.task == t][cols_]; hr, fr, lr, _ = table(ws, r, 1, q, 'Table L7.%s – %s (CI = 95%% interval of the main metric over 1000 resamples of whole test plots)' % ({'A': 1, 'B': 2, 'C': 3}[t], d2_specs.TASK[t])); r = lr + 2
+        q = R[R.task == t][cols_]; hr, fr, lr, _ = table(ws, r, 1, q, 'Table L7.%s – %s (CI = 95%% interval of the main metric over 2000 resamples of whole test plots)' % ({'A': 1, 'B': 2, 'C': 3}[t], d2_specs.TASK[t])); r = lr + 2
     hr, fr, lr, _ = table(ws, r, 1, T['l7_low'], 'Table L7.4 – Low-severity check'); r = lr + 2
     q = T['l7_strata']; q = q[[m == F['best'][t] for t, m in zip(q.task, q.model)]]; hr, fr, lr, _ = table(ws, r, 1, q, 'Table L7.5 – Main metric of the best model of each task by leaf position, stage, date and variety'); r = lr + 2
     charts_block(ws, ['c33a', 'c33b', 'c33c', 'c34', 'c35', 'c36', 'c37', 'c38a', 'c38b', 'c38c', 'c39'], r)

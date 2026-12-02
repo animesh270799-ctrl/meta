@@ -47,7 +47,7 @@ def rsign(T):
     rs = T['l51_r_strata'].set_index('wavelength'); cs = [c for c in rs.columns if c.startswith('r_R|')]
     lab = lambda c: c.split('|')[1].split('=')[1] if 'date' not in c else pd.Timestamp(c.split('=')[1]).strftime('%d %b')
     r690 = rs.loc[690, cs]; r800 = rs.loc[800, cs]; weak = [lab(c) for c in cs if abs(r800[c]) < 0.05]
-    return 'Red reflectance (690 nm) rises with the grade in every panel (r %.2f to %.2f); the NIR fall (800 nm, r %.2f to %.2f) is weak or absent in %s.' % (r690.min(), r690.max(), r800.min(), r800.max(), ', '.join(weak) or 'no panel').replace('-0.00', '0.00')
+    return ('Red reflectance (690 nm) rises with the grade in every panel (r %.2f to %.2f); the NIR fall (800 nm, r %.2f to %.2f) is weak or absent in %s.' % (r690.min(), r690.max(), r800.min(), r800.max(), ', '.join(weak) or 'no panel')).replace('-0.00', '0.00')
 
 
 def steps(T, F):
@@ -223,7 +223,7 @@ def steps(T, F):
         R = T['l7_metrics']; b = F['best']; ra = R[(R.task == 'A') & (R.model == b['A'])].iloc[0]; rb = R[(R.task == 'B') & (R.model == b['B'])].iloc[0]; rc = R[(R.task == 'C') & (R.model == b['C'])].iloc[0]
         low = T['l7_low']; la = low[(low.task == 'A') & (low.model == b['A'])].value.iloc[0]
         add('L7', 'Test metrics of the leaf models', 'L7', 'After L6; the only use of the %d test leaves.' % F['n_test'], '%d test leaves (15 plots).' % F['n_test'],
-            'Tasks A, B: confusion matrix, OA, kappa, per-class precision/recall/F1, macro-F1; Task A also sensitivity, specificity, AUC; Task B also within-one-grade accuracy and quadratic weighted kappa; Task C: R², RMSE, RPD, bias; low-severity check; results by leaf position, stage, date, variety; 95% CI by resampling whole test plots (1000 times).',
+            'Tasks A, B: confusion matrix, OA, kappa, per-class precision/recall/F1, macro-F1; Task A also sensitivity, specificity, AUC; Task B also within-one-grade accuracy and quadratic weighted kappa; Task C: R², RMSE, RPD, bias; low-severity check; results by leaf position, stage, date, variety; 95% CI by resampling whole test plots (2000 times).',
             ['OA = Σ n_ii / N;  κ = (p_o − p_e) / (1 − p_e),  p_e = Σ (row_i × col_i) / N²', 'Precision_i = n_ii / col_i;  Recall_i = n_ii / row_i;  F1_i = 2PR / (P + R);  macro-F1 = mean F1_i',
              'Within one grade = share of leaves with |predicted class − observed class| ≤ 1;  QWK = 1 − Σ w_ij O_ij / Σ w_ij E_ij,  w_ij = (i − j)² / (K − 1)²',
              'R² = 1 − Σ(y − ŷ)² / Σ(y − ȳ)²;  RMSE = √(Σ(y − ŷ)² / n);  RPD = SD(y) / RMSE;  bias = mean(ŷ − y)'],
@@ -240,10 +240,12 @@ def steps(T, F):
         res = []
         for t in 'ABC':
             lo = gn.loc[(t, 'dS'), 'CI_low']; res.append('%s: the leaf spectrum %s the calendar and crop baseline (ΔS %+.3f, CI %s 0).' % (t, 'adds to' if lo > 0 else 'does not clearly add to', gn.loc[(t, 'dS'), 'value'], 'above' if lo > 0 else 'includes'))
+        res.append('Only %d of the %d unsprayed test leaves are healthy, and %s have no healthy unsprayed test leaf: there the task-A macro-F1 cannot exceed 0.5, so the task-A within-date and leave-one-date-out values of these dates are not informative.' % (l8['healthy_test'], l8['test_leaves'], ' and '.join(l8['one_class_dates'])))
         if 'l8_within' in T:
-            wd = T['l8_within']; res.append('Within each date (M1 vs M0): ' + '; '.join('%s %s' % (t, ', '.join('%s %.2f vs %.2f' % (pd.Timestamp(r.date).strftime('%d %b'), r.M1, r.M0) for r in wd[wd.task == t].itertuples() if np.isfinite(r.M1))) for t in 'ABC') + '.')
+            wd = T['l8_within']; res.append('Within each date (M1 vs M0; task A only on dates with healthy leaves): ' + '; '.join('%s %s' % (t, ', '.join('%s %.2f vs %.2f' % (pd.Timestamp(r.date).strftime('%d %b'), r.M1, r.M0) for r in wd[wd.task == t].itertuples() if np.isfinite(r.M1) and (t != 'A' or r.healthy_leaves > 0))) for t in 'ABC') + '.')
         if 'l8_lodo' in T:
-            lo_ = T['l8_lodo']; res.append('Leave-one-date-out (mean over held-out dates): ' + '; '.join('%s M0 %.2f, M1 %.2f' % (t, lo_[lo_.task == t].M0.mean(), lo_[lo_.task == t].M1.mean()) for t in 'ABC') + '.')
+            lo_ = T['l8_lodo']; w_ = lambda t: lo_[(lo_.task == t) & ((t != 'A') | (lo_.healthy_leaves > 0))]
+            res.append('Leave-one-date-out (M1 better than M0 on %s of the held-out dates): ' % ', '.join('%s %d/%d' % (t, int((w_(t).M1 > w_(t).M0).sum()), len(w_(t))) for t in 'ABC') + '; '.join('%s M0 %.2f, M1 %.2f' % (t, w_(t).M0.mean(), w_(t).M1.mean()) for t in 'ABC') + ' (means; task C R² below 0 on held-out dates because the grade level of a new date is not seen in training).')
         add('L8', 'Calendar and crop baseline without weather', 'L8', 'After L7; credits the leaf spectrum only with what it adds to the calendar (DAS) and crop information.',
             'Leaves of the 36 unsprayed plots only: %d training leaves (%d plots) and %d test leaves (%d plots).' % (l8['train_leaves'], l8['train_plots'], l8['test_leaves'], l8['test_plots']),
             'M0 = random forest on DAS, variety, sowing date, growth stage and leaf position (dummies; GroupKFold(3) grid max_features {sqrt, 0.3}, min_samples_leaf {1, 3, 5}); M1 = best leaf model of L7, refitted on the unsprayed training leaves with its fixed features and settings; M2 = M1 model type on DSF + covariates (SFFS and grid repeated; networks retrained); 2000 plot-bootstrap resamples; within-date metrics; leave-one-date-out (train on the other dates, test on the held-out date).',
@@ -265,7 +267,7 @@ def literature(T, F):
         nets = R[(R.task == 'A') & (R.family == 'DL')].set_index('model').macro_F1
         rows += [['Cross et al. (2024)', 'Wheat stripe rust leaf spectra, 10 classes: exact accuracy 45–52%, 79–96% within one class.', 'Six grades: OA %.2f, within one grade %.2f (%s).' % (rb.OA, rb.within1, b['B']), 'Same pattern: neighbouring grades overlap; within-one accuracy is high.'],
                  ['Zhang et al. (2022)', 'Rice leaf blast grades from hyperspectral images of whole leaves: 88–98% accuracy (SVM, PNN).', 'Six grades OA %.2f; detection OA %.2f.' % (rb.OA, ra.OA), 'Lower for grades: a leaf-clip spectrum samples a small part of the leaf, while the grade describes the whole leaf.'],
-                 ['Ma et al. (2026)', 'Rice blast: DT-EDNet best of the compared networks (canopy hyperspectral).', 'Task A macro-F1: ' + ', '.join('%s %.3f' % (k, v) for k, v in nets.items()) + '.', 'Compared directly; the ranking of the networks is reported as found.']]
+                 ['Ma et al. (2026)', 'Rice blast: DT-EDNet best of the compared networks (canopy hyperspectral).', 'Task A macro-F1: ' + ', '.join('%s %.3f' % (k, v) for k, v in nets.items()) + '.', ('Agrees: DT-EDNet is the best network here too.' if nets.idxmax() == 'DT-EDNet' else 'Not confirmed: on the leaf DSF the networks differ by only %.3f in macro-F1 and DT-EDNet (%.3f) is not the best (%s %.3f); the leaf DSF (16–17 tabular features) gives the pseudo-image little spatial structure.' % (nets.max() - nets.min(), nets.get('DT-EDNet', np.nan), nets.idxmax(), nets.max()))]]
     jm = T['l56_jm'].set_index(['grade_a', 'grade_b']).JM
     rows += [['Mandal et al. (2023)', 'Rice blast canopy spectra: almost all severity pairs separable (JM > 1.92) except levels 4 and 5.', 'Only grade 0 vs 9 nearly separable (JM %.2f); neighbouring grades JM %.2f–%.2f.' % (jm[(0, 9)], min(jm[(3, 5)], jm[(5, 7)], jm[(7, 9)]), max(jm[(1, 3)], jm[(3, 5)], jm[(5, 7)], jm[(7, 9)])), 'Partly: leaf grades of white rust overlap more than canopy levels of rice blast.'],
              ['Mahlein et al. (2010); Lv et al. (2023)', 'Disease changes the visible, red-edge and NIR reflectance; derivative features help.', 'Red ↑, NIR ↓, red edge shifts %.1f → %.1f nm; FD |r| %.3f > reflectance |r| %.3f.' % (F['l51']['REP_by_grade']['0'], F['l51']['REP_by_grade']['9'], F['l51']['max_abs_r_FD'], F['l51']['max_abs_r_R']), 'Agrees.']]

@@ -145,7 +145,7 @@ if 'L7' in ST:
     R = T['l7_metrics']
     for t, cols in (('A', ['model', 'OA', 'kappa', 'macro_P', 'macro_R', 'macro_F1', 'sensitivity', 'specificity', 'AUC', 'CI_low', 'CI_high']), ('B', ['model', 'OA', 'kappa', 'macro_F1', 'within1', 'QWK', 'CI_low', 'CI_high']),
                     ('C', ['model', 'R2', 'RMSE', 'MAE', 'RPD', 'bias', 'r', 'CI_low', 'CI_high'])):
-        q = R[R.task == t].copy(); q['o'] = q.model.map({m: i for i, m in enumerate(d2_specs.MODELS)}); dtab(q.sort_values('o'), 'Test metrics, %s (CI = 95%% interval of the main metric over 1000 plot resamples).' % d2_specs.TASK[t], cols=cols, size=12)
+        q = R[R.task == t].copy(); q['o'] = q.model.map({m: i for i, m in enumerate(d2_specs.MODELS)}); dtab(q.sort_values('o'), 'Test metrics, %s (CI = 95%% interval of the main metric over 2000 plot resamples).' % d2_specs.TASK[t], cols=cols, size=12)
         fig('c33' + t.lower())
     fig('c34'); fig('c36'); fig('h04_conf_A', 'Confusion matrix of the best task-A model (%s) on the test leaves.' % F['best']['A'], 380)
     q = R[R.task == 'B']; dtab(q[['model'] + ['F1_g%d' % g for g in C.GRADES]], 'Task B: F1 of each grade for every model.', size=12); fig('c35'); fig('h04_conf_B', 'Confusion matrix of the best task-B model (%s) on the test leaves.' % F['best']['B'], 420)
