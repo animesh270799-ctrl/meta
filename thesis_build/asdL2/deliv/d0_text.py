@@ -55,9 +55,21 @@ def steps(T, F):
     g = F['grade_counts']; S = []
     sp = F['splice']
 
+    # z-score: applied inside the steps that need it (not once at L3); always training-leaf mean and SD, except the descriptive PCA (L5.7)
+    ZL3 = ('; the features are z-scored once with the training-leaf constants.',
+           '. No z-score is applied here: z = (x − mean) / SD is applied later, inside the steps that need it (L5.2 CARS–PLS, L5.5 VIF, L5.6 JM, L6 SVM/SVR, k-NN, PLS and networks), '
+           'always with the mean and SD of the training leaves; only the descriptive PCA (L5.7) uses all leaves.')
+    ZSET = {'L5.2': ' Z-score: the CARS–PLS input bands are z-scored with the mean and SD of the training leaves; the R² maps and SHAP (random forest) use unscaled values.',
+            'L5.5': ' Z-score: VIF computed on z-scored features (training-leaf mean and SD); the VIF itself does not change with scaling.',
+            'L6': ' Z-score: SVM/SVR and k-NN – StandardScaler inside the model pipeline (fitted on the training folds, refitted on all %d training leaves); PLS – built-in scaling; networks – mean and SD of the %d network-fitting leaves; random forest – no scaling.' % (F['n_train'], F['n_fit']),
+            'L7': ' The test leaves are transformed with the training mean and SD of each model; they are never used to compute a mean or SD.'}
+
     def add(code, title, sheet, position, samples, settings, formulas, mydata, result, output, notes, mrefs, figs=()):
         js = SJ.get(code, {})
-        S.append(dict(code=code, title=title, sheet=sheet, why=clean(js.get('why', '')), what=clean(js.get('what', '')), position=position, samples=samples, settings=settings, formulas=[clean(x) for x in formulas],
+        what = clean(js.get('what', ''))
+        if code == 'L3': assert ZL3[0] in what; what = what.replace(*ZL3)
+        settings = settings + ZSET.get(code, '')
+        S.append(dict(code=code, title=title, sheet=sheet, why=clean(js.get('why', '')), what=what, position=position, samples=samples, settings=settings, formulas=[clean(x) for x in formulas],
                       papers=[(p[0], clean(p[1])) for p in js.get('papers', [])], mydata=mydata, result=result, output=output, notes=notes, mrefs=mrefs, q=clean(js.get('q', '')), figs=list(figs)))
 
     # ------------------------------------------------------------------ L1
@@ -194,14 +206,14 @@ def steps(T, F):
     # ------------------------------------------------------------------ L5.6
     jm = T['l56_jm'].set_index(['grade_a', 'grade_b']).JM
     add('L5.6', 'Separability of the grades (Jeffries–Matusita distance)', 'L5.6', 'After L5.5; a check of the DSF before modelling.', '%d training leaves (task-B DSF).' % F['n_train'],
-        'JM under Gaussian classes on the standardised task-B DSF; 15 grade pairs; JM ranges from 0 (identical) to 2 (fully separable).',
+        'JM under Gaussian classes on the z-scored task-B DSF (mean and SD of the training leaves); 15 grade pairs; JM ranges from 0 (identical) to 2 (fully separable).',
         ['B = ⅛ (μ1 − μ2)ᵀ Σ⁻¹ (μ1 − μ2) + ½ ln( |Σ| / √(|Σ1| |Σ2|) ),  Σ = (Σ1 + Σ2)/2', 'JM = 2 (1 − e^(−B))'],
-        ['Computed JM for all 15 pairs on the %d standardised task-B DSF features.' % len(dsf['B'])],
+        ['Computed JM for all 15 pairs on the %d z-scored task-B DSF features.' % len(dsf['B'])],
         ['Grade 0 vs 9: JM = %.2f (near-complete separation); 0 vs 1: %.2f; neighbouring grades poorly separated (1 vs 3: %.2f; 3 vs 5: %.2f; 5 vs 7: %.2f; 7 vs 9: %.2f).' % (jm[(0, 9)], jm[(0, 1)], jm[(1, 3)], jm[(3, 5)], jm[(5, 7)], jm[(7, 9)])],
         'JM matrix → expectation for Task B (neighbouring grades will be confused).', 'JM assumes Gaussian classes; it is a guide, not a test.', [], ['h03', 'c30'])
     # ------------------------------------------------------------------ L5.7
     v = T['l57_var']
-    add('L5.7', 'Principal component analysis of the leaf spectra', 'L5.7', 'Description after L3 (all leaves); not used for selection.', 'All %d leaves.' % F['n_final'], 'PCA on z-scored 5-nm reflectance (401 bands); scores of PC1–PC3 with 95% grade ellipses; loadings; mean scores by grade.',
+    add('L5.7', 'Principal component analysis of the leaf spectra', 'L5.7', 'Description after L3 (all leaves); not used for selection.', 'All %d leaves.' % F['n_final'], 'PCA on z-scored 5-nm reflectance (401 bands; mean and SD of all leaves – a descriptive step, not used for selection); scores of PC1–PC3 with 95% grade ellipses; loadings; mean scores by grade.',
         ['z = (R − mean) / SD for each band;  PCs = eigenvectors of the correlation matrix;  explained % = eigenvalue / Σ eigenvalues × 100'],
         ['PC1 %.1f%%, PC2 %.1f%%, PC3 %.1f%% of the variance (first three: %.1f%%).' % (v.explained_pct[0], v.explained_pct[1], v.explained_pct[2], v.cumulative_pct[2])],
         ['The grades overlap strongly in PC1–PC2; severity shifts the cloud gradually, which agrees with the low JM of neighbouring grades.'], 'PCA scores and loadings → interpretation.', 'PCA is unsupervised: the main variance (brightness, leaf structure, date) is not the disease signal.',
