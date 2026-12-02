@@ -20,7 +20,8 @@ def stab(T):
         if not len(d): continue
         hi = d[d.frequency >= 0.9].sort_values('frequency', ascending=False)
         parts.append('%s (%s): %s' % (t, d.model.iloc[0], ', '.join(hi.feature) or 'none ≥ 0.9'))
-    return 'SFFS stability – features chosen in ≥ 90% of the repeated divisions: ' + '; '.join(parts) + '.'
+    common = set.intersection(*[set(q[(q.task == t) & (q.frequency >= 0.9)].feature) for t in 'ABC'])
+    return 'SFFS stability – features chosen in ≥ 90% of the repeated divisions: ' + '; '.join(parts) + ('. Stable in all three tasks: %s.' % ', '.join(sorted(common)) if common else '.')
 
 
 def reshift(T):
