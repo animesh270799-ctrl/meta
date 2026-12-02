@@ -76,7 +76,7 @@ Q = {
  '3.1': 'Why only two groups? → Healthy (non-inoculated) and later-infected (inoculated, pustules after the latent period) are the two groups whose status is certain; inoculated subplots that never show pustules have an unknown status and are not used, which keeps the pre-symptomatic detection simple.',
  '3.2': 'Why normalise to a healthy baseline? → Before symptoms the disease signal is smaller than date and variety differences; aligning healthy spectra of every date to the baseline leaves the infection difference (Lv et al., 2023).',
  '3.3': 'Why at most 10 features? → About 400 training samples support only a small subset; Tian et al. (2021) found 2–4 features enough for asymptomatic detection.',
- '3.4': 'Why no pseudo-image networks here? → About 400 training samples are too few for transformer or CNN networks; ML models, DNN-F1 and DNN-F2 are used.',
+ '3.4': 'Why no deep-learning models for pre-symptomatic detection? → At most 396 training samples are too few for DNN-F1, DNN-F2 or pseudo-image networks; the classical ML models with SFFS are used.',
  '3.5': 'What is the earliest detection day? → The first DAI on which the predicted scores of later-infected and healthy test subplots differ significantly.',
  '3.6': 'What use is a risk map? → It shows which subplots are likely to develop white rust before symptoms, i.e. where a preventive spray would be needed.',
  'L1': 'Why average the two readings of a leaf? → Two positions on one leaf are not independent samples; their mean is the leaf spectrum and reduces probe-placement noise.',

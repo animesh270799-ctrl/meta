@@ -83,7 +83,7 @@ M = {
 '3.1': 'Two groups: healthy (non-inoculated) vs later-infected (pustules after the latent period); all others not used.',
 '3.2': 'Version 1: spectrum × healthy baseline / healthy mean of the date (per variety); version 2: change from the subplot\'s own DAI −1 value; each z-scored once with pre-symptomatic training constants.',
 '3.3': 'Pre-symptomatic DSFs joined for the 15 sensor sets; VIF < 10; SFFS ≤ 10 features.',
-'3.4': 'SVM, RF, k-NN, PLS-DA (+ SFFS), DNN-F1, DNN-F2 on both versions; the better version kept on the training folds.',
+'3.4': 'SVM, RF, k-NN, PLS-DA with SFFS only (no deep learning: small data set) on both versions; the better version kept on the training folds.',
 '3.5': 'Metrics per date; earliest detection day (t-test of predicted scores); calendar and crop check.',
 '3.6': 'Risk maps for 1, 4 and 7 January; farmers\' fields only if flown before symptoms.',
 'S1': 'Staghead severity (%) = racemes with staghead / total racemes × 100 on the 20 tagged plants, every date from flowering.',

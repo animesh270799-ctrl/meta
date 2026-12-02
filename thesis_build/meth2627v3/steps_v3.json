@@ -4648,11 +4648,11 @@
 "code": "3.4",
 "title": "Pre-symptomatic models",
 "part": "Objective 3",
-"what": "SVM, random forest, k-NN and PLS-DA (each with SFFS), DNN-F1 for all 15 sensor sets and DNN-F2 for the 11 fused sets (binary task), tuned as in Steps 2.3–2.5.",
-"why": "Same models and folds as Objective 2, so the stages can be compared.",
+"what": "SVM, random forest, k-NN and PLS-DA, each with SFFS, for all 15 sensor sets (binary task), tuned as in Steps 2.3–2.4. No deep-learning or pseudo-image networks: the pre-symptomatic data set is small (at most 396 training samples).",
+"why": "The same classical models and folds as Objective 2, so the stages can be compared; networks need many more samples than the pre-symptomatic dates provide.",
 "data": "Pre-symptomatic samples: 396 from the training plots, 180 from the test plots.",
 "do": [
-"GroupKFold(3) tuning for ML; 11 validation plots for DNN-F1 and DNN-F2.",
+"GroupKFold(3) tuning and SFFS (at most 10 features) for every model.",
 "Two input versions from Step 3.2 – version 1 (healthy-baseline normalised) and version 2 (change from the own baseline), each already z-scored once; both are compared on the training folds (GroupKFold(3)) and the better one is kept; no other scaling.",
 "Predict the 180 test samples once."
 ],
@@ -5869,7 +5869,7 @@
 "do": [
 "Label each tagged plant with the two groups of Step A5.",
 "Baseline corrections as in Step 3.2 (parts 1–5): version 1 = leaf spectrum × [healthy baseline leaf spectrum / healthy mean leaf spectrum of the date] per variety, from the leaves of the healthy training plots (Lv et al., 2023); version 2 = change from the same leaf position of the same plant on DAI −1; each version z-scored once with the mean and SD of the pre-symptomatic training leaves.",
-"Selection (L5.2–L5.5) with the binary label on training leaves; ML models and DNN-F1; test leaves once; metrics by date."
+"Selection (L5.2–L5.5) with the binary label on training leaves; classical ML models only (SVM, random forest, k-NN, PLS-DA with SFFS; no networks, small data set); test leaves once; metrics by date."
 ],
 "settings": [],
 "check": [
@@ -7971,6 +7971,12 @@
 "Lv et al. (2023); Stewart-Oaten et al. (1986)"
 ],
 [
+"Pre-symptomatic models",
+"ML models, DNN-F1 and DNN-F2",
+"classical ML only (SVM, random forest, k-NN, PLS-DA with SFFS); no deep-learning or pseudo-image networks because the pre-symptomatic data set is small (at most 396 training samples) (Steps 3.4, L9, N15)",
+"Tian et al. (2021); Lv et al. (2023)"
+],
+[
 "Weather",
 "station weather plus a plot-level microclimate analysis from UAV canopy variables (A6.1, 1.9.4)",
 "station weather only (no microclimate data in the field or the glasshouse): date-level and sowing-date-level analysis of disease progress (Activity 1.9)",
@@ -9673,7 +9679,7 @@
 "Fixed validation plots (hold-out inside training)",
 "22 training plots",
 "11 validation plots (6, 7, 11, 19, 24, 26, 28, 30, 36, 39, 41)",
-"early stopping and best epoch of DNN-F1, DNN-F2, DT-EDNet, EfficientNet-B0, ResNet18, ConvNeXt V2-Atto (2.5, 2.6, 3.4, L6)",
+"early stopping and best epoch of DNN-F1, DNN-F2, DT-EDNet, EfficientNet-B0, ResNet18, ConvNeXt V2-Atto (2.5, 2.6, L6; not used for the pre-symptomatic models)",
 "number of epochs; network kept",
 "Ma et al. (2026); Hastie et al. (2009)"
 ],

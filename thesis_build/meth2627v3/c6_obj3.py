@@ -4,7 +4,7 @@ from c_lib import *
 def add():
     h1('8. Objective 3 – Prediction of white rust at the pre-symptomatic stage')
     p('Objective 3 uses the 576 pre-symptomatic subplot-dates (1, 4 and 7 January 2027; 2, 5 and 8 DAI): 396 from the training plots and 180 from the test plots. '
-      'The question is whether subplots that will develop white rust can be separated from healthy subplots before pustules are visible. ML models, DNN-F1 and DNN-F2 are used; the pseudo-image networks are not, because about 400 training samples are too few for them.')
+      'The question is whether subplots that will develop white rust can be separated from healthy subplots before pustules are visible. Only the classical machine-learning models (SVM, random forest, k-NN and PLS-DA, each with SFFS) are used; deep-learning models (DNN-F1, DNN-F2) and the pseudo-image networks are not, because the pre-symptomatic data set is small (at most 396 training samples).')
     P = 'Objective 3'
     step('3.1', 'Pre-symptomatic samples and labels', part=P,
          what='Each pre-symptomatic subplot gets one of the two groups of Step A5: (1) healthy – subplot of a non-inoculated plot; (2) later-infected – inoculated subplot that shows pustules after the latent period. All other subplots are not used. No spray-effect check is made, so that the pre-symptomatic detection stays simple.',
@@ -60,9 +60,9 @@ def add():
          papers=[('Tian et al. (2021)', 'Rice leaf blast; features sensitive on the asymptomatic days chosen by separability (top 5%), VIF < 10, then SFFS with LDA, k-NN and SVM; 2–4 features gave over 65% accuracy at the asymptomatic stage.', 'Stage-specific selection, VIF and SFFS.'),
                  ('Ma et al. (2026)', 'Rice blast; selection on training data only.', 'Training plots only.')])
     step('3.4', 'Pre-symptomatic models', part=P,
-         what='SVM, random forest, k-NN and PLS-DA (each with SFFS), DNN-F1 for all 15 sensor sets and DNN-F2 for the 11 fused sets (binary task), tuned as in Steps 2.3–2.5.',
-         why='Same models and folds as Objective 2, so the stages can be compared.',
-         do=['GroupKFold(3) tuning for ML; 11 validation plots for DNN-F1 and DNN-F2.', 'Two input versions from Step 3.2 – version 1 (healthy-baseline normalised) and version 2 (change from the own baseline), each already z-scored once; both are compared on the training folds (GroupKFold(3)) and the better one is kept; no other scaling.', 'Predict the 180 test samples once.'],
+         what='SVM, random forest, k-NN and PLS-DA, each with SFFS, for all 15 sensor sets (binary task), tuned as in Steps 2.3–2.4. No deep-learning or pseudo-image networks: the pre-symptomatic data set is small (at most 396 training samples).',
+         why='The same classical models and folds as Objective 2, so the stages can be compared; networks need many more samples than the pre-symptomatic dates provide.',
+         do=['GroupKFold(3) tuning and SFFS (at most 10 features) for every model.', 'Two input versions from Step 3.2 – version 1 (healthy-baseline normalised) and version 2 (change from the own baseline), each already z-scored once; both are compared on the training folds (GroupKFold(3)) and the better one is kept; no other scaling.', 'Predict the 180 test samples once.'],
          check=['Predictions for every model × sensor set.'],
          out='Predictions → 3.5.',
          papers=[('Zhu et al. (2017)', 'Tobacco mosaic virus; BPNN, ELM and LS-SVM on SPA-selected wavelengths and GLCM texture detected infection 48 h after inoculation (up to 95% accuracy).', 'ML classifiers on selected spectral and texture features before symptoms.'),

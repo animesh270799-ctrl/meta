@@ -142,9 +142,9 @@ module.exports = function () {
 
   s = slide('Objective 3 – from features to the earliest detection day', 'Objective 3', 'Tian et al. (2021); Mahlein et al. (2019); Gold et al. (2020); Zarco-Tejada et al. (2018)',
     'The earliest detection day is the first DAI on which the predicted scores of later-infected and healthy test subplots differ significantly.');
-  hflow(s, [['Pre-symptomatic DSF', 'per camera (1.8.2), training samples', C.gold, C.lgold], ['15 sensor sets', 'joined; VIF < 10; SFFS ≤ 10', C.g, C.lt], ['Models', 'SVM, RF, k-NN, PLS-DA, DNN-F1, DNN-F2 (binary)', C.blue, C.lblue], ['Test per date', '2, 5, 8 DAI: sensitivity, specificity, AUC', C.red, C.lred], ['Earliest day', 't-test of predicted scores, p < 0.05', C.purple, C.lpurple], ['Risk maps', 'probability of later infection per subplot', C.g, C.lt]], 0.45, 1.75, 12.43, 1.75, 0.22, { fs: 12 });
+  hflow(s, [['Pre-symptomatic DSF', 'per camera (1.8.2), training samples', C.gold, C.lgold], ['15 sensor sets', 'joined; VIF < 10; SFFS ≤ 10', C.g, C.lt], ['Models', 'SVM, RF, k-NN, PLS-DA with SFFS (binary)', C.blue, C.lblue], ['Test per date', '2, 5, 8 DAI: sensitivity, specificity, AUC', C.red, C.lred], ['Earliest day', 't-test of predicted scores, p < 0.05', C.purple, C.lpurple], ['Risk maps', 'probability of later infection per subplot', C.g, C.lt]], 0.45, 1.75, 12.43, 1.75, 0.22, { fs: 12 });
   N(s, 0.45, 4.0, 6.0, 1.9, 'Calendar and crop check', 'M0 with DAI, variety, sowing date and stage on the same samples should stay near AUC 0.5 (healthy and inoculated plots share them by design); ΔS = M1 − M0 with a plot-bootstrap interval', C.gold, C.lgold, { fs: 12 });
-  N(s, 6.88, 4.0, 6.0, 1.9, 'Why no pseudo-image networks here', 'about 400 training samples are too few for them; ML models, DNN-F1 and DNN-F2 are used', C.grey, C.lgrey, { fs: 12 });
+  N(s, 6.88, 4.0, 6.0, 1.9, 'Why no deep learning here', 'at most 396 training samples are too few for DNN-F1, DNN-F2 or pseudo-image networks; classical ML models only', C.grey, C.lgrey, { fs: 12 });
 
   // ================================================================ Parts S, L, K, N
   sec('Parts S, L, K and N');
