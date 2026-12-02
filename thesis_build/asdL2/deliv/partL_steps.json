@@ -341,7 +341,7 @@
   "why": "Finds the bands most related to white rust before any model, in the same way as for the UAV data.",
   "do": [
    "401 bands → 401 × 400 / 2 = 80 200 band pairs per index; R² maps; effective ranges; record which rule (0.5 or top 5%) was used.",
-   "Random forest SHAP ranking of the bands in the ranges (top 40% kept); Monte Carlo cross-validation by plot for the number of PLS components; CARS with 50 iterations; the subset with the lowest GroupKFold(3) RMSE is the OW."
+   "Random forest SHAP ranking of the bands in the ranges (top 40% kept); Monte Carlo cross-validation by plot (50 random 80 : 20 divisions of the training plots) for the number of PLS components; CARS with 50 iterations; the subset with the lowest GroupKFold(3) RMSE is the OW."
   ],
   "settings": "",
   "check": [
@@ -374,7 +374,7 @@
   "what": "Best NDSI and RSI pairs (bands at least 10 nm apart) and the leaf White Rust Index WRI = NDSI(λ_{1}, λ_{2}) + w × R_{λ3} (λ_{1}, λ_{2} at least 50 nm apart, w ∈ {−1, −0.5, 0, 0.5, 1}).",
   "why": "A data-driven leaf index for white rust that can be compared with published indices and, later, computed on canopy spectra.",
   "do": [
-   "Search on unscaled 5-nm reflectance: λ_{1}, λ_{2} from the 200 best NDSI pairs of the R² map; λ_{3} every 10 nm over 400–2400 nm; score = |r| with the grade and balanced accuracy of healthy vs diseased with one threshold.",
+   "Search on unscaled 5-nm reflectance: λ_{1}, λ_{2} from the 200 best NDSI pairs of the R² map; λ_{3} every 10 nm over 400–2400 nm; score = |r| with the grade (used to choose the index, because the grade is the label of Tasks B and C) and balanced accuracy of healthy vs diseased with one threshold (reported for every combination).",
    "Compute the chosen indices at 1 nm for all leaves."
   ],
   "settings": "",

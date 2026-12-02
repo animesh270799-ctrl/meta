@@ -11,8 +11,9 @@ BM = json.load(open(os.path.join(O, 'L7_best.json')))['best_ml']; N = int(sys.ar
 tr = (M.split == 'TRAIN').values; pl = M['plot'].values[tr]; up = np.unique(pl)
 Y = {'A': M.diseased.values.astype(int), 'B': M.grade.map({g: i for i, g in enumerate(C.GRADES)}).values.astype(int), 'C': M.grade.values.astype(float)}
 SC = {'A': 'f1_macro', 'B': 'f1_macro', 'C': 'neg_root_mean_squared_error'}; rows, freq = [], []
-CK = os.path.join(O, 'L6_stability_ckpt.csv'); done = pd.read_csv(CK).to_dict('records') if os.path.isfile(CK) else []
-for task in 'ABC':
+TASKS = os.environ.get('TASKS', 'ABC'); CK = os.path.join(O, 'L6_stability_ckpt%s.csv' % ('' if TASKS == 'ABC' else '_' + TASKS))   # parallel runs per task write their own checkpoint
+done = [d for f in glob.glob(os.path.join(O, 'L6_stability_ckpt*.csv')) for d in pd.read_csv(f).to_dict('records')]
+for task in TASKS:
     model = BM[task]; cols = SEL['DSF'][task]; X = ALL[cols].values[tr]; y = Y[task][tr]; rng = np.random.default_rng(C.SEED + 1); t0 = time.time()
     est = base(model, task)
     if model == 'RF': est.set_params(n_estimators=100)          # cost reduction for the repeated runs only (documented)
@@ -28,5 +29,6 @@ for task in 'ABC':
     D = pd.DataFrame([r for r in rows if r['task'] == task]); MS = pd.concat([pd.read_csv(f) for f in glob.glob(os.path.join(O, 'L6_ml_summary_*.csv'))]); main = set(MS[(MS.task == task) & (MS.model == model)].sffs_features.iloc[0].split())
     for c in cols: freq.append(dict(task=task, model=model, feature=c, frequency=float(D.features.str.split().apply(lambda z: c in z).mean()), in_main_SFFS=c in main))
     print('task %s %s: %d repeats, median %d features, %.0fs' % (task, model, NN, D.n_features.median(), time.time() - t0), flush=True)
+if TASKS != 'ABC': sys.exit(0)
 pd.DataFrame(rows).to_csv(os.path.join(O, 'L6_stability_runs.csv'), index=False); pd.DataFrame(freq).to_csv(os.path.join(O, 'L6_stability_frequency.csv'), index=False)
 print(pd.DataFrame(freq).sort_values(['task', 'frequency'], ascending=[True, False]).round(2).to_string(index=False))
