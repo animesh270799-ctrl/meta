@@ -2,7 +2,7 @@
 import numpy as np, pandas as pd
 from sklearn.base import BaseEstimator, ClassifierMixin, RegressorMixin
 from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import FunctionTransformer          # identity step: inputs are z-scored once (L4.2), no scaling inside the models
+from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC, SVR
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
@@ -15,22 +15,22 @@ class PLSDA(BaseEstimator, ClassifierMixin):
     def __init__(self, n_components=2): self.n_components = n_components
     def fit(self, X, y):
         self.classes_ = np.unique(y); Yd = (np.asarray(y)[:, None] == self.classes_[None, :]).astype(float)
-        self.pls_ = PLSRegression(min(self.n_components, X.shape[1]), scale=False).fit(X, Yd); return self
+        self.pls_ = PLSRegression(min(self.n_components, X.shape[1]), scale=True).fit(X, Yd); return self
     def decision_function(self, X): return self.pls_.predict(X)
     def predict(self, X): return self.classes_[self.decision_function(X).argmax(1)]
 class PLSR(BaseEstimator, RegressorMixin):
     """PLS regression (Wold et al., 2001); components capped at the number of features."""
     def __init__(self, n_components=2): self.n_components = n_components
-    def fit(self, X, y): self.pls_ = PLSRegression(min(self.n_components, X.shape[1]), scale=False).fit(X, y); return self
+    def fit(self, X, y): self.pls_ = PLSRegression(min(self.n_components, X.shape[1]), scale=True).fit(X, y); return self
     def predict(self, X): return self.pls_.predict(X).ravel()
 
 def base(model, task):
     """Default settings used inside SFFS (scikit-learn defaults; RF 500 trees; k-NN k = 5; PLS 2 components); balanced class weights."""
     if task in 'AB':
-        return {'SVM': make_pipeline(FunctionTransformer(), SVC(C=1, gamma='scale', class_weight='balanced')), 'RF': RandomForestClassifier(500, class_weight='balanced', random_state=C.SEED, n_jobs=4),
-                'k-NN': make_pipeline(FunctionTransformer(), KNeighborsClassifier(5)), 'PLS': PLSDA(2)}[model]
-    return {'SVM': make_pipeline(FunctionTransformer(), SVR(C=1, gamma='scale', epsilon=0.1)), 'RF': RandomForestRegressor(500, random_state=C.SEED, n_jobs=4),
-            'k-NN': make_pipeline(FunctionTransformer(), KNeighborsRegressor(5)), 'PLS': PLSR(2)}[model]
+        return {'SVM': make_pipeline(StandardScaler(), SVC(C=1, gamma='scale', class_weight='balanced')), 'RF': RandomForestClassifier(500, class_weight='balanced', random_state=C.SEED, n_jobs=4),
+                'k-NN': make_pipeline(StandardScaler(), KNeighborsClassifier(5)), 'PLS': PLSDA(2)}[model]
+    return {'SVM': make_pipeline(StandardScaler(), SVR(C=1, gamma='scale', epsilon=0.1)), 'RF': RandomForestRegressor(500, random_state=C.SEED, n_jobs=4),
+            'k-NN': make_pipeline(StandardScaler(), KNeighborsRegressor(5)), 'PLS': PLSR(2)}[model]
 def grid(model, task, p):
     if model == 'SVM':
         return {'svc__C': [0.1, 1, 10, 100], 'svc__gamma': [0.001, 0.01, 0.1, 'scale']} if task in 'AB' else {'svr__C': [0.1, 1, 10, 100], 'svr__gamma': [0.001, 0.01, 0.1, 'scale'], 'svr__epsilon': [0.1, 0.5]}

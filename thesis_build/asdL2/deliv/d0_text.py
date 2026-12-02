@@ -55,18 +55,18 @@ def steps(T, F):
     g = F['grade_counts']; S = []
     sp = F['splice']
 
-    # z-score once (Step L4.2): every feature z-scored with the training-leaf mean and SD after L4/L4.1; selection and models use these z-scores
+    # z-score: applied inside the steps that need it (not once at L3); always training-leaf mean and SD, except the descriptive PCA (L5.7)
     ZL3 = ('; the features are z-scored once with the training-leaf constants.',
-           '. The z-score of every feature follows in Step L4.2, after the indices and continuum removal have been computed on reflectance.')
-    ZSET = {'L5.2': ' SHAP and CARS–PLS use the L4.2 z-scores; the R² maps use reflectance (indices are defined on reflectance).',
-            'L5.5': ' VIF on the L4.2 z-scores (VIF itself does not change with scaling).',
-            'L6': ' Inputs = the L4.2 z-scores; no further scaling inside any model (SVM, k-NN, PLS, networks); random forest is not affected by scale (Bijlwan et al., 2025).',
-            'L7': ' The test leaves carry the L4.2 z-scores computed with the training-leaf mean and SD (no test information in any constant).'}
-    def add(code, title, sheet, position, samples, settings, formulas, mydata, result, output, notes, mrefs, figs=(), what=None, why=None, papers=None):
-        js = dict(SJ.get(code, {}))
-        if why is not None: js['why'] = why
-        if papers is not None: js['papers'] = papers
-        what = clean(js.get('what', '')) if what is None else what
+           '. No z-score is applied here: z = (x − mean) / SD is applied later, inside the steps that need it (L5.2 CARS–PLS, L5.5 VIF, L5.6 JM, L6 SVM/SVR, k-NN, PLS and networks), '
+           'always with the mean and SD of the training leaves; only the descriptive PCA (L5.7) uses all leaves.')
+    ZSET = {'L5.2': ' Z-score: the CARS–PLS input bands are z-scored with the mean and SD of the training leaves; the R² maps and SHAP (random forest) use unscaled values.',
+            'L5.5': ' Z-score: VIF computed on z-scored features (training-leaf mean and SD); the VIF itself does not change with scaling.',
+            'L6': ' Z-score: SVM/SVR and k-NN – StandardScaler inside the model pipeline (fitted on the training folds, refitted on all %d training leaves); PLS – built-in scaling; networks – mean and SD of the %d network-fitting leaves; random forest – no scaling.' % (F['n_train'], F['n_fit']),
+            'L7': ' The test leaves are transformed with the training mean and SD of each model; they are never used to compute a mean or SD.'}
+
+    def add(code, title, sheet, position, samples, settings, formulas, mydata, result, output, notes, mrefs, figs=()):
+        js = SJ.get(code, {})
+        what = clean(js.get('what', ''))
         if code == 'L3': assert ZL3[0] in what; what = what.replace(*ZL3)
         settings = settings + ZSET.get(code, '')
         S.append(dict(code=code, title=title, sheet=sheet, why=clean(js.get('why', '')), what=what, position=position, samples=samples, settings=settings, formulas=[clean(x) for x in formulas],
@@ -143,32 +143,6 @@ def steps(T, F):
          'Strongest parameters: %s.' % '; '.join('%s r = %.2f' % (k, cd.loc[k, 'r with grade (all leaves)']) for k in top.index[:4])],
         '21 continuum-removal parameters (sheet L4_values, columns CR_…) → L5.4; CR spectra → L5.1.', 'Whole-spectrum CR follows Shukla et al. (2023); the band depth of a single feature follows Kokaly and Clark (1999). The parameters are not used directly: they are selected with the indices in L5.4.',
         [], ['k01', 'k02', 'k03', 'k03b', 'k04', 'k05'])
-    # ------------------------------------------------------------------ L4.2 z-score (once, training-leaf mean and SD)
-    zt = T['l42_z']; so = T.get('sel_old'); sel_new = F.get('OW', [])
-    cmp_txt = []
-    if so:
-        oo, on = set(so['OW']), set(sel_new); shared = len(oo & on)
-        cmp_txt = ['Compared with the earlier run (scaling inside each step): SHAP ranking practically unchanged, but CARS kept %d instead of %d optimal wavelengths (%d shared); the others are neighbouring 5-nm bands in the same regions. Neighbouring narrow bands carry almost the same information, so CARS can swap them after a tiny numerical change (Thenkabail et al., 2004).' % (len(on), len(oo), shared)]
-    add('L4.2', 'Z-score of every feature (training-leaf mean and SD)', 'L4.2',
-        'After L4 and L4.1 (indices, red edge and continuum removal are computed on reflectance first); before every selection step (L5.2–L5.6) and every model (L6). The L5.1 curves, the R² maps and the WRI search (L5.2–L5.3) stay on reflectance.',
-        'Mean and SD from the %d training leaves; applied unchanged to all %d leaves (the %d test leaves never enter a constant).' % (F['n_train'], F['n_final'], F['n_test']),
-        'z = (x − mean_train) / SD_train for every feature (population SD): 401 reflectance + 401 first-derivative bands (5 nm), 48 indices, REP, Dr, SDr, 21 continuum-removal parameters and the three L5.3 indices (NDSI_best, RSI_best, WRI, z-scored with the same rule as soon as they are computed) – %d features in all. No further scaling inside any later step.' % len(zt),
-        ['z = (x − mean of the training leaves) / SD of the training leaves', 'Check: mean of the training z-scores = 0 and SD = 1 for every feature'],
-        ['Computed the training mean and SD of the %d features and z-scored every leaf (Table L4.2.1; worked example in the same sheet).' % len(zt),
-         'Check passed: training z-scores have mean 0 and SD 1 for every feature; test leaves were not used.'],
-        ['One common scale for all features before selection and modelling; every L5.2–L5.6 selection and every L6 model uses these z-scores.'] + cmp_txt,
-        'z-scored feature table (L5_all_features_z.csv; sheet L5_features) → L5.2–L5.6, L6, L7.',
-        'Scale-free steps (correlation filter, Pearson r, VIF, JM, random forest) give the same result with or without the z-score; SVM, k-NN, PLS and the networks need it.',
-        ['Shafiee et al. (2021)', 'Bijlwan et al. (2025)', 'Zhang et al. (2014a)', 'Chen et al. (2023)', 'Roberts et al. (2017)', 'Thenkabail et al. (2004)', 'Rouse et al. (1974)'], [],
-        what='Every feature is converted to a z-score once, with the mean and SD of the training leaves, after the indices and continuum removal have been computed on reflectance; the same constants are applied to the test leaves.',
-        why='Bands, indices and continuum-removal parameters have very different units and ranges; SVM, k-NN, PLS and networks weight features by their scale, so all features are put on one scale before selection and modelling. Taking the constants from the training leaves only keeps the test leaves out of every calculation.',
-        papers=[('Shafiee et al. (2021)', 'Wheat yield from UAV multispectral bands and indices: z-score (mean 0, variance 1) applied before SVR with sequential forward selection, tuned by grid search and 10-fold cross-validation on the 70% training set.'),
-                ('Bijlwan et al. (2025)', 'Wheat yellow rust and powdery mildew: inputs centred and scaled within the 70% training part (3-fold cross-validation for tuning); random forest used without feature scaling because trees are not affected by scale; variables z-scored before PCA.'),
-                ('Zhang et al. (2014a)', 'Wheat powdery mildew forecasting: meteorological and remote-sensing variables standardised before logistic regression, and their standardised coefficients compared.'),
-                ('Chen et al. (2023)', 'Tobacco viruses: model settings tuned by grid search with cross-validation inside the training set only; the test set used once.'),
-                ('Roberts et al. (2017)', 'Cross-validation for structured data: groups (plots, dates) must be held out together, otherwise errors are underestimated.'),
-                ('Thenkabail et al. (2004)', 'Hyperspectral narrow bands: 22 optimal bands characterised the vegetation and 138 of 168 narrow bands were redundant – neighbouring bands carry almost the same information.'),
-                ('Rouse et al. (1974)', 'Normalised difference vegetation index from red and near-infrared reflectance – indices are defined on reflectance, so they are computed before the z-score.')])
     # ------------------------------------------------------------------ L5.1
     l51 = F['l51']; ir = T['l51_index_r']; sv = T['l51_sensitive'].set_index('spectrum')
     miss = '; '.join('%s %s: no grade %s' % (m['family'].lower(), m['level'], ', '.join(map(str, m['grades']))) for m in F['strata_missing'])
@@ -232,14 +206,14 @@ def steps(T, F):
     # ------------------------------------------------------------------ L5.6
     jm = T['l56_jm'].set_index(['grade_a', 'grade_b']).JM
     add('L5.6', 'Separability of the grades (Jeffries–Matusita distance)', 'L5.6', 'After L5.5; a check of the DSF before modelling.', '%d training leaves (task-B DSF).' % F['n_train'],
-        'JM under Gaussian classes on the task-B DSF (L4.2 z-scores); 15 grade pairs; JM ranges from 0 (identical) to 2 (fully separable).',
+        'JM under Gaussian classes on the z-scored task-B DSF (mean and SD of the training leaves); 15 grade pairs; JM ranges from 0 (identical) to 2 (fully separable).',
         ['B = ⅛ (μ1 − μ2)ᵀ Σ⁻¹ (μ1 − μ2) + ½ ln( |Σ| / √(|Σ1| |Σ2|) ),  Σ = (Σ1 + Σ2)/2', 'JM = 2 (1 − e^(−B))'],
         ['Computed JM for all 15 pairs on the %d z-scored task-B DSF features.' % len(dsf['B'])],
         ['Grade 0 vs 9: JM = %.2f (near-complete separation); 0 vs 1: %.2f; neighbouring grades poorly separated (1 vs 3: %.2f; 3 vs 5: %.2f; 5 vs 7: %.2f; 7 vs 9: %.2f).' % (jm[(0, 9)], jm[(0, 1)], jm[(1, 3)], jm[(3, 5)], jm[(5, 7)], jm[(7, 9)])],
         'JM matrix → expectation for Task B (neighbouring grades will be confused).', 'JM assumes Gaussian classes; it is a guide, not a test.', [], ['h03', 'c30'])
     # ------------------------------------------------------------------ L5.7
     v = T['l57_var']
-    add('L5.7', 'Principal component analysis of the leaf spectra', 'L5.7', 'Description after L3 (all leaves); not used for selection.', 'All %d leaves.' % F['n_final'], 'PCA on the 5-nm reflectance z-scored with the training-leaf mean and SD (L4.2; 401 bands), fitted on all leaves (description, not used for selection); scores of PC1–PC3 with 95% grade ellipses; loadings; mean scores by grade.',
+    add('L5.7', 'Principal component analysis of the leaf spectra', 'L5.7', 'Description after L3 (all leaves); not used for selection.', 'All %d leaves.' % F['n_final'], 'PCA on z-scored 5-nm reflectance (401 bands; mean and SD of all leaves – a descriptive step, not used for selection); scores of PC1–PC3 with 95% grade ellipses; loadings; mean scores by grade.',
         ['z = (R − mean) / SD for each band;  PCs = eigenvectors of the correlation matrix;  explained % = eigenvalue / Σ eigenvalues × 100'],
         ['PC1 %.1f%%, PC2 %.1f%%, PC3 %.1f%% of the variance (first three: %.1f%%).' % (v.explained_pct[0], v.explained_pct[1], v.explained_pct[2], v.cumulative_pct[2])],
         ['The grades overlap strongly in PC1–PC2; severity shifts the cloud gradually, which agrees with the low JM of neighbouring grades.'], 'PCA scores and loadings → interpretation.', 'PCA is unsupervised: the main variance (brightness, leaf structure, date) is not the disease signal.',

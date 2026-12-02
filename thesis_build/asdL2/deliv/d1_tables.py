@@ -128,12 +128,6 @@ F['strata_levels'] = {f: list(dict.fromkeys(cv[cv.family == f].level)) for f in 
 F['strata_missing'] = [dict(family=f, level=l, grades=sorted(set(GR) - set(cv[(cv.family == f) & (cv.level == l)].grade))) for f, ls in F['strata_levels'].items() for l in ls if set(GR) - set(cv[(cv.family == f) & (cv.level == l)].grade)]
 F['l51'] = json.load(open(os.path.join(O, 'L5_1_summary.json')))
 # ---------------- L5.7 PCA
-T['l42_z'] = rd('L4_2_zscore_constants.csv')          # L4.2 z-score constants (training-leaf mean and SD of every feature)
-_M2 = rd('L2_meta.csv'); _A = rd('L5_all_features.csv'); _Z = rd('L5_all_features_z.csv'); _sel = json.load(open(os.path.join(O, 'L5_selection.json')))
-_lf = int(_M2.index[(_M2.split == 'TEST') & (_M2.grade == 5)][0]); _zc = T['l42_z'].set_index('feature')
-T['l42_example'] = pd.DataFrame([dict(Feature=f, x=float(_A.loc[_lf, f]), mean_train=float(_zc.loc[f, 'mean_train']), SD_train=float(_zc.loc[f, 'sd_train']), z_Python=float(_Z.loc[_lf, f])) for f in _sel['DSF']['A']])
-T['l42_leaf'] = dict(leaf_id=_lf, date=str(_M2.loc[_lf, 'date']), plot=int(_M2.loc[_lf, 'plot']), leaf=str(_M2.loc[_lf, 'leaf']), grade=int(_M2.loc[_lf, 'grade']))
-_old = os.path.join(O, '..', 'out_pre_zscore', 'L5_selection.json'); T['sel_old'] = json.load(open(_old)) if os.path.isfile(_old) else None          # run before the one-step z-score (for the comparison in L4.2)
 T['l57_var'] = rd('L5_7_pca_variance.csv'); T['l57_load'] = rd('L5_7_pca_loadings.csv'); T['l57_scores'] = rd('L5_7_pca_scores.csv'); T['l57_ell'] = rd('L5_7_pca_ellipses.csv')
 T['l57_means'] = rd('L5_7_pca_grade_means.csv', index_col=0).reset_index().rename(columns={'index': 'grade'})
 # ---------------- L5.2

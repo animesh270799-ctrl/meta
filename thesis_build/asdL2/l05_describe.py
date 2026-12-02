@@ -25,7 +25,7 @@ for col, lab in strata.items():
         c['REP grade>=5'] = float(F.REP[k & (g >= 5)].mean()) if (k & (g >= 5)).any() else np.nan; counts.append(c)
 SR.to_csv(os.path.join(C.OUT, 'L5_1_r_by_stratum.csv'), index=False); pd.DataFrame(counts).to_csv(os.path.join(C.OUT, 'L5_1_strata.csv'), index=False)
 # L5.7 PCA
-trm = (M.split == 'TRAIN').values; Z = (R5 - R5[trm].mean(0)) / R5[trm].std(0); P = PCA(10).fit(Z); sc = P.transform(Z)          # L4.2 z-score (training-leaf mean and SD)
+Z = (R5 - R5.mean(0)) / R5.std(0); P = PCA(10).fit(Z); sc = P.transform(Z)
 pd.DataFrame({'PC': ['PC%d' % (i + 1) for i in range(10)], 'explained_pct': P.explained_variance_ratio_ * 100, 'cumulative_pct': np.cumsum(P.explained_variance_ratio_) * 100}).to_csv(os.path.join(C.OUT, 'L5_7_pca_variance.csv'), index=False)
 pd.DataFrame({'wavelength': w5, 'PC1': P.components_[0], 'PC2': P.components_[1], 'PC3': P.components_[2]}).to_csv(os.path.join(C.OUT, 'L5_7_pca_loadings.csv'), index=False)
 pd.DataFrame({'leaf_id': np.arange(len(M)), 'grade': g, 'PC1': sc[:, 0], 'PC2': sc[:, 1], 'PC3': sc[:, 2]}).to_csv(os.path.join(C.OUT, 'L5_7_pca_scores.csv'), index=False)
