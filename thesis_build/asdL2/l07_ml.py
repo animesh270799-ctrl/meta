@@ -8,7 +8,7 @@ from mlxtend.feature_selection import SequentialFeatureSelector as SFS
 import joblib
 import configL as C
 from lmods import base, grid, score_of
-O = C.OUT; M = pd.read_csv(os.path.join(O, 'L2_meta.csv')); ALL = pd.read_csv(os.path.join(O, 'L5_all_features.csv')); SEL = json.load(open(os.path.join(O, 'L5_selection.json')))
+O = C.OUT; M = pd.read_csv(os.path.join(O, 'L2_meta.csv')); ALL = pd.read_csv(os.path.join(O, 'L5_all_features_z.csv')); SEL = json.load(open(os.path.join(O, 'L5_selection.json')))          # features z-scored once (L4.2)
 tr = (M.split == 'TRAIN').values; te = ~tr; folds = M.inner_fold.values[tr]; SPLITS = [(np.where(folds != k)[0], np.where(folds == k)[0]) for k in (1, 2, 3)]
 Y = {'A': M.diseased.values.astype(int), 'B': M.grade.map({g: i for i, g in enumerate(C.GRADES)}).values.astype(int), 'C': M.grade.values.astype(float)}
 SCORING = {'A': 'f1_macro', 'B': 'f1_macro', 'C': 'neg_root_mean_squared_error'}

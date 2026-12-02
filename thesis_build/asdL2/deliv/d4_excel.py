@@ -148,7 +148,7 @@ r += len(txt) + 1; put(ws, r, 1, 'Contents', FS); r += 1
 contents = [('Steps', 'Overview of all steps, samples, settings, formulas and outputs'), ('Leaf_table', 'One row per leaf: identifiers, DAS, grade, split, folds'), ('Data_R5', '5-nm smoothed reflectance of every leaf (401 bands)'),
             ('L1', 'Leaf table and checks'), ('L1.1', 'Parabolic splice correction: tables, charts and formula demonstration'), ('L1.1_per_leaf', 'Excess step and correction factor of every leaf'), ('L2', 'Split by plot and inner validation'), ('L3', 'Pre-processing'),
             ('L4', 'Index definitions and red-edge parameters'), ('L4_RedEdge', 'REP, Dr and SDr of every leaf recomputed with Excel formulas'), ('L4_values', 'Index and continuum-removal values of every leaf'),
-            ('L4.1', 'Continuum removal: definitions, results, charts'), ('L4.1_Formulas', 'Continuum, CR and band depth recomputed with formulas (one leaf, two regions)'),
+            ('L4.1', 'Continuum removal: definitions, results, charts'), ('L4.1_Formulas', 'Continuum, CR and band depth recomputed with formulas (one leaf, two regions)'), ('L4.2', 'Z-score of every feature: training-leaf mean and SD, worked example'),
             ('L5.1', 'Leaf response curves (all leaves)'), ('L5.1_Strata', 'Curves of every grade by leaf position, growth stage, variety and date; red edge by panel'), ('L5.1_Curves', 'All panel curves (long table)'),
             ('L5.1_Formulas', 'Mean spectra and r recomputed with formulas'), ('L5.2', 'R² maps, SHAP-CARS, optimal wavelengths'), ('L5.3', 'NDSI, RSI, WRI'), ('L5.4', 'Redundancy filter and ReliefF (indices + CR parameters)'), ('L5.5', 'VIF and DSF'),
             ('L5.6', 'Jeffries–Matusita distance'), ('L5.7', 'PCA'), ('L5_features', 'Selected features of every leaf'), ('L6', 'Models (SFFS, grid, networks, stability)'), ('L7', 'Test metrics'), ('L7_Predictions', 'Test predictions of every model'),
@@ -333,6 +333,21 @@ for (a_, b_), D_ in DEMO.items():
     for j in range(cc, sc + 4): wsF.column_dimensions[CL(j)].width = 12
     cc = sc + 6
 wsF.freeze_panes = 'A6'
+# ---------------- L4.2 z-score once (training-leaf mean and SD)
+ws = sheet('L4.2', '2E75B6'); r = title(ws, 'Step L4.2 – Z-score of every feature (training-leaf mean and SD)'); r = card(ws, st['L4.2'], r)
+lf = T['l42_leaf']; ex = T['l42_example'].copy()
+put(ws, r, 1, 'Table L4.2.1 – Worked example: z-scores of the task-A DSF features of one test leaf (leaf_id %d: %s, plot %d, %s, grade %d); z recomputed with an Excel formula from x, the training mean and the training SD' % (lf['leaf_id'], lf['date'], lf['plot'], lf['leaf'], lf['grade']), FS); r += 1
+for j, h in enumerate(['Feature', 'x (value)', 'mean (training leaves)', 'SD (training leaves)', 'z = (x − mean) / SD  [Excel]', 'z [Python]', '|Excel − Python|']): put(ws, r, j + 1, h, FH, HF, al=CEN, border=True)
+r0 = r + 1
+for i, row in enumerate(ex.itertuples(index=False)):
+    rr = r0 + i; put(ws, rr, 1, row.Feature, border=True)
+    for j, v in enumerate([row.x, row.mean_train, row.SD_train]): put(ws, rr, 2 + j, float(v), fmt='0.000000', border=True)
+    put(ws, rr, 5, '=(B%d-C%d)/D%d' % (rr, rr, rr), fmt='0.000000', border=True); put(ws, rr, 6, float(row.z_Python), fmt='0.000000', border=True); put(ws, rr, 7, '=ABS(E%d-F%d)' % (rr, rr), fmt='0.0E+00', border=True)
+Z42X = "'L4.2'!G%d:G%d" % (r0, r0 + len(ex) - 1); r = r0 + len(ex) + 1
+put(ws, r, 1, 'The same constants are applied to every leaf; test leaves were never used to compute a mean or SD. Scale-free steps (correlation, VIF, JM, random forest) are unchanged by the z-score.', FNOTE); r += 2
+zt = T['l42_z'].rename(columns={'feature': 'Feature', 'mean_train': 'mean (training leaves)', 'sd_train': 'SD (training leaves)'})
+hr, fr, lr, _ = table(ws, r, 1, zt, 'Table L4.2.2 – Training-leaf mean and SD of every feature (%d features)' % len(zt), fmts={'mean (training leaves)': '0.000000', 'SD (training leaves)': '0.000000'}); Z42R = (fr, lr)
+for c_, w_ in zip('ABCDEFG', [22, 14, 20, 20, 24, 14, 16]): ws.column_dimensions[c_].width = max(ws.column_dimensions[c_].width or 0, w_)
 # ---------------- L5.1
 ws = sheet('L5.1', '548235'); r = title(ws, 'Step L5.1 – Leaf response: mean spectra, differences and correlation'); r = card(ws, st['L5.1'], r)
 it = T['l51_index_r'].copy(); hr, fr, lr, _ = table(ws, r, 1, it, 'Table L5.1.1 – Pearson r of the 51 indices and red-edge parameters and the 21 continuum-removal parameters with the leaf grade (all leaves), sorted by |r|', widths=[18, 9, 9, 24, 30]); r = lr + 2
@@ -419,7 +434,7 @@ r = charts_block(ws, ['c18', 'c19', 'c20'], r)
 put(ws, r, 1, 'PCA scores of all leaves', FS); table(ws, r + 1, 1, T['l57_scores'])
 # ---------------- L5 features
 ALLF = pd.read_csv(os.path.join(C.OUT, 'L5_all_features.csv')); cols = list(dict.fromkeys(F['OW'] + [c for t in 'ABC' for c in F['DSF'][t]] + ['NDSI_best', 'RSI_best', 'WRI'] + [v for t in 'ABC' for v in json.load(open(os.path.join(C.OUT, 'L5_selection.json')))['VI'][t]]))
-ws = sheet('L5_features', '7F7F7F'); put(ws, 1, 1, 'Selected features of every leaf: 32 OW, the DSF of each task, NDSI_best, RSI_best, WRI and the VI (row order = Leaf_table).', FNOTE)
+ws = sheet('L5_features', '7F7F7F'); put(ws, 1, 1, 'Selected features of every leaf (reflectance-scale values; the models use their L4.2 z-scores): %d OW, the DSF of each task, NDSI_best, RSI_best, WRI and the VI (row order = Leaf_table).' % len(F['OW']), FNOTE)
 table(ws, 2, 1, pd.concat([lt[['leaf_id', 'plot', 'date', 'leaf', 'grade', 'split']], ALLF[cols].round(7)], axis=1)); ws.freeze_panes = 'G3'
 # ---------------- L6
 if 'L6' in st:
@@ -551,6 +566,8 @@ CK = [('L1', 'Leaves in the leaf table', '=COUNTA(%s)' % rngL('leaf_id'), F['n_f
       ('L4', 'Mean REP by grade: max |Excel − Python| < 1e-6', '=IF(MAX(%s)<0.000001,0,1)' % ','.join(REG), 0),
       ('L4.1', 'Continuum-removal columns in L4_values', '=COUNTIF(L4_values!$A$2:$%s$2,"CR_*")' % CL(T['l4_values'].shape[1]), 21),
       ('L4.1', 'Continuum, MBD, λMBD, area by formula vs Python: max |difference| < 1e-4', '=IF(MAX(%s)<0.0001,0,1)' % ','.join(CRX), 0),
+      ('L4.2', 'Worked z-score example (one test leaf, task-A DSF): max |Excel − Python| < 1e-9', '=IF(MAX(%s)<0.000000001,0,1)' % Z42X, 0),
+      ('L4.2', 'Features with a training mean and SD (Table L4.2.2)', "=COUNTA('L4.2'!A%d:A%d)" % Z42R, len(T['l42_z'])),
       ('L5.1', 'Mean spectra and r: max |Excel − Python| < 1e-5', '=IF(MAX(%s)<0.00001,0,1)' % F51, 0),
       ('L5.2', 'Optimal wavelengths in Table L5.2.2', "=COUNTA('L5.2'!A%d:A%d)" % (OWR[0], OWR[1]), len(T['l52_ow'])),
       ('L5.4', 'Task A: features kept by the filter (COUNTIF on Table L5.4.2)', "=COUNTIF('L5.4'!$A$%d:$A$%d,\"A\")" % (FLT[0], FLT[1]), F['l54']['n_kept']['A']), ('L5.4', 'Task B: features kept by the filter', "=COUNTIF('L5.4'!$A$%d:$A$%d,\"B\")" % (FLT[0], FLT[1]), F['l54']['n_kept']['B']),
@@ -604,7 +621,7 @@ RL = sorted(RL + [refs.BEAL], key=str.lower)
 for i, x in enumerate(RL): put(ws, r + i, 1, x, al=WR); ws.row_dimensions[r + i].height = 28
 ws.column_dimensions['A'].width = 160
 if MISS: put(ws, r + len(RL) + 1, 1, 'Original index references not in the reference pool (cited as in the methodology index table): ' + ', '.join(MISS), FNOTE)
-order = ['README', 'Steps', 'L1', 'L1.1', 'L2', 'L3', 'L4', 'L4_RedEdge', 'L4.1', 'L4.1_Formulas', 'L5.1', 'L5.1_Strata', 'L5.2', 'L5.3', 'L5.4', 'L5.5', 'L5.6', 'L5.7', 'L6', 'L7', 'L8', 'Checks', 'Findings', 'Deviations', 'References',
+order = ['README', 'Steps', 'L1', 'L1.1', 'L2', 'L3', 'L4', 'L4_RedEdge', 'L4.1', 'L4.1_Formulas', 'L4.2', 'L5.1', 'L5.1_Strata', 'L5.2', 'L5.3', 'L5.4', 'L5.5', 'L5.6', 'L5.7', 'L6', 'L7', 'L8', 'Checks', 'Findings', 'Deviations', 'References',
          'L5.1_Formulas', 'L7_Formulas', 'Leaf_table', 'L1.1_per_leaf', 'Data_R5', 'L4_values', 'L5.1_Curves', 'L5_features', 'L7_Predictions', 'L8_Predictions']
 wb._sheets = [wb[s] for s in order if s in wb.sheetnames] + [s for s in wb._sheets if s.title not in order]
 wb.save(OUTX); print('saved', OUTX, len(wb.sheetnames), 'sheets; references', len(RL), 'missing', MISS)

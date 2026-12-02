@@ -12,10 +12,11 @@ from mlxtend.feature_selection import SequentialFeatureSelector as SFS
 import joblib
 import configL as C
 import lmods as L6
-O = C.OUT; M = pd.read_csv(os.path.join(O, 'L2_meta.csv')); ALL = pd.read_csv(os.path.join(O, 'L5_all_features.csv')); SEL = json.load(open(os.path.join(O, 'L5_selection.json')))
+O = C.OUT; M = pd.read_csv(os.path.join(O, 'L2_meta.csv')); ALL = pd.read_csv(os.path.join(O, 'L5_all_features_z.csv')); SEL = json.load(open(os.path.join(O, 'L5_selection.json')))          # features z-scored once (L4.2)
 B = json.load(open(os.path.join(O, 'L7_best.json')))['best']
 COV = pd.concat([pd.get_dummies(M[['variety', 'timing', 'leaf']].astype(str), prefix=['var', 'sow', 'leaf']).astype(float), M[['DAS', 'stage_code']].astype(float)], axis=1)
 COV.assign(date=M.date, plot=M['plot']).to_csv(os.path.join(O, 'L8_covariates.csv'), index=False)
+_t = (M.split == 'TRAIN').values; COV = (COV - COV[_t].mean()) / COV[_t].std(ddof=0).replace(0, 1)          # L4.2 z-score (training-leaf mean and SD); RF M0 is unaffected
 U = (M.block != 'C').values; tr = ((M.split == 'TRAIN').values) & U; te = ((M.split == 'TEST').values) & U
 Y = {'A': M.diseased.values.astype(int), 'B': M.grade.map({g: i for i, g in enumerate(C.GRADES)}).values.astype(int), 'C': M.grade.values.astype(float)}
 MAIN = {'A': 'macro_F1', 'B': 'macro_F1', 'C': 'R2'}; SC = {'A': 'f1_macro', 'B': 'f1_macro', 'C': 'neg_root_mean_squared_error'}

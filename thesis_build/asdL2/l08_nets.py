@@ -6,12 +6,12 @@ sys.path.insert(0, '/home/user/meta/thesis_build/wrguide')
 import configL as C
 from lib_nets import build, pseudo
 torch.set_num_threads(int(os.environ.get('NT', 2)))
-O = C.OUT; M = pd.read_csv(os.path.join(O, 'L2_meta.csv')); ALL = pd.read_csv(os.path.join(O, 'L5_all_features.csv')); SEL = json.load(open(os.path.join(O, 'L5_selection.json')))
+O = C.OUT; M = pd.read_csv(os.path.join(O, 'L2_meta.csv')); ALL = pd.read_csv(os.path.join(O, 'L5_all_features_z.csv')); SEL = json.load(open(os.path.join(O, 'L5_selection.json')))          # features z-scored once (L4.2)
 te = (M.nn_part == 'test').values; va = (M.nn_part == 'validation').values; fit = (M.nn_part == 'fit').values
 Y = {'A': M.diseased.values, 'B': M.grade.map({g: i for i, g in enumerate(C.GRADES)}).values, 'C': M.grade.values.astype(np.float32)}
 def run(net, task, Xin=None, cols=None, save=True):
     torch.manual_seed(C.SEED); rng = np.random.default_rng(C.SEED); P = C.DL; cols = cols or SEL['DSF'][task]
-    X = (ALL[cols].values if Xin is None else Xin).astype(np.float32); mu, sd = X[fit].mean(0), X[fit].std(0) + 1e-6; X = (X - mu) / sd          # z-score from the fitting leaves only
+    X = (ALL[cols].values if Xin is None else Xin).astype(np.float32)          # inputs already z-scored once with the training-leaf mean and SD (L4.2)
     y = Y[task]; K = 2 if task == 'A' else (6 if task == 'B' else 1)
     Xi, k = (X.reshape(-1, 1, 1, X.shape[1]), 1) if net == 'DNN-F1' else pseudo(X); model = build(net, k, X.shape[1], K, P['drop'])
     opt = torch.optim.AdamW(model.parameters(), lr=P['lr'], weight_decay=P['wd']); sch = torch.optim.lr_scheduler.CosineAnnealingLR(opt, P['epochs'], eta_min=P['lr_min'])
