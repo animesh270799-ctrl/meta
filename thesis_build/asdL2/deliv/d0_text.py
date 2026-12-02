@@ -64,12 +64,16 @@ def steps(T, F):
             'L6': ' Z-score: SVM/SVR and k-NN – StandardScaler inside the model pipeline (fitted on the training folds, refitted on all %d training leaves); PLS – built-in scaling; networks – mean and SD of the %d network-fitting leaves; random forest – no scaling.' % (F['n_train'], F['n_fit']),
             'L7': ' The test leaves are transformed with the training mean and SD of each model; they are never used to compute a mean or SD.'}
 
+    import d0_dataflow; FLOW = d0_dataflow.flow(F)          # input data, normalisation, constants, files, sheets of every step
+
     def add(code, title, sheet, position, samples, settings, formulas, mydata, result, output, notes, mrefs, figs=()):
         js = SJ.get(code, {})
         what = clean(js.get('what', ''))
         if code == 'L3': assert ZL3[0] in what; what = what.replace(*ZL3)
         settings = settings + ZSET.get(code, '')
+        fl = FLOW.get(code, {})
         S.append(dict(code=code, title=title, sheet=sheet, why=clean(js.get('why', '')), what=what, position=position, samples=samples, settings=settings, formulas=[clean(x) for x in formulas],
+                      data=fl.get('data', ''), norm=fl.get('norm', ''), const=fl.get('const', ''), files=fl.get('files', ''), sheets=fl.get('sheets', ''),
                       papers=[(p[0], clean(p[1])) for p in js.get('papers', [])], mydata=mydata, result=result, output=output, notes=notes, mrefs=mrefs, q=clean(js.get('q', '')), figs=list(figs)))
 
     # ------------------------------------------------------------------ L1

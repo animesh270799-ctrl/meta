@@ -59,9 +59,10 @@ def table(ws, r, c, df, caption=None, widths=None, fmts=None, index=False, hdr_f
 def card(ws, s, r=4):
     """Step card: the fixed rows every step sheet starts with."""
     put(ws, r, 1, 'Step %s – %s' % (s['code'], s['title']), Font(name=AR, size=12, bold=True, color='FFFFFF'), HF); ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=12); r += 1
-    rows = [('Concept (what)', s['what']), ('Why (justification)', s['why']), ('Position in the analysis', s['position']), ('Samples used', s['samples']), ('Settings', s['settings']), ('Formulas', '\n'.join('• ' + x for x in s.get('formulas', []))),
+    rows = [('Concept (what)', s['what']), ('Why (justification)', s['why']), ('Position in the analysis', s['position']), ('Samples used', s['samples']), ('Input data (values used)', s.get('data', '')), ('Settings', s['settings']),
+            ('Normalisation / scaling', s.get('norm', '') + ((' Constants from: ' + s['const'] + '.') if s.get('const') and s['const'] != '—' else '')), ('Formulas', '\n'.join('• ' + x for x in s.get('formulas', []))),
             ('What the papers did', '\n'.join('• %s: %s' % p for p in s['papers'])), ('How it was done with my data', '\n'.join('• ' + x for x in s['mydata'])), ('Result', '\n'.join('• ' + x for x in s['result'])),
-            ('Output → next step', s['output']), ('Notes / alternatives', s['notes']), ('Interview question', s['q']),
+            ('Output → next step', s['output']), ('Output files (asdL2/out) and sheets', ('Files: %s. Sheets: %s.' % (s['files'], s['sheets'])) if s.get('files') else ''), ('Notes / alternatives', s['notes']), ('Interview question', s['q']),
             ('References', '; '.join([p[0] for p in s['papers']] + s['mrefs']) + ' (full list: sheet References)')]
     for lab, txt in rows:
         if not txt: continue
@@ -145,7 +146,7 @@ txt = ['How to use this workbook', 'Each step sheet (L1, L1.1, L2 … L8) starts
        'Samples: training leaves (33 plots) are used for selection (L5.2–L5.6) and model fitting (L6); all leaves are used for description (L5.1, L5.7); the test leaves (15 plots) are predicted once (L7).']
 for i, t in enumerate(txt): put(ws, r + i, 1, t, FS if i == 0 else FN)
 r += len(txt) + 1; put(ws, r, 1, 'Contents', FS); r += 1
-contents = [('Steps', 'Overview of all steps, samples, settings, formulas and outputs'), ('Leaf_table', 'One row per leaf: identifiers, DAS, grade, split, folds'), ('Data_R5', '5-nm smoothed reflectance of every leaf (401 bands)'),
+contents = [('Steps', 'Overview of all steps, samples, settings, formulas and outputs'), ('Data_flow', 'Input data, normalisation / scaling, scaling constants, output files and sheets of every step'), ('Leaf_table', 'One row per leaf: identifiers, DAS, grade, split, folds'), ('Data_R5', '5-nm smoothed reflectance of every leaf (401 bands)'),
             ('L1', 'Leaf table and checks'), ('L1.1', 'Parabolic splice correction: tables, charts and formula demonstration'), ('L1.1_per_leaf', 'Excess step and correction factor of every leaf'), ('L2', 'Split by plot and inner validation'), ('L3', 'Pre-processing'),
             ('L4', 'Index definitions and red-edge parameters'), ('L4_RedEdge', 'REP, Dr and SDr of every leaf recomputed with Excel formulas'), ('L4_values', 'Index and continuum-removal values of every leaf'),
             ('L4.1', 'Continuum removal: definitions, results, charts'), ('L4.1_Formulas', 'Continuum, CR and band depth recomputed with formulas (one leaf, two regions)'),
@@ -158,13 +159,28 @@ for i, (sh, d) in enumerate(contents): link(ws, r + i, 1, sh, sh); put(ws, r + i
 ws.column_dimensions['A'].width = 22; ws.column_dimensions['B'].width = 110
 # ---------------- Steps overview
 ws = sheet('Steps', '1F3864'); r = title(ws, 'Overview of the steps of the updated methodology applied to the 2025-26 ASD leaf data', 'One row per step; click a step code to open its sheet.')
-hdr = ['Step', 'Title', 'Position in the analysis', 'Samples used', 'Settings', 'Formulas', 'Key result', 'Output → next step', 'References']
+hdr = ['Step', 'Title', 'Position in the analysis', 'Samples used', 'Input data (values used)', 'Settings', 'Normalisation / scaling', 'Formulas', 'Key result', 'Output → next step', 'References']
 for j, h in enumerate(hdr): put(ws, r, j + 1, h, FH, HF, al=CEN, border=True)
 for i, s in enumerate(STEPS):
     rr = r + 1 + i; x = link(ws, rr, 1, s['code'], s['sheet']) if s['sheet'] in [c[0] for c in contents] else put(ws, rr, 1, s['code']); x.border = BOX
-    for j, v in enumerate([s['title'], s['position'], s['samples'], s['settings'], '\n'.join(s.get('formulas', [])) or '—', ' '.join(s['result']) or '—', s['output'], '; '.join([p[0] for p in s['papers']] + s['mrefs'])]): put(ws, rr, j + 2, v, al=WR, border=True)
+    for j, v in enumerate([s['title'], s['position'], s['samples'], s.get('data', ''), s['settings'], s.get('norm', ''), '\n'.join(s.get('formulas', [])) or '—', ' '.join(s['result']) or '—', s['output'], '; '.join([p[0] for p in s['papers']] + s['mrefs'])]): put(ws, rr, j + 2, v, al=WR, border=True)
     ws.row_dimensions[rr].height = 150
-for j, wdt in enumerate([7, 26, 30, 26, 50, 50, 45, 24, 34]): ws.column_dimensions[CL(j + 1)].width = wdt
+for j, wdt in enumerate([7, 26, 30, 26, 45, 50, 50, 50, 45, 24, 34]): ws.column_dimensions[CL(j + 1)].width = wdt
+# ---------------- Data flow: input data, normalisation and outputs of every step (to follow the analysis later)
+import d0_dataflow
+wsD = sheet('Data_flow', '1F3864'); r = title(wsD, 'Data flow of the analysis: input data, normalisation / scaling, scaling constants, output files and sheets of every step', 'Analysis files are in thesis_build/asdL2/out (scripts l01_qc.py … l12_stability.py). The test leaves never enter any scaling constant.')
+dh = ['Step', 'Title', 'Samples used', 'Input data (values used)', 'Normalisation / scaling', 'Scaling constants from', 'Output files (asdL2/out)', 'Sheets in this workbook', 'Output → next step']
+for j, h in enumerate(dh): put(wsD, r, j + 1, h, FH, HF, al=CEN, border=True)
+for i, s in enumerate(STEPS):
+    rr = r + 1 + i; x = link(wsD, rr, 1, s['code'], s['sheet']) if s['sheet'] in [c[0] for c in contents] else put(wsD, rr, 1, s['code']); x.border = BOX
+    for j, v in enumerate([s['title'], s['samples'], s.get('data', ''), s.get('norm', ''), s.get('const', ''), s.get('files', ''), s.get('sheets', ''), s['output']]): put(wsD, rr, j + 2, v, al=WR, border=True)
+    wsD.row_dimensions[rr].height = 120
+for j, wdt in enumerate([7, 26, 26, 50, 60, 26, 45, 24, 30]): wsD.column_dimensions[CL(j + 1)].width = wdt
+r = r + len(STEPS) + 3; put(wsD, r, 1, 'Normalisation and scaling terms used in this analysis', FS); r += 1
+for j, h in enumerate(['Term', 'Definition', 'Used in steps']): put(wsD, r, j + 1 if j == 0 else (j * 2), h, FH, HF, al=CEN, border=True)
+for i, (t_, d_, u_) in enumerate(d0_dataflow.TERMS):
+    rr = r + 1 + i; put(wsD, rr, 1, t_, FB, border=True, al=WR); put(wsD, rr, 2, d_, al=WR, border=True); wsD.merge_cells(start_row=rr, start_column=2, end_row=rr, end_column=3); put(wsD, rr, 4, u_, al=WR, border=True); wsD.merge_cells(start_row=rr, start_column=4, end_row=rr, end_column=6); wsD.row_dimensions[rr].height = 32
+wsD.freeze_panes = 'C5'
 ws.freeze_panes = 'C5'
 # ---------------- Leaf table and spectra
 lt = T['leaf_table'].copy(); ws = sheet('Leaf_table', '7F7F7F'); r = title(ws, 'Leaf table (Steps L1–L2): one row per leaf', 'grade = leaf grade on the Conn et al. (1990) key (0, 1, 3, 5, 7, 9); diseased = grade > 0; unsprayed = block ≠ C; DAS = sampling date − sowing date; split = TRAIN/TEST by plot; nn_part = network fit/validation/test; inner_fold = GroupKFold(3) fold of training plots (0 = test).')
@@ -419,7 +435,7 @@ r = charts_block(ws, ['c18', 'c19', 'c20'], r)
 put(ws, r, 1, 'PCA scores of all leaves', FS); table(ws, r + 1, 1, T['l57_scores'])
 # ---------------- L5 features
 ALLF = pd.read_csv(os.path.join(C.OUT, 'L5_all_features.csv')); cols = list(dict.fromkeys(F['OW'] + [c for t in 'ABC' for c in F['DSF'][t]] + ['NDSI_best', 'RSI_best', 'WRI'] + [v for t in 'ABC' for v in json.load(open(os.path.join(C.OUT, 'L5_selection.json')))['VI'][t]]))
-ws = sheet('L5_features', '7F7F7F'); put(ws, 1, 1, 'Selected features of every leaf: 32 OW, the DSF of each task, NDSI_best, RSI_best, WRI and the VI (row order = Leaf_table).', FNOTE)
+ws = sheet('L5_features', '7F7F7F'); put(ws, 1, 1, 'Selected features of every leaf (values as used before model scaling): %d OW, the DSF of each task, NDSI_best, RSI_best, WRI and the VI (row order = Leaf_table).' % len(F['OW']), FNOTE)
 table(ws, 2, 1, pd.concat([lt[['leaf_id', 'plot', 'date', 'leaf', 'grade', 'split']], ALLF[cols].round(7)], axis=1)); ws.freeze_panes = 'G3'
 # ---------------- L6
 if 'L6' in st:
@@ -604,7 +620,7 @@ RL = sorted(RL + [refs.BEAL], key=str.lower)
 for i, x in enumerate(RL): put(ws, r + i, 1, x, al=WR); ws.row_dimensions[r + i].height = 28
 ws.column_dimensions['A'].width = 160
 if MISS: put(ws, r + len(RL) + 1, 1, 'Original index references not in the reference pool (cited as in the methodology index table): ' + ', '.join(MISS), FNOTE)
-order = ['README', 'Steps', 'L1', 'L1.1', 'L2', 'L3', 'L4', 'L4_RedEdge', 'L4.1', 'L4.1_Formulas', 'L5.1', 'L5.1_Strata', 'L5.2', 'L5.3', 'L5.4', 'L5.5', 'L5.6', 'L5.7', 'L6', 'L7', 'L8', 'Checks', 'Findings', 'Deviations', 'References',
+order = ['README', 'Steps', 'Data_flow', 'L1', 'L1.1', 'L2', 'L3', 'L4', 'L4_RedEdge', 'L4.1', 'L4.1_Formulas', 'L5.1', 'L5.1_Strata', 'L5.2', 'L5.3', 'L5.4', 'L5.5', 'L5.6', 'L5.7', 'L6', 'L7', 'L8', 'Checks', 'Findings', 'Deviations', 'References',
          'L5.1_Formulas', 'L7_Formulas', 'Leaf_table', 'L1.1_per_leaf', 'Data_R5', 'L4_values', 'L5.1_Curves', 'L5_features', 'L7_Predictions', 'L8_Predictions']
 wb._sheets = [wb[s] for s in order if s in wb.sheetnames] + [s for s in wb._sheets if s.title not in order]
 wb.save(OUTX); print('saved', OUTX, len(wb.sheetnames), 'sheets; references', len(RL), 'missing', MISS)
