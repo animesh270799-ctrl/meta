@@ -169,16 +169,16 @@ section('Step L5.1 – Leaf response to white rust', 'Curves of every grade by l
 s = slide('L5.1 results: mean reflectance and first derivative of each grade'); chart(s, 'c11', 0.4, 1.1, 6.2, 4.95); chart(s, 'c12', 6.7, 1.1, 6.2, 4.95); banner(s, ST['L5.1'].result[0]); refs(s, R('L5.1'));
 s = slide('L5.1 results: difference from grade 0 and correlation with the grade'); chart(s, 'c13', 0.4, 1.1, 6.2, 4.95); chart(s, 'c14', 6.7, 1.1, 6.2, 3.3); tbl(s, T.sens, 6.8, 4.5, 6.1, [1.8, 1.0, 1.0, 2.3], 10); banner(s, ST['L5.1'].result[2]); refs(s, R('L5.1'));
 s = slide('L5.1 results: strongest features and the highest |r| in each panel'); chart(s, 'c15', 0.4, 1.1, 6.2, 4.95); chart(s, 'c16', 6.7, 1.1, 6.2, 4.95); banner(s, ST['L5.1'].result[3]); refs(s, R('L5.1'));
-s = slide('L5.1 results: correlation of the first derivative with the grade in each panel'); grid4(s, ['c17f1', 'c17f2', 'c17f3', 'c17f4']); banner(s, 'The same derivative bands (red edge, NIR shoulder, water features) respond in every panel; r is weakest on 11 Feb (few diseased leaves).'); refs(s, R('L5.1'));
-s = slide('L5.1 results: correlation of the reflectance with the grade in each panel'); grid4(s, ['c17r1', 'c17r2', 'c17r3', 'c17r4']); banner(s, 'Red (680–700 nm) and water-band reflectance rise, NIR reflectance falls with the grade in every panel.'); refs(s, R('L5.1'));
+s = slide('L5.1 results: correlation of the first derivative with the grade in each panel'); grid4(s, ['c17f1', 'c17f2', 'c17f3', 'c17f4']); banner(s, 'Similar derivative bands (red edge, NIR shoulder, water features) respond in the panels; r is weakest on 11 Feb (few diseased leaves).'); refs(s, R('L5.1'));
+s = slide('L5.1 results: correlation of the reflectance with the grade in each panel'); grid4(s, ['c17r1', 'c17r2', 'c17r3', 'c17r4']); banner(s, ST['L5.1'].result[5]); refs(s, R('L5.1'));
 const FAMS = ['Leaf position', 'Growth stage', 'Variety', 'Date']; const NL = [3, 3, 3, 4];
 const TYP = [['R', 'reflectance'], ['F', 'first derivative, red edge 500–800 nm'], ['C', 'continuum-removed reflectance'], ['D', 'difference from grade 0 (%)']];
 FAMS.forEach((fam, fi) => TYP.forEach(([t, tl]) => {
   s = slide('L5.1 – ' + tl + ' of every grade by ' + fam.toLowerCase()); const ids = []; for (let li = 0; li < NL[fi]; li++) ids.push('v' + t + (fi + 1) + (li + 1));
-  grid4(s, ids); banner(s, 'Mean of the leaves of each grade in the panel (n in the legend); grades with fewer than 5 leaves are not drawn. Data: Excel sheets L5.1_Strata and L5.1_Curves.'); refs(s, R('L5.1'));
+  if (ids.length === 3) ids.forEach((id, i) => chart(s, id, 0.4 + i * 4.2, 1.08, 4.1, 4.95)); else grid4(s, ids); banner(s, 'Mean of the leaves of each grade in the panel (n in the legend); grades with fewer than 5 leaves are not drawn. Data: Excel sheets L5.1_Strata and L5.1_Curves.'); refs(s, R('L5.1'));
 }));
 s = slide('L5.1 – red-edge position (REP) of every grade in each panel'); grid4(s, ['rer1', 'rer2', 'rer3', 'rer4']); banner(s, ST['L5.1'].result[1]); refs(s, R('L5.1') + '; Zhang et al. (2012)');
-s = slide('L5.1 – red-edge amplitude (Dr) of every grade in each panel'); grid4(s, ['red1', 'red2', 'red3', 'red4']); banner(s, 'Dr falls with the grade in every panel; it is lowest in the oldest leaves and on the last date.'); refs(s, R('L5.1') + '; Zhang et al. (2012)');
+s = slide('L5.1 – red-edge amplitude (Dr) of every grade in each panel'); grid4(s, ['red1', 'red2', 'red3', 'red4']); banner(s, ST['L5.1'].result[4]); refs(s, R('L5.1') + '; Zhang et al. (2012)');
 // ---------------- L5.2
 section('Step L5.2 – Optimal wavelengths', 'R² maps → effective ranges → SHAP → CARS (training leaves only)'); card('L5.2'); formulas('L5.2');
 s = slide('L5.2 results: NDSI and RSI R² maps with the grade');
@@ -208,7 +208,7 @@ if (ST.L6) {
   section('Step L6 – Leaf models', 'SVM, RF, k-NN, PLS (SFFS + grid search) and five networks on the leaf DSF'); card('L6'); formulas('L6');
   s = slide('L6 results: SFFS and grid search of the ML models'); if (T.ml) tbl(s, T.ml, 0.4, 1.15, 12.5, [0.7, 1.0, 1.5, 7.2, 2.1], 10.5); banner(s, 'Each model keeps its own SFFS subset of the 16–17 DSF features; tuned with the same GroupKFold(3) folds.'); refs(s, R('L6'));
   s = slide('L6 results: SFFS paths (inner GroupKFold(3) score by number of features)'); chart(s, 'c31a', 0.4, 1.1, 4.1, 4.95); chart(s, 'c31b', 4.6, 1.1, 4.1, 4.95); chart(s, 'c31c', 8.8, 1.1, 4.1, 4.95);
-  banner(s, 'Scores level off after about 5–10 features: more features add little.'); refs(s, R('L6'));
+  banner(s, 'Inner-fold score of the best subset of each size; the chosen subset is the size with the highest score (Table L6.1).'); refs(s, R('L6'));
   s = slide('L6 results: network training (validation score by epoch)'); chart(s, 'c32a', 0.4, 1.1, 4.1, 2.75); chart(s, 'c32b', 4.6, 1.1, 4.1, 2.75); chart(s, 'c32c', 8.8, 1.1, 4.1, 2.75);
   if (T.dl) { const h = T.dl[0], ra = T.dl.slice(1).filter(r => r[0] !== 'B'), rb = T.dl.slice(1).filter(r => r[0] === 'B'); tbl(s, [h].concat(ra), 0.4, 3.95, 6.1, [0.6, 1.9, 1.1, 1.1, 1.4], 10); tbl(s, [h].concat(rb), 6.8, 3.95, 6.1, [0.6, 1.9, 1.1, 1.1, 1.4], 10); }
   banner(s, 'Early stopping (patience 60) on the 11 validation plots; the epoch with the best validation OA (RMSE for task C) is kept.'); refs(s, R('L6'));
@@ -234,9 +234,9 @@ if (ST.L8) {
   section('Step L8 – Calendar and crop baseline without weather', 'What does the leaf spectrum add to DAS, variety, sowing date, growth stage and leaf position?'); card('L8'); formulas('L8');
   s = slide('L8 results: M0, M1, M2 and the gains (unsprayed test leaves)'); chart(s, 'c81', 0.4, 1.1, 6.2, 3.2); tbl(s, T.l8, 0.4, 4.4, 6.2, [1.6, 0.9, 1.0, 1.0, 0.85, 0.85], 9.5); tbl(s, T.l8ci, 6.8, 1.15, 6.1, [0.8, 1.2, 1.5, 2.6], 11);
   bul(s, ST.L8.result.slice(0, 3), { x: 6.8, y: 3.0, w: 6.1, h: 3.0, fontSize: 11.5 }); banner(s, 'ΔS = M1 − M0 (what the spectrum adds); ΔC = M2 − M1 (what the covariates add); 95% CI from 2000 plot-bootstrap resamples.'); refs(s, R('L8'));
-  if (D.charts.c82a) { s = slide('L8 results: within-date performance of M0 and M1'); chart(s, 'c82a', 0.4, 1.1, 4.1, 4.95); chart(s, 'c82b', 4.6, 1.1, 4.1, 4.95); chart(s, 'c82c', 8.8, 1.1, 4.1, 4.95); banner(s, 'Within one date the calendar is constant, so M0 can only use variety, sowing date, stage and leaf position; M1 must use the spectrum.'); refs(s, R('L8')); }
+  if (D.charts.c82a) { s = slide('L8 results: within-date performance of M0 and M1'); chart(s, 'c82a', 0.4, 1.1, 4.1, 4.95); chart(s, 'c82b', 4.6, 1.1, 4.1, 4.95); chart(s, 'c82c', 8.8, 1.1, 4.1, 4.95); banner(s, 'Within one date, DAS only reflects the sowing date, so M0 relies on crop information (variety, sowing date, stage, leaf position); M1 must use the spectrum.'); refs(s, R('L8')); }
   if (D.charts.c83a) { s = slide('L8 results: leave-one-date-out test'); chart(s, 'c83a', 0.4, 1.1, 4.1, 4.95); chart(s, 'c83b', 4.6, 1.1, 4.1, 4.95); chart(s, 'c83c', 8.8, 1.1, 4.1, 4.95); banner(s, ST.L8.result[ST.L8.result.length - 1]); refs(s, R('L8')); }
-  if (D.charts.c84) { s = slide('L8 results: covariate importance in M0'); chart(s, 'c84', 0.4, 1.1, 6.2, 4.95); if (T.l8lodo) tbl(s, T.l8lodo, 6.8, 1.15, 6.1, [0.7, 1.5, 1.3, 1.3, 1.3], 10); banner(s, 'DAS (calendar) and growth stage carry most of the M0 information.'); refs(s, R('L8')); }
+  if (D.charts.c84) { s = slide('L8 results: covariate importance in M0'); chart(s, 'c84', 0.4, 1.1, 6.2, 4.95); if (T.l8lodo) tbl(s, T.l8lodo, 6.8, 1.15, 6.1, [0.7, 1.5, 1.3, 1.3, 1.3], 10); banner(s, T.l8top || ''); refs(s, R('L8')); }
 }
 // ---------------- checks, deviations, conclusions, references
 section('Cross-checks, deviations and conclusions');

@@ -62,6 +62,8 @@ if 'l7_metrics' in T:
 if 'l8_models' in T:
     tabs['l8'] = [['Task', 'M0 calendar + crop', 'M1 (%s)' % '/'.join(sorted(set(T['l8_models'].M1_model))), 'M2 spectrum + cov.', 'ΔS = M1 − M0', 'ΔC = M2 − M1']] + [[d2_specs.TASK[r.task].split(' – ')[0] + ' (%s)' % r.metric.replace('macro_F1', 'macro-F1'), '%.3f' % r.M0, '%.3f' % r.M1, '%.3f' % r.M2, '%+.3f' % r.dS, '%+.3f' % r.dC] for r in T['l8_models'].itertuples()]
     g = T['l8_gains']; g = g[g.scope == 'all test leaves']; tabs['l8ci'] = [['Task', 'Gain', 'Value', '95% CI']] + [[r.task, r.gain, '%+.3f' % r.value, '%+.3f to %+.3f' % (r.CI_low, r.CI_high)] for r in g.itertuples()]
+if 'l8_imp' in T:
+    im = T['l8_imp']; tabs['l8top'] = 'Most important covariates of M0: ' + '; '.join('task %s: %s' % (t, ', '.join('%s %.2f' % (r.covariate, r.importance) for r in im[im.task == t].sort_values('importance', ascending=False).head(3).itertuples())) for t in 'ABC') + '.'
 if 'l8_lodo' in T:
     lo = T['l8_lodo']; tabs['l8lodo'] = [['Task', 'Held-out date', 'Test leaves', 'M0', 'M1']] + [[r.task, pd.Timestamp(r.held_out_date).strftime('%d %b'), str(r.n_test), '%.3f' % r.M0, '%.3f' % r.M1] for r in lo.itertuples()]
 if 'l8_within' in T:

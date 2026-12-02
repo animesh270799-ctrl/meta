@@ -33,6 +33,23 @@ def reshift(T):
     return t + '.'
 
 
+def drshift(T):
+    r = T['l51_re_strata']; r = r[(r.n >= 5) & (r.family != 'All leaves')]; low, no = [], []
+    for (f, l), d in r.groupby(['family', 'level'], sort=False):
+        d = d.sort_values('grade'); (low if d.Dr_mean.iloc[-1] < d.Dr_mean.iloc[0] else no).append('%s %s' % (f.lower(), l))
+    mn = r.groupby(['family', 'level']).apply(lambda d: (d.Dr_mean * d.n).sum() / d.n.sum()).sort_values()
+    t = 'Dr of the highest grade is below that of grade 0 in %d of the 13 panels' % len(low)
+    if no: t += ' (not in %s, where grade 9 is absent)' % ', '.join(no)
+    return t + '; the lowest mean Dr is found on %s and at %s.' % (mn.index[0][1], mn.index[1][1].lower())
+
+
+def rsign(T):
+    rs = T['l51_r_strata'].set_index('wavelength'); cs = [c for c in rs.columns if c.startswith('r_R|')]
+    lab = lambda c: c.split('|')[1].split('=')[1] if 'date' not in c else pd.Timestamp(c.split('=')[1]).strftime('%d %b')
+    r690 = rs.loc[690, cs]; r800 = rs.loc[800, cs]; weak = [lab(c) for c in cs if abs(r800[c]) < 0.05]
+    return 'Red reflectance (690 nm) rises with the grade in every panel (r %.2f to %.2f); the NIR fall (800 nm, r %.2f to %.2f) is weak or absent in %s.' % (r690.min(), r690.max(), r800.min(), r800.max(), ', '.join(weak) or 'no panel').replace('-0.00', '0.00')
+
+
 def steps(T, F):
     g = F['grade_counts']; S = []
     sp = F['splice']
@@ -125,7 +142,8 @@ def steps(T, F):
         ['Reflectance rises in the red (680 nm: +%.0f%% at grade 9) and in the water bands (1450 nm: +%.0f%%, 1950 nm: +%.0f%%) and falls in the NIR (800 nm: %.0f%%).' % tuple(T['l51_spectra'].set_index('wavelength').loc[[680, 1450, 1950, 800], 'diff_pct_g9']),
          reshift(T),
          'Highest |r|: reflectance %.3f at %d nm; first derivative %.3f at %d nm; CR %.3f at %d nm; no band reached |r| > 0.65, so no sensitive region in the sense of Shukla et al. (2023).' % (sv.loc['reflectance', 'max_abs_r'], sv.loc['reflectance', 'wavelength_of_max'], sv.loc['first derivative', 'max_abs_r'], sv.loc['first derivative', 'wavelength_of_max'], sv.loc['continuum-removed', 'max_abs_r'], sv.loc['continuum-removed', 'wavelength_of_max']),
-         'Best single feature: %s (r = %.3f), then %s (r = %.3f) and %s (r = %.3f).' % (ir.Index.iloc[0], ir.r.iloc[0], ir.Index.iloc[1], ir.r.iloc[1], ir.Index.iloc[2], ir.r.iloc[2])],
+         'Best single feature: %s (r = %.3f), then %s (r = %.3f) and %s (r = %.3f).' % (ir.Index.iloc[0], ir.r.iloc[0], ir.Index.iloc[1], ir.r.iloc[1], ir.Index.iloc[2], ir.r.iloc[2]),
+         drshift(T), rsign(T)],
         'Response curves, red-edge tables and r tables → interpretation of L5.2–L5.6.', 'Grade rises with the date (11 Feb: few diseased leaves), so the date panels show whether the same bands respond within one date, independent of crop age.', [],
         ['c11', 'c12', 'c13', 'c14', 'c15', 'c16'] + ['c17%s%d' % (a, i) for i in range(1, 5) for a in 'fr'])
     # ------------------------------------------------------------------ L5.2
