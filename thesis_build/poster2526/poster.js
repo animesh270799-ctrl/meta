@@ -1,6 +1,7 @@
 // A0 portrait poster (33.11 x 46.81 in) for the ISAP National Seminar AIAB, 21-23 January 2027, ICAR-NBSS&LUP Nagpur.
 // Content: ASD 2025-26 leaf-level analysis of white rust (updated methodology, steps L1-L7). Real results only (asdL2/out).
-// Layout v2: header; full-width band (Introduction + Objectives | methodology workflow flow chart); four columns; conclusions band; references.
+// Layout v3: header; full-width band (Introduction + Objectives | methodology workflow flow chart); four balanced columns
+// (6 figures, 7 tables, a key-findings box per results column); conclusions band; references.
 // Build: python3 figs_poster.py && NODE_PATH=/home/user/meta/thesis_build/leaf/node_modules node poster.js
 const path = require('path');
 const pptxgen = require('pptxgenjs');
@@ -32,7 +33,7 @@ pres.defineSlideMaster({ title: 'POSTER', background: { color: WHITE }, objects:
   { rect: { x: 0, y: HB, w: W, h: SB, fill: { color: PALE } } },
   { placeholder: { options: { name: 'title', type: 'title', x: M, y: 0.2, w: W - 2 * M, h: 2.35, fontSize: 66, bold: true, color: WHITE, fontFace: F, valign: 'middle', align: 'center' }, text: '' } }] });
 pres.addSection({ title: 'Poster' });
-const s = pres.addSlide({ masterName: 'POSTER', sectionTitle: 'Poster' });
+let s = pres.addSlide({ masterName: 'POSTER', sectionTitle: 'Poster' });
 let oid = 0; const nm = (p) => p + '_' + (++oid);
 
 // ---------- helpers ----------
@@ -154,148 +155,206 @@ stages.forEach((st, i) => {
   sx += sw + SG;
 });
 
-// ---------- column 1: study design and data ----------
-x = X[0]; y = CY;
-y = HEAD(4, 'Study design and data', x, y);
-const tw1 = (CW - 0.15) / 2;
-[['48', 'plots (12 protected, 36 unsprayed)', GREEN], ['3 × 4', 'varieties × sowing dates', NAVY], ['4', 'ASD dates, Feb–Mar 2026', GOLD], ['2255', 'graded leaf spectra', RED]]
-  .forEach((t, i) => TILE(t[0], t[1], x + (i % 2) * (tw1 + 0.15), y + Math.floor(i / 2) * 1.55, tw1, 1.42, t[2], 40));
-y += 3.1;
-y = TTL('Table 1. Study design', x, y, CW);
-const k1 = (t) => ({ text: t, options: { bold: true, color: NAVY, fill: { color: BAND }, fontSize: 17, valign: 'middle' } });
-const v1 = (t) => ({ text: t, options: { fontSize: 17, valign: 'middle', color: TXT } });
-const design = [['Location', 'ICAR-IARI, New Delhi; 2025-26 season'], ['Plots', '48: block C (1–12) fungicide-protected; R1–R3 (13–48) unsprayed'], ['Varieties × sowings', 'V1–V3 × 9 Dec, 18 Dec, 27 Dec 2025, 9 Jan 2026'],
-  ['Instrument', 'ASD FieldSpec, leaf clip, 350–2500 nm'], ['Leaves', 'L3, L5 and the lowest green leaf (LL)'], ['Dates', '11 Feb, 24 Feb, 3 Mar, 13 Mar 2026'], ['Tasks', 'A healthy vs diseased; B six grades; C grade score']];
-s.addTable(design.map(r => [k1(r[0]), v1(r[1])]), { x, y, w: CW, colW: [1.95, CW - 1.95], rowH: [0.46, 0.7, 0.7, 0.46, 0.46, 0.46, 0.7], fontFace: F, border: { type: 'solid', color: 'BFBFBF', pt: 0.75 }, margin: 0.05, objectName: nm('tdesign') });
-y += 3.94 + 0.25;
-y = TTL('Table 2. Leaf grading key (Conn et al., 1990) and leaves per grade', x, y, CW, 0.7);
-const GC = ['2E7D32', '9CCC65', 'F9A825', 'FB8C00', 'E53935', '8E24AA'];
-const hd = (t) => ({ text: t, options: { bold: true, color: WHITE, fill: { color: NAVY }, fontSize: 16, align: 'center', valign: 'middle' } });
-const key = [['0', '0', 382, 170], ['1–5', '1', 273, 116], ['6–10', '3', 277, 132], ['11–25', '5', 349, 152], ['26–50', '7', 199, 79], ['> 50', '9', 91, 35]];
-const rowsK = [[hd('Leaf level disease percent'), hd('Leaf disease class/grade'), hd('Training leaves'), hd('Test leaves')]];
-key.forEach((r, i) => {
-  const bg = i % 2 === 0 ? 'D9DCE1' : 'ECEDF0';
-  rowsK.push([{ text: r[0], options: { fontSize: 17, align: 'center', fill: { color: bg } } }, { text: r[1], options: { fontSize: 18, bold: true, align: 'center', color: i === 1 ? TXT : WHITE, fill: { color: GC[i] } } },
-    { text: String(r[2]), options: { fontSize: 17, align: 'center', fill: { color: bg } } }, { text: String(r[3]), options: { fontSize: 17, align: 'center', fill: { color: bg } } }]);
-});
-rowsK.push([{ text: 'Total', options: { fontSize: 17, bold: true, align: 'center', fill: { color: BAND } } }, { text: '', options: { fill: { color: BAND } } }, { text: '1571', options: { fontSize: 17, bold: true, align: 'center', fill: { color: BAND } } }, { text: '684', options: { fontSize: 17, bold: true, align: 'center', fill: { color: BAND } } }]);
-s.addTable(rowsK, { x, y, w: CW, colW: [2.15, 2.1, 1.67, CW - 5.92], rowH: [0.72, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42], fontFace: F, valign: 'middle', border: { type: 'solid', color: WHITE, pt: 1.5 }, margin: 0.04, objectName: nm('tkey') });
-y += 3.66 + 0.3;
-// split by plot (flow chart)
-y = TTL('Split by plot (same for every task)', x, y, CW);
-const tb = 4.6; BOX('All: 48 plots · 2255 leaves', x + (CW - tb) / 2, y, tb, 0.6, { fill: NAVY, line: NAVY, color: WHITE, bold: true, fs: 17 });
-const bw = 3.6, lx = x, rx = x + CW - bw, my2 = y + 0.6 + 0.4;
-ARROW(x + CW / 2 - 0.6, y + 0.6, lx + bw / 2 - (x + CW / 2 - 0.6), 0.4, NAVY, 2.25); ARROW(x + CW / 2 + 0.6, y + 0.6, rx + bw / 2 - (x + CW / 2 + 0.6), 0.4, NAVY, 2.25);
-BOX('Training: 33 plots · 1571 leaves\n(selection and fitting)', lx, my2, bw, 0.9, { fill: 'E8F3E9', line: GREEN, lw: 1.75, fs: 16 });
-BOX('Test: 15 plots · 684 leaves\n(predicted once)', rx, my2, bw, 0.9, { fill: 'F9E7E7', line: RED, lw: 1.75, fs: 16 });
-const by2 = my2 + 0.9 + 0.35, sbw = (bw - 0.15) / 2;
-ARROW(lx + bw / 2 - 0.4, my2 + 0.9, -(bw / 2 - 0.4 - sbw / 2), 0.35, GREEN, 2); ARROW(lx + bw / 2 + 0.4, my2 + 0.9, (sbw + 0.15 + sbw / 2) - (bw / 2 + 0.4), 0.35, GREEN, 2);
-BOX('Fit: 22 plots · 1045 leaves', lx, by2, sbw, 0.85, { line: GREEN, fs: 15 }); BOX('Validation: 11 plots · 526 (networks)', lx + sbw + 0.15, by2, sbw, 0.85, { line: GREEN, fs: 15 });
-T('ML models: inner GroupKFold(3) on the 33 training plots', rx, by2, bw, 0.85, { fontSize: 15, italic: true, color: GREY, align: 'center', valign: 'middle' });
-y = by2 + 0.85 + 0.3;
-// sowing and sampling timeline
-y = TTL('Sowing and ASD sampling timeline', x, y, CW);
-const t0 = Date.UTC(2025, 11, 1), t1 = Date.UTC(2026, 2, 20), lx0 = x + 0.25, lw0 = CW - 0.5, ly = y + 1.0;
-const px = (d) => lx0 + (d - t0) / (t1 - t0) * lw0;
-s.addShape(pres.shapes.LINE, { x: lx0, y: ly, w: lw0, h: 0, line: { color: NAVY, width: 3, endArrowType: 'triangle' }, objectName: nm('tline') });
-[['Dec', Date.UTC(2025, 11, 1)], ['Jan', Date.UTC(2026, 0, 1)], ['Feb', Date.UTC(2026, 1, 1)], ['Mar', Date.UTC(2026, 2, 1)]].forEach(([t, d]) => {
-  s.addShape(pres.shapes.LINE, { x: px(d), y: ly - 0.1, w: 0, h: 0.2, line: { color: NAVY, width: 1.5 }, objectName: nm('tick') });
-  T(t, px(d) + 0.04, ly + 0.02, 0.6, 0.3, { fontSize: 13, color: GREY, margin: 0 });
-});
-[['D1', '9 Dec', Date.UTC(2025, 11, 9)], ['D2', '18 Dec', Date.UTC(2025, 11, 18)], ['D3', '27 Dec', Date.UTC(2025, 11, 27)], ['D4', '9 Jan', Date.UTC(2026, 0, 9)]].forEach(([a, b, d]) => {
-  s.addShape(pres.shapes.ISOSCELES_TRIANGLE, { x: px(d) - 0.12, y: ly - 0.32, w: 0.24, h: 0.22, fill: { color: GREEN }, line: { color: GREEN }, objectName: nm('sow') });
-  T(a + '\n' + b, px(d) - 0.36, ly - 0.98, 0.72, 0.62, { fontSize: 13, color: GREEN, bold: true, align: 'center', valign: 'bottom', margin: 0 });
-});
-[['11 Feb', Date.UTC(2026, 1, 11), 0], ['24 Feb', Date.UTC(2026, 1, 24), 0], ['3 Mar', Date.UTC(2026, 2, 3), 1], ['13 Mar', Date.UTC(2026, 2, 13), 0]].forEach(([b, d, lv]) => {
-  s.addShape(pres.shapes.OVAL, { x: px(d) - 0.12, y: ly + 0.12, w: 0.24, h: 0.24, fill: { color: RED }, line: { color: RED }, objectName: nm('asd') });
-  T(b, px(d) - 0.4, ly + 0.38 + lv * 0.3, 0.8, 0.3, { fontSize: 13, color: RED, bold: true, align: 'center', margin: 0 });
-});
-T([{ text: '▲ sowing  ', options: { color: GREEN, bold: true } }, { text: '● ASD sampling', options: { color: RED, bold: true } }], x + CW - 3.0, ly + 0.7, 3.0, 0.32, { fontSize: 13, align: 'right', margin: 0 });
-y = ly + 1.15;
-y = IMG('q01_grades.png', x, y + 0.1, CW, 1.9252, 'Number of leaves of each grade on each sampling date');
-CAPT('Fig. 1. Leaves of each grade on each date: disease rises from 11 Feb to 13 Mar 2026.', x, y, CW, 0.62);
+// ---------- columns (v3: balanced figures, tables and text) ----------
+// Each column is drawn twice: a dry run (no shapes) measures its height, then the spare space is shared equally
+// between the gaps so that every column ends just above the conclusions band.
+const DRY = { addText() {}, addShape() {}, addImage() {}, addTable() {} };
+let EX = 0, NG = 0, KFB = null, HASKF = false;
+const g = (v) => { NG++; return v + EX; };
+function justify(fn) {
+  const real = s; s = DRY; EX = 0; NG = 0; KFB = null; HASKF = false;
+  const end = fn(); const n = NG;
+  s = real; EX = Math.max(0, (YB - end) / n);
+  if (HASKF) { EX = Math.min(EX, 0.45); KFB = YB; }  // the key-findings box takes the rest (larger text)
+  const fin = fn(); KFB = null;
+  console.log(fn.name, '| natural end', end.toFixed(2), '| gaps', n, '| extra per gap', EX.toFixed(2), '| final end', fin.toFixed(2));
+}
+const plain = (t) => t.replace(/\*\*|__/g, '');
+const kLines = (t, w, f) => Math.ceil(plain(t).length / (0.94 * (w / (f * 0.40 / 72))));
+const kH = (items, w, f) => 0.72 + items.reduce((a, t) => a + kLines(t, w - 0.6, f) * f * 1.2 / 72 + 4 / 72, 0) + 0.15;
+function KF(items, x, y, w, col = NAVY, fs0 = 20, title = 'Key findings') {
+  HASKF = true; let fs = fs0, ps = 4, h = kH(items, w, fs0);
+  if (KFB) {
+    const avail = KFB - y; fs = [24, 23, 22, 21, 20].find(f => kH(items, w, f) <= avail) || fs0;
+    ps = 4 + Math.min(12, Math.max(0, (avail - kH(items, w, fs)) * 72 / items.length)); h = avail;
+  }
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: BAND }, line: { color: col, width: 2 }, rectRadius: 0.12, objectName: nm('keybox') });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + 0.15, y: y + 0.12, w: 2.55, h: 0.5, fill: { color: col }, line: { color: col }, rectRadius: 0.08, objectName: nm('keytitle') });
+  T(title, x + 0.15, y + 0.12, 2.55, 0.5, { fontSize: 20, bold: true, color: WHITE, align: 'center', valign: 'middle', margin: 0 });
+  BL(items, x + 0.15, y + 0.72, w - 0.3, h - 0.78, { fs, ps, lead: col });
+  return y + h;
+}
+const HD = (t, o = {}) => ({ text: t, options: Object.assign({ bold: true, color: WHITE, fill: { color: NAVY }, fontSize: 16, align: 'center', valign: 'middle' }, o) });
+const CL = (t, o = {}) => ({ text: String(t), options: Object.assign({ fontSize: 16, valign: 'middle', color: TXT, align: 'center' }, o) });
+const TB = { fontFace: F, border: { type: 'solid', color: 'BFBFBF', pt: 0.75 }, margin: 0.04 };
+const sum = (a) => a.reduce((p, q) => p + q, 0);
 
-// ---------- column 2: spectral response ----------
-x = X[1]; y = CY;
-y = HEAD(5, 'Results I · leaf spectral response', x, y);
-y = TILEROW([['+45%', 'red reflectance (680 nm), grade 9', RED], ['+50–70%', 'water bands (1450, 1950 nm)', GOLD], ['−9%', 'NIR (800 nm)', NAVY], ['−7.6 nm', 'red-edge shift (709.0 → 701.4)', GREEN]], x, y, CW, 1.55, 27) + 0.15;
-y = IMG('q02_spectra.png', x, y, CW, 1.0575, 'Mean reflectance of each grade and difference from grade 0');
-y = CAPT('Fig. 2. (a) Mean reflectance of each grade; (b) difference from healthy leaves: red and water bands rise, NIR falls.', x, y, CW, 0.62) + 0.12;
-y = IMG('q03_rededge.png', x, y, CW, 1.7258, 'First-derivative red edge and red-edge position by grade');
-y = CAPT('Fig. 3. Red edge: (a) the first-derivative peak falls; (b) the red-edge position (REP, ±95% CI) shifts to shorter wavelengths.', x, y, CW, 0.62) + 0.12;
-y = IMG('q04_cr.png', x, y, CW, 1.7778, 'Continuum-removed spectra of each grade with the seven absorption regions');
-y = CAPT('Fig. 4. Continuum-removed spectra: absorptions become shallower with the grade (band depth 561–750 nm 0.79 → 0.68).', x, y, CW, 0.62) + 0.12;
-y = IMG('q05_corr.png', x, y, CW, 1.8727, 'Correlation of reflectance, first derivative and continuum-removed spectra with the grade');
-y = CAPT('Fig. 5. Correlation with the grade: the first derivative is the most sensitive (|r| 0.62 at 800 nm).', x, y, CW, 0.62);
+function column1() {
+  const x = X[0]; let y = HEAD(4, 'Study design and data', x, CY);
+  const tw1 = (CW - 0.15) / 2;
+  [['48', 'plots (12 protected, 36 unsprayed)', GREEN], ['3 × 4', 'varieties × sowing dates', NAVY], ['4', 'ASD dates, Feb–Mar 2026', GOLD], ['2255', 'graded leaf spectra', RED]]
+    .forEach((t, i) => TILE(t[0], t[1], x + (i % 2) * (tw1 + 0.15), y + Math.floor(i / 2) * 1.65, tw1, 1.5, t[2], 42));
+  y += 3.15 + g(0.2);
+  y = TTL('Table 1. Study design', x, y, CW);
+  const k1 = (t) => ({ text: t, options: { bold: true, color: NAVY, fill: { color: BAND }, fontSize: 18, valign: 'middle' } });
+  const v1 = (t) => ({ text: t, options: { fontSize: 18, valign: 'middle', color: TXT } });
+  const design = [['Location', 'ICAR-IARI, New Delhi; 2025-26 season'], ['Plots', '48: block C (1–12) fungicide-protected; R1–R3 (13–48) unsprayed'], ['Varieties × sowings', 'V1–V3 × 9 Dec, 18 Dec, 27 Dec 2025, 9 Jan 2026'],
+    ['Instrument', 'ASD FieldSpec, leaf clip, 350–2500 nm'], ['Leaves', 'L3, L5 and the lowest green leaf (LL)'], ['Dates', '11 Feb, 24 Feb, 3 Mar, 13 Mar 2026']];
+  const rh1 = [0.52, 0.78, 0.78, 0.52, 0.52, 0.52];
+  s.addTable(design.map(r => [k1(r[0]), v1(r[1])]), Object.assign({ x, y, w: CW, colW: [2.05, CW - 2.05], rowH: rh1, objectName: nm('tdesign') }, TB, { margin: 0.05 }));
+  y += sum(rh1) + g(0.2);
+  y = TTL('Table 2. Leaf grading key (Conn et al., 1990) and leaves per grade', x, y, CW, 0.7);
+  const GC = ['2E7D32', '9CCC65', 'F9A825', 'FB8C00', 'E53935', '8E24AA'];
+  const key = [['0', '0', 382, 170], ['1–5', '1', 273, 116], ['6–10', '3', 277, 132], ['11–25', '5', 349, 152], ['26–50', '7', 199, 79], ['> 50', '9', 91, 35]];
+  const rowsK = [[HD('Leaf level disease percent'), HD('Leaf disease class/grade'), HD('Training leaves'), HD('Test leaves')]];
+  key.forEach((r, i) => {
+    const bg = i % 2 === 0 ? 'D9DCE1' : 'ECEDF0';
+    rowsK.push([CL(r[0], { fontSize: 17, fill: { color: bg } }), CL(r[1], { fontSize: 18, bold: true, color: i === 1 ? TXT : WHITE, fill: { color: GC[i] } }),
+      CL(r[2], { fontSize: 17, fill: { color: bg } }), CL(r[3], { fontSize: 17, fill: { color: bg } })]);
+  });
+  rowsK.push([CL('Total', { fontSize: 17, bold: true, fill: { color: BAND } }), CL('', { fill: { color: BAND } }), CL('1571', { fontSize: 17, bold: true, fill: { color: BAND } }), CL('684', { fontSize: 17, bold: true, fill: { color: BAND } })]);
+  const rh2 = [0.76, 0.46, 0.46, 0.46, 0.46, 0.46, 0.46, 0.46];
+  s.addTable(rowsK, { x, y, w: CW, colW: [2.15, 2.1, 1.67, CW - 5.92], rowH: rh2, fontFace: F, valign: 'middle', border: { type: 'solid', color: WHITE, pt: 1.5 }, margin: 0.04, objectName: nm('tkey') });
+  y += sum(rh2) + g(0.2);
+  // three modelling tasks
+  y = TTL('Three modelling tasks (same leaves, same split)', x, y, CW);
+  [['A', 'Detection: healthy (grade 0) vs diseased (grades 1–9)', GREEN], ['B', 'Grading: the six grades 0, 1, 3, 5, 7, 9', GOLD], ['C', 'Grade score: the grade as a number (regression)', PURPLE]].forEach((t, i) => {
+    const yy = y + i * 0.76;
+    s.addShape(pres.shapes.OVAL, { x, y: yy, w: 0.64, h: 0.64, fill: { color: t[2] }, line: { color: t[2] }, objectName: nm('taskdot') });
+    T(t[0], x, yy, 0.64, 0.64, { fontSize: 24, bold: true, color: WHITE, align: 'center', valign: 'middle', margin: 0 });
+    BOX(t[1], x + 0.78, yy, CW - 0.78, 0.64, { line: t[2], fs: 19 });
+  });
+  y += 3 * 0.76 - 0.12 + g(0.2);
+  // split by plot (flow chart)
+  y = TTL('Split by plot (Roberts et al., 2017)', x, y, CW);
+  const tb = 4.6; BOX('All: 48 plots · 2255 leaves', x + (CW - tb) / 2, y, tb, 0.6, { fill: NAVY, line: NAVY, color: WHITE, bold: true, fs: 17 });
+  const bw = 3.6, lx = x, rx = x + CW - bw, my2 = y + 0.6 + 0.4;
+  ARROW(x + CW / 2 - 0.6, y + 0.6, lx + bw / 2 - (x + CW / 2 - 0.6), 0.4, NAVY, 2.25); ARROW(x + CW / 2 + 0.6, y + 0.6, rx + bw / 2 - (x + CW / 2 + 0.6), 0.4, NAVY, 2.25);
+  BOX('Training: 33 plots · 1571 leaves\n(selection and fitting)', lx, my2, bw, 0.9, { fill: 'E8F3E9', line: GREEN, lw: 1.75, fs: 16 });
+  BOX('Test: 15 plots · 684 leaves\n(predicted once)', rx, my2, bw, 0.9, { fill: 'F9E7E7', line: RED, lw: 1.75, fs: 16 });
+  const by2 = my2 + 0.9 + 0.35, sbw = (bw - 0.15) / 2;
+  ARROW(lx + bw / 2 - 0.4, my2 + 0.9, -(bw / 2 - 0.4 - sbw / 2), 0.35, GREEN, 2); ARROW(lx + bw / 2 + 0.4, my2 + 0.9, (sbw + 0.15 + sbw / 2) - (bw / 2 + 0.4), 0.35, GREEN, 2);
+  BOX('Fit: 22 plots · 1045 leaves', lx, by2, sbw, 0.85, { line: GREEN, fs: 15 }); BOX('Validation: 11 plots · 526 (networks)', lx + sbw + 0.15, by2, sbw, 0.85, { line: GREEN, fs: 15 });
+  T('ML models: inner GroupKFold(3) on the 33 training plots', rx, by2, bw, 0.85, { fontSize: 15, italic: true, color: GREY, align: 'center', valign: 'middle' });
+  y = by2 + 0.85 + g(0.2);
+  // sowing, sampling and disease progress
+  y = TTL('Sowing, ASD sampling and disease progress', x, y, CW);
+  const t0 = Date.UTC(2025, 11, 1), t1 = Date.UTC(2026, 2, 20), lx0 = x + 0.25, lw0 = CW - 0.5, ly = y + 1.05;
+  const px = (d) => lx0 + (d - t0) / (t1 - t0) * lw0;
+  s.addShape(pres.shapes.LINE, { x: lx0, y: ly, w: lw0, h: 0, line: { color: NAVY, width: 3, endArrowType: 'triangle' }, objectName: nm('tline') });
+  [['Dec', Date.UTC(2025, 11, 1)], ['Jan', Date.UTC(2026, 0, 1)], ['Feb', Date.UTC(2026, 1, 1)], ['Mar', Date.UTC(2026, 2, 1)]].forEach(([t, d]) => {
+    s.addShape(pres.shapes.LINE, { x: px(d), y: ly - 0.1, w: 0, h: 0.2, line: { color: NAVY, width: 1.5 }, objectName: nm('tick') });
+    T(t, px(d) - 0.3, ly + 0.08, 0.6, 0.3, { fontSize: 14, color: GREY, align: 'center', margin: 0 });
+  });
+  [['D1', '9 Dec', Date.UTC(2025, 11, 9)], ['D2', '18 Dec', Date.UTC(2025, 11, 18)], ['D3', '27 Dec', Date.UTC(2025, 11, 27)], ['D4', '9 Jan', Date.UTC(2026, 0, 9)]].forEach(([a, b, d]) => {
+    s.addShape(pres.shapes.ISOSCELES_TRIANGLE, { x: px(d) - 0.13, y: ly - 0.3, w: 0.26, h: 0.24, fill: { color: GREEN }, line: { color: GREEN }, objectName: nm('sow') });
+    T(a, px(d) - 0.3, ly - 0.66, 0.6, 0.32, { fontSize: 15, color: GREEN, bold: true, align: 'center', valign: 'bottom', margin: 0 });
+  });
+  [['11 Feb', Date.UTC(2026, 1, 11), 0], ['24 Feb', Date.UTC(2026, 1, 24), 0], ['3 Mar', Date.UTC(2026, 2, 3), 1], ['13 Mar', Date.UTC(2026, 2, 13), 0]].forEach(([b, d, lv]) => {
+    s.addShape(pres.shapes.OVAL, { x: px(d) - 0.13, y: ly - 0.32, w: 0.26, h: 0.26, fill: { color: RED }, line: { color: RED }, objectName: nm('asd') });
+    T(b, px(d) - 0.42, ly - 0.66 - lv * 0.32, 0.84, 0.32, { fontSize: 14, color: RED, bold: true, align: 'center', valign: 'bottom', margin: 0 });
+  });
+  T([{ text: '▲ sowing D1–D4: 9, 18, 27 Dec, 9 Jan    ', options: { color: GREEN, bold: true } }, { text: '● ASD sampling', options: { color: RED, bold: true } }], x, ly + 0.42, CW, 0.32, { fontSize: 15, align: 'center', margin: 0 });
+  y = ly + 0.9;
+  const dp = [['', '11 Feb', '24 Feb', '3 Mar', '13 Mar'], ['Leaves', 419, 540, 648, 648], ['Diseased (%)', 45, 83, 81, 83], ['Mean grade', 0.7, 3.4, 3.5, 4.3]];
+  const rh3 = [0.5, 0.48, 0.48, 0.48];
+  s.addTable(dp.map((r, i) => r.map((c, j) => i === 0 ? HD(c) : (j === 0 ? CL(c, { bold: true, color: NAVY, fill: { color: BAND }, align: 'left' }) : CL(c, { fontSize: 17, bold: i === 2, color: i === 2 ? RED : TXT })))),
+    Object.assign({ x, y, w: CW, colW: [1.95, (CW - 1.95) / 4, (CW - 1.95) / 4, (CW - 1.95) / 4, (CW - 1.95) / 4], rowH: rh3, objectName: nm('tprog') }, TB));
+  return y + sum(rh3);
+}
 
-// ---------- column 3: sensitive features ----------
-x = X[2]; y = CY;
-y = HEAD(6, 'Results II · sensitive features', x, y);
-y = IMG('q06_r2maps.png', x, y, CW, 2.223, 'NDSI and RSI R-squared maps of all band pairs with the grade');
-y = CAPT('Fig. 6. R² maps of all 5-nm band pairs (training leaves); white line = top-5% threshold; star = best pair (795, 805 nm).', x, y, CW, 0.62) + 0.12;
-y = IMG('q07_effective.png', x, y, CW, 1.9389, 'Effective ranges and optimal wavelengths on the mean spectra');
-y = CAPT('Fig. 7. Effective ranges (520–665, 685–1370, 1415–1475, 1490–1540, 1715–1885, 2045–2090 nm) and the 38 optimal wavelengths.', x, y, CW, 0.62) + 0.15;
-// feature-selection funnel
-y = TTL('Feature-selection funnel (training leaves)', x, y, CW);
-const fa = [['401', '5-nm bands'], ['237', 'effective'], ['474', 'R + FD'], ['190', 'SHAP'], ['38', 'OW']], fca = ['FFE9A8', 'FFDB75', 'F5C242', 'E0A526', 'B7791F'];
-const cwA = (CW + 4 * 0.12) / 5;
-fa.forEach((t, i) => {
-  s.addShape(i === 0 ? pres.shapes.PENTAGON : pres.shapes.CHEVRON, { x: x + i * (cwA - 0.12), y, w: cwA, h: 0.95, fill: { color: fca[i] }, line: { color: WHITE, width: 1 }, objectName: nm('chev') });
-  T([{ text: t[0], options: { bold: true, fontSize: 19, breakLine: true } }, { text: t[1], options: { fontSize: 13 } }], x + i * (cwA - 0.12) + (i === 0 ? 0.05 : 0.3), y, cwA - 0.45, 0.95, { color: i > 2 ? WHITE : TXT, align: 'center', valign: 'middle', margin: 0 });
-});
-y += 1.07;
-const fb = [['75', 'indices + CR'], ['29–31', '|r| filter'], ['5', 'VI (ReliefF)']], fcb = ['E5DAF0', 'B79AD6', '5B2C83'], cwB = (CW * 0.62 + 2 * 0.12) / 3;
-fb.forEach((t, i) => {
-  s.addShape(i === 0 ? pres.shapes.PENTAGON : pres.shapes.CHEVRON, { x: x + i * (cwB - 0.12), y, w: cwB, h: 0.95, fill: { color: fcb[i] }, line: { color: WHITE, width: 1 }, objectName: nm('chev') });
-  T([{ text: t[0], options: { bold: true, fontSize: 19, breakLine: true } }, { text: t[1], options: { fontSize: 13 } }], x + i * (cwB - 0.12) + (i === 0 ? 0.05 : 0.3), y, cwB - 0.45, 0.95, { color: i === 2 ? WHITE : TXT, align: 'center', valign: 'middle', margin: 0 });
-});
-const mx = x + CW * 0.62 + 0.15;
-ARROW(x + CW - 0.5, y - 0.12, 0, 0.3, GOLD, 2.25);
-BOX('43 → VIF < 10\nDSF 17 / 16 / 16', mx, y + 0.02, x + CW - mx, 0.9, { fill: 'F9E7E7', line: RED, lw: 2, fs: 16, bold: true });
-y += 1.12;
-y = TTL('Table 3. Disease-specific feature sets (DSF)', x, y, CW);
-const h3 = (t) => ({ text: t, options: { bold: true, color: WHITE, fill: { color: NAVY }, fontSize: 16, align: 'center', valign: 'middle' } });
-const c3 = (t, o = {}) => ({ text: t, options: Object.assign({ fontSize: 16, valign: 'middle', color: TXT }, o) });
-s.addTable([[h3('Task'), h3('n'), h3('First-derivative bands (nm)'), h3('Continuum-removal features (λ of max. depth)')],
-  [c3('A', { bold: true, align: 'center' }), c3('17', { align: 'center' }), c3('13 shared* + 830'), c3('2100–2400, 1800–2100, 930–1100 nm')],
-  [c3('B', { bold: true, align: 'center' }), c3('16', { align: 'center' }), c3('13 shared* + 810'), c3('1800–2100, 561–750 nm')],
-  [c3('C', { bold: true, align: 'center' }), c3('16', { align: 'center' }), c3('13 shared* + 830'), c3('2100–2400, 1800–2100 nm')]],
-  { x, y, w: CW, colW: [0.7, 0.55, 2.55, CW - 3.8], rowH: [0.72, 0.5, 0.5, 0.5], fontFace: F, border: { type: 'solid', color: 'BFBFBF', pt: 0.75 }, margin: 0.04, objectName: nm('tdsf') });
-y += 2.22 + 0.04;
-y = CAPT('*535, 595, 665, 755, 1055, 1075, 1190, 1250, 1455, 1755, 1795, 1810, 1820 nm.', x, y, CW, 0.38) + 0.12;
-y = IMG('q08_wri.png', x, y, CW, 2.1765, 'White Rust Index by leaf grade');
-y = CAPT('Fig. 8. White Rust Index (best of 1000 band combinations) falls with the grade.', x, y, CW, 0.38) + 0.15;
-const jw = 4.55, jy = IMG('q09_jm.png', x, y, jw, 1.1872, 'Jeffries-Matusita distance between leaf grades');
-s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: x + jw + 0.15, y: y + 0.15, w: CW - jw - 0.15, h: jy - y - 0.3, fill: { color: BAND }, line: { color: NAVY, width: 1.25 }, rectRadius: 0.1, objectName: nm('jmbox') });
-T([{ text: 'Separability (JM, 0–2)', options: { bold: true, color: NAVY, breakLine: true } },
-  { text: '0 vs 9: 1.94', options: { bold: true, color: GREEN, breakLine: true } }, { text: 'near-complete', options: { breakLine: true } },
-  { text: '0 vs 1: 1.39', options: { bold: true, color: GOLD, breakLine: true } }, { text: 'early infection seen', options: { breakLine: true } },
-  { text: 'neighbours: 0.51–0.93', options: { bold: true, color: RED, breakLine: true } }, { text: 'poorly separated' }],
-  x + jw + 0.25, y + 0.25, CW - jw - 0.35, jy - y - 0.5, { fontSize: 17, valign: 'middle' });
-CAPT('Fig. 9. Jeffries–Matusita distance between grades (training leaves).', x, jy, CW, 0.38);
+function column2() {
+  const x = X[1]; let y = HEAD(5, 'Results I · leaf spectral response', x, CY);
+  y = TILEROW([['+45%', 'red reflectance (680 nm), grade 9', RED], ['+50–70%', 'water bands (1450, 1950 nm)', GOLD], ['−9%', 'NIR (800 nm)', NAVY], ['−7.6 nm', 'red-edge shift (709.0 → 701.4)', GREEN]], x, y, CW, 1.55, 27) + g(0.15);
+  y = IMG('q02_spectra.png', x, y, CW, 1.0575, 'Mean reflectance of each grade and difference from grade 0');
+  y = CAPT('Fig. 1. (a) Mean reflectance of each grade; (b) difference from healthy leaves: red and water bands rise, NIR falls.', x, y, CW, 0.62) + g(0.12);
+  y = IMG('q03_rededge.png', x, y, CW, 1.7258, 'First-derivative red edge and red-edge position by grade');
+  y = CAPT('Fig. 2. Red edge: (a) the first-derivative peak falls; (b) the red-edge position (REP, ±95% CI) moves to shorter wavelengths.', x, y, CW, 0.62) + g(0.15);
+  y = TTL('Table 3. Continuum-removal band depth, grade 0 vs grade 9', x, y, CW);
+  const cr = [['Absorption region (nm)', 'Grade 0', 'Grade 9', 'Change'], ['400–560 (pigments)', '0.40', '0.33', '−17%'], ['561–750 (chlorophyll)', '0.79', '0.68', '−14%'], ['1350–1800 (water, 1450)', '0.73', '0.62', '−15%'], ['1800–2100 (water, 1940)', '0.73', '0.64', '−12%']];
+  const rh = [0.46, 0.42, 0.42, 0.42, 0.42];
+  s.addTable(cr.map((r, i) => r.map((c, j) => i === 0 ? HD(c) : CL(c, j === 0 ? { align: 'left', fill: { color: BAND } } : (j === 3 ? { bold: true, color: RED } : {})))),
+    Object.assign({ x, y, w: CW, colW: [3.3, 1.35, 1.35, CW - 6.0], rowH: rh, objectName: nm('tcr') }, TB));
+  y += sum(rh) + g(0.2);
+  return KF(['**Red and water bands rise** in diseased leaves: pigment and water loss (Mahlein et al., 2010).',
+    '**NIR falls 9%** at 800 nm: the leaf cell structure is damaged.',
+    '**Red edge moves** from 709.0 to 701.4 nm as the grade rises from 0 to 9.',
+    '**Absorptions get shallower** (Table 3): band depth falls by 12–17%.',
+    '**First derivative** follows the grade best (|r| 0.62 at 800 nm), ahead of continuum removal (0.54 at 700 nm) and reflectance (0.46 at 695 nm).'], x, y, CW, NAVY);
+}
 
-// ---------- column 4: leaf models ----------
-x = X[3]; y = CY;
-y = HEAD(7, 'Results III · leaf models', x, y);
-y = TILEROW([['0.845', 'macro-F1, detection (SVM)', RED], ['0.941', 'AUC, detection (SVM)', NAVY], ['80%', 'within one grade (RF)', GOLD], ['0.50', 'R², grade score (RF)', GREEN]], x, y, CW, 1.55, 30) + 0.15;
-y = TTL('Table 4. Best model of each task (684 test leaves, 15 plots)', x, y, CW, 0.7);
-const h4 = (t) => ({ text: t, options: { bold: true, color: WHITE, fill: { color: NAVY }, fontSize: 16, align: 'center', valign: 'middle' } });
-const c4 = (t, o = {}) => ({ text: t, options: Object.assign({ fontSize: 16, valign: 'middle', color: TXT }, o) });
-s.addTable([[h4('Task'), h4('Best'), h4('Main metric (95% CI)'), h4('Other metrics')],
-  [c4('A · healthy vs diseased'), c4('SVM', { bold: true, color: RED, align: 'center' }), c4('macro-F1 0.845 (0.791–0.897)'), c4('OA 0.876; AUC 0.941')],
-  [c4('B · six grades'), c4('RF', { bold: true, color: RED, align: 'center' }), c4('macro-F1 0.375 (0.332–0.413)'), c4('within one grade 0.798; QWK 0.676')],
-  [c4('C · grade score'), c4('RF', { bold: true, color: RED, align: 'center' }), c4('R² 0.504 (0.400–0.589)'), c4('RMSE 1.93; RPD 1.42')]],
-  { x, y, w: CW, colW: [1.75, 0.8, 2.55, CW - 5.1], rowH: [0.5, 0.75, 0.75, 0.75], fontFace: F, border: { type: 'solid', color: 'BFBFBF', pt: 0.75 }, margin: 0.05, objectName: nm('tbest') });
-y += 2.75 + 0.2;
-y = IMG('q10_models_AB.png', x, y, CW, 1.6637, 'Test results of all models for tasks A and B');
-y = CAPT('Fig. 10. Tasks A and B, all nine models (red = best; dark = machine learning; light = networks).', x, y, CW, 0.62) + 0.12;
-y = IMG('q11_taskC.png', x, y, CW, 1.7555, 'Task C: R-squared of the regression models and RF predicted versus observed grade');
-y = CAPT('Fig. 11. Task C (grade score): R² of the five regression models; RF predictions follow the grade (dashed 1:1 line).', x, y, CW, 0.62) + 0.12;
-y = IMG('q12_strata.png', x, y, CW, 2.3792, 'Task A macro-F1 of SVM by leaf position, growth stage and variety');
-y = CAPT('Fig. 12. Detection (task A, SVM) holds across leaf positions, growth stages and varieties.', x, y, CW, 0.62) + 0.1;
-BL(['Detection: sensitivity 0.877, specificity 0.871; 74% of grade-1 leaves detected.',
-  'Exact grade 43%, within one grade 80%, as for wheat stripe rust (Cross et al., 2024).',
-  'Networks (macro-F1 0.82–0.84) did not beat SVM on 16–17 features.'], x, y, CW, YB - y, { fs: 20, ps: 5 });
+function column3() {
+  const x = X[2]; let y = HEAD(6, 'Results II · sensitive features', x, CY);
+  y = IMG('q06_r2maps.png', x, y, CW, 2.223, 'NDSI and RSI R-squared maps of all band pairs with the grade');
+  y = CAPT('Fig. 3. R² maps of all 5-nm band pairs (training leaves); white line = top-5% threshold; star = best pair (795, 805 nm).', x, y, CW, 0.62) + g(0.15);
+  y = TTL('Feature-selection funnel (training leaves)', x, y, CW);
+  const fa = [['401', '5-nm bands'], ['237', 'effective'], ['474', 'R + FD'], ['190', 'SHAP'], ['38', 'OW']], fca = ['FFE9A8', 'FFDB75', 'F5C242', 'E0A526', 'B7791F'];
+  const cwA = (CW + 4 * 0.12) / 5;
+  fa.forEach((t, i) => {
+    s.addShape(i === 0 ? pres.shapes.PENTAGON : pres.shapes.CHEVRON, { x: x + i * (cwA - 0.12), y, w: cwA, h: 0.95, fill: { color: fca[i] }, line: { color: WHITE, width: 1 }, objectName: nm('chev') });
+    T([{ text: t[0], options: { bold: true, fontSize: 19, breakLine: true } }, { text: t[1], options: { fontSize: 13 } }], x + i * (cwA - 0.12) + (i === 0 ? 0.05 : 0.3), y, cwA - 0.45, 0.95, { color: i > 2 ? WHITE : TXT, align: 'center', valign: 'middle', margin: 0 });
+  });
+  y += 1.07;
+  const fb = [['75', 'indices + CR'], ['29–31', '|r| filter'], ['5', 'VI (ReliefF)']], fcb = ['E5DAF0', 'B79AD6', '5B2C83'], cwB = (CW * 0.62 + 2 * 0.12) / 3;
+  fb.forEach((t, i) => {
+    s.addShape(i === 0 ? pres.shapes.PENTAGON : pres.shapes.CHEVRON, { x: x + i * (cwB - 0.12), y, w: cwB, h: 0.95, fill: { color: fcb[i] }, line: { color: WHITE, width: 1 }, objectName: nm('chev') });
+    T([{ text: t[0], options: { bold: true, fontSize: 19, breakLine: true } }, { text: t[1], options: { fontSize: 13 } }], x + i * (cwB - 0.12) + (i === 0 ? 0.05 : 0.3), y, cwB - 0.45, 0.95, { color: i === 2 ? WHITE : TXT, align: 'center', valign: 'middle', margin: 0 });
+  });
+  const mx = x + CW * 0.62 + 0.15;
+  ARROW(x + CW - 0.5, y - 0.12, 0, 0.3, GOLD, 2.25);
+  BOX('43 → VIF < 10\nDSF 17 / 16 / 16', mx, y + 0.02, x + CW - mx, 0.9, { fill: 'F9E7E7', line: RED, lw: 2, fs: 16, bold: true });
+  y += 0.97 + g(0.2);
+  y = TTL('Table 4. Effective ranges and optimal wavelengths (OW)', x, y, CW);
+  const er = [['Range (nm)', 'Region', 'Bands', 'OW'], ['520–665', 'green–red', 30, 10], ['685–1370', 'red edge–NIR', 138, 19], ['1415–1475', 'water (1450)', 13, 2], ['1490–1540', 'SWIR', 11, 0], ['1715–1885', 'SWIR', 35, 7], ['2045–2090', 'SWIR', 10, 0], ['Total', '', 237, 38]];
+  const rh = [0.46, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.42];
+  s.addTable(er.map((r, i) => r.map((c, j) => i === 0 ? HD(c) : CL(c, Object.assign(i === 7 ? { bold: true, fill: { color: BAND } } : {}, j === 3 && i < 7 ? { bold: true, color: GOLD } : {})))),
+    Object.assign({ x, y, w: CW, colW: [1.9, 2.6, 1.5, CW - 6.0], rowH: rh, objectName: nm('teff') }, TB));
+  y += sum(rh) + g(0.2);
+  y = TTL('Table 5. Disease-specific feature sets (DSF)', x, y, CW);
+  s.addTable([[HD('Task'), HD('n'), HD('First-derivative bands (nm)'), HD('Continuum-removal features (λ of max. depth)')],
+    [CL('A', { bold: true }), CL('17'), CL('13 shared* + 830', { align: 'left' }), CL('2100–2400, 1800–2100, 930–1100 nm', { align: 'left' })],
+    [CL('B', { bold: true }), CL('16'), CL('13 shared* + 810', { align: 'left' }), CL('1800–2100, 561–750 nm', { align: 'left' })],
+    [CL('C', { bold: true }), CL('16'), CL('13 shared* + 830', { align: 'left' }), CL('2100–2400, 1800–2100 nm', { align: 'left' })]],
+    Object.assign({ x, y, w: CW, colW: [0.7, 0.55, 2.55, CW - 3.8], rowH: [0.72, 0.5, 0.5, 0.5], objectName: nm('tdsf') }, TB));
+  y += 2.22 + 0.04;
+  y = CAPT('*535, 595, 665, 755, 1055, 1075, 1190, 1250, 1455, 1755, 1795, 1810, 1820 nm.', x, y, CW, 0.62) + g(0.12);
+  y = IMG('q08_wri.png', x, y, CW, 2.1765, 'White Rust Index by leaf grade');
+  y = CAPT('Fig. 4. The White Rust Index (best of 1000 band combinations) falls steadily with the grade.', x, y, CW, 0.62) + g(0.15);
+  y = TTL('Grade separability (Jeffries–Matusita distance, 0–2)', x, y, CW);
+  y = TILEROW([['1.94', 'grades 0 vs 9: near-complete', GREEN], ['1.39', 'grades 0 vs 1: early infection seen', GOLD], ['0.51–0.93', 'neighbouring grades overlap', RED]], x, y, CW, 1.5, 30) + g(0.2);
+  return KF(['**Best band pair** for NDSI and RSI: 795 and 805 nm (R² 0.36).',
+    '**38 optimal wavelengths**, all first-derivative: 19 in 685–1370 nm, 10 in 520–665 nm, 7 in 1715–1885 nm.',
+    '**WRI** = (R780 − R830)/(R780 + R830): r = −0.59 with the grade.',
+    '**13 bands are shared** by all three tasks; each task keeps 16 or 17 features.'], x, y, CW, GOLD);
+}
+
+function column4() {
+  const x = X[3]; let y = HEAD(7, 'Results III · leaf models', x, CY);
+  y = TILEROW([['0.845', 'macro-F1, detection (SVM)', RED], ['0.941', 'AUC, detection (SVM)', NAVY], ['80%', 'within one grade (RF)', GOLD], ['0.50', 'R², grade score (RF)', GREEN]], x, y, CW, 1.55, 30) + g(0.15);
+  y = TTL('Table 6. Best model of each task (684 test leaves, 15 plots)', x, y, CW, 0.7);
+  const c4 = (t, o = {}) => CL(t, Object.assign({ align: 'left' }, o));
+  s.addTable([[HD('Task'), HD('Best'), HD('Main metric (95% CI)'), HD('Other metrics')],
+    [c4('A · healthy vs diseased'), c4('SVM', { bold: true, color: RED, align: 'center' }), c4('macro-F1 0.845 (0.791–0.897)'), c4('OA 0.876; AUC 0.941')],
+    [c4('B · six grades'), c4('RF', { bold: true, color: RED, align: 'center' }), c4('macro-F1 0.375 (0.332–0.413)'), c4('within one grade 0.798; QWK 0.676')],
+    [c4('C · grade score'), c4('RF', { bold: true, color: RED, align: 'center' }), c4('R² 0.504 (0.400–0.589)'), c4('RMSE 1.93; RPD 1.42')]],
+    Object.assign({ x, y, w: CW, colW: [1.75, 0.8, 2.55, CW - 5.1], rowH: [0.5, 0.75, 0.75, 0.75], objectName: nm('tbest') }, TB, { margin: 0.05 }));
+  y += 2.75 + g(0.2);
+  y = IMG('q10_models_AB.png', x, y, CW, 1.6637, 'Test results of all models for tasks A and B');
+  y = CAPT('Fig. 5. Tasks A and B, all nine models: SVM is best for detection and RF for grading (dark = machine learning; light = networks).', x, y, CW, 0.62) + g(0.12);
+  y = IMG('q11_taskC.png', x, y, CW, 1.7555, 'Task C: R-squared of the regression models and RF predicted versus observed grade');
+  y = CAPT('Fig. 6. Task C (grade score): RF is best (R² 0.50); its predictions rise with the grade (dashed 1:1 line).', x, y, CW, 0.62) + g(0.15);
+  y = TTL('Table 7. Detection (task A, SVM) by group, macro-F1', x, y, CW);
+  const st = [['Leaf position', 'L3  0.85', 'L5  0.83', 'LL  0.85'], ['Growth stage', 'Vegetative  0.78', 'Flowering  0.85', 'Pod  0.91'], ['Variety', 'V1  0.83', 'V2  0.84', 'V3  0.87']];
+  s.addTable(st.map(r => r.map((c, j) => j === 0 ? CL(c, { bold: true, color: WHITE, fill: { color: NAVY }, align: 'left' }) : CL(c, { fontSize: 16 }))),
+    Object.assign({ x, y, w: CW, colW: [1.75, 2.15, 2.0, CW - 5.9], rowH: [0.48, 0.48, 0.48], objectName: nm('tstrata') }, TB));
+  y += 1.44 + g(0.2);
+  return KF(['**Detection:** sensitivity 0.877, specificity 0.871; 74% of the leaves of grade\u00A01 detected.',
+    '**Grading:** 43% exact but 80% within one grade; most errors fall in a neighbouring grade, as for wheat stripe rust (Cross et al., 2024).',
+    '**Networks** (macro-F1 0.82–0.84) did not beat SVM on 16–17 features.',
+    '**Weakest** at the vegetative stage (0.78) and on 11\u00A0Feb (0.67), when most diseased leaves were grade\u00A01.'], x, y, CW, RED);
+}
+
+justify(column1); justify(column2); justify(column3); justify(column4);
 
 // ---------- conclusions band ----------
 s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y: KY, w: W - 2 * M, h: KH, fill: { color: NAVY }, line: { color: NAVY }, rectRadius: 0.15, objectName: nm('concl') });
@@ -304,7 +363,7 @@ T([{ text: 'Conclusions', options: { fontSize: 44, bold: true, breakLine: true }
 const cons = [
   ['Detection', 'A single ASD leaf-clip spectrum detects white rust reliably: SVM macro-F1 0.845 (95% CI 0.791–0.897), AUC 0.941; 74% of grade-1 leaves detected.'],
   ['Spectral signature', 'Diseased leaves reflect more in the red (+45%) and water bands (+50–70%) and less in the NIR (−9%); the red edge shifts 7.6 nm to shorter wavelengths.'],
-  ['Sensitive features', 'First-derivative bands are the most sensitive (|r| 0.62 at 800 nm); 38 optimal wavelengths in six effective ranges and the WRI (R780, R830) capture the disease.'],
+  ['Sensitive features', 'First-derivative bands are the most sensitive (|r| 0.62 at 800 nm); 38 first-derivative optimal wavelengths (mostly 685–1370 nm) and the WRI (R780, R830; r = −0.59) capture the disease.'],
   ['Grading', 'Neighbouring grades overlap (JM 0.51–0.93): exact six-grade accuracy 43%, but 80% of leaves within one grade; grade score R² 0.50 (RF).'],
   ['Way forward', 'Detection holds across leaf positions, stages and varieties (macro-F1 0.78–0.91); the selected bands and WRI guide UAV hyperspectral mapping in 2026-27.']];
 const cc = [GREEN, RED, GOLD, PURPLE, BLUE], cx0 = M + 4.25, ccw = (W - 2 * M - 4.4 - 4 * 0.18) / 5;
