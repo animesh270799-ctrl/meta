@@ -40,7 +40,7 @@ def fix(xml):
     new, nid = [], 60
     LX, LW, RX, RW = emu(0.45), emu(6.0), emu(6.90), emu(5.98)
     # ---------------- left: physiological basis (Activity 1.7) ----------------
-    new.append(text(nid, LX, emu(1.00), LW, emu(0.32), [p([run('Physiological basis – 11 plant parameters, 4 dates', NAVY, True, 1500)], 1500)])); nid += 1
+    new.append(text(nid, LX, emu(1.00), LW, emu(0.32), [p([run('Physiological basis – 10 plant parameters, 4 dates', NAVY, True, 1500)], 1500)])); nid += 1
     new.append(text(nid, LX, emu(1.32), LW, emu(0.32), [p([run('7 Jan (8 DAI, no symptoms), 18 Jan, 8 Feb, 1 Mar; 48 subplots per date', GREY, False, 1300, True)])], anchor='t')); nid += 1
     s, nid = card(nid, LX, emu(1.68), LW, emu(1.62), LTEAL, TEAL, [
         p([run('Effect of infection (Step 1.7.1)', TEAL, True, 1400)], 1400, 'ctr'),
