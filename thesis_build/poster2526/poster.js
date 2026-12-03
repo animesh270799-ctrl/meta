@@ -81,7 +81,13 @@ function TILE(big, small, x, y, w, h, col, bf) {
   T(small, x + 0.06, y + h * 0.52, w - 0.12, h * 0.46, { fontSize: 14, color: TXT, align: 'center', valign: 'top', margin: 0 });
 }
 function TILEROW(items, x, y, w, h = 1.6, bf = 30) { const tw = (w - (items.length - 1) * 0.15) / items.length; items.forEach((t, i) => TILE(t[0], t[1], x + i * (tw + 0.15), y, tw, h, t[2], bf)); return y + h; }
-function ARROW(x, y, w, h, col = NAVY, wd = 2.5) { s.addShape(pres.shapes.LINE, { x, y, w, h, line: { color: col, width: wd, endArrowType: 'triangle' }, objectName: nm('arrow') }); }
+// PowerPoint refuses a file with a negative width or height, so a leftward or upward arrow is written with positive size and flipped
+function ARROW(x, y, w, h, col = NAVY, wd = 2.5) {
+  const o = { x: w < 0 ? x + w : x, y: h < 0 ? y + h : y, w: Math.abs(w), h: Math.abs(h), line: { color: col, width: wd, endArrowType: 'triangle' }, objectName: nm('arrow') };
+  if (w < 0) o.flipH = true;
+  if (h < 0) o.flipV = true;
+  s.addShape(pres.shapes.LINE, o);
+}
 function BOX(text, x, y, w, h, o = {}) {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: o.fill || WHITE }, line: { color: o.line || NAVY, width: o.lw || 1.25 }, rectRadius: 0.08, objectName: nm('box') });
   T(text, x + 0.05, y, w - 0.1, h, { fontSize: o.fs || 15, color: o.color || TXT, bold: !!o.bold, align: 'center', valign: 'middle', margin: 0.02 });
@@ -418,6 +424,8 @@ T([{ text: 'Acknowledgement', options: { bold: true, color: NAVY, fontSize: 21, 
       const body = inner.replace(/<a:pPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:pPr>)/g, (pp) => { if (first) { first = false; return pp; } fixed++; return ''; });
       return '<a:p>' + body + '</a:p>';
     });
+    // pptxgenjs gives tables shape ids 2, 3, ... that clash with other shapes; PowerPoint needs unique ids, so renumber all
+    let sid = 0; xml = xml.replace(/<p:cNvPr id="\d+"/g, () => '<p:cNvPr id="' + (++sid) + '"');
     zip.file(f, xml, { createFolders: false });
   }
   fs.writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
