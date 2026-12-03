@@ -60,27 +60,7 @@ ax.legend(loc='lower center', bbox_to_anchor=(0.5, -0.17), ncol=3, frameon=False
 ax.text(min(xs), max(ys) + 0.25, 'Healthy block (plots 1–12, uninoculated)                       10 m buffer                       Inoculated block: R3 (13–24), R2 (25–36), R1 (37–48)', fontsize=8.5)
 save(fig, 'g02_layout.png')
 
-# 3 subplot and survey points ------------------------------------------------------
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(10.5, 4.4), gridspec_kw=dict(width_ratios=[1.5, 1]))
-a1.set_xlim(-0.3, 5.3); a1.set_ylim(-0.5, 3.4); a1.set_aspect('equal'); a1.axis('off')
-a1.add_patch(Rectangle((0, 0), 5, 3, fc='#EAF3E5', ec='#333', lw=1.2))
-for x in (2.5,): a1.plot([x, x], [0, 3], 'k-', lw=1)
-a1.plot([0, 5], [1.5, 1.5], 'k-', lw=1)
-for i, (x0, y0) in enumerate([(0, 1.5), (2.5, 1.5), (0, 0), (2.5, 0)]):
-    a1.add_patch(Rectangle((x0 + 0.25, y0 + 0.2), 2.0, 1.1, fill=False, ec='#888', ls='--', lw=0.8))
-    a1.text(x0 + 1.25, y0 + 1.36, 'subplot %d' % (i + 1), ha='center', fontsize=8.5, fontweight='bold')
-    for k, (fx, fy) in enumerate([(0.08, 0.12), (0.92, 0.12), (0.08, 0.88), (0.92, 0.88), (0.5, 0.5)]):
-        px, py = x0 + 0.25 + 2.0 * fx, y0 + 0.2 + 1.1 * fy
-        if k < 4: a1.add_patch(Circle((px, py), 0.08, fc='#C0392B', ec='k', lw=0.5))
-        else: a1.plot(px, py, marker='*', ms=13, color='#1F4E79', mec='k', mew=0.5)
-a1.text(2.5, -0.35, 'Plot 5 m × 3 m → 4 subplots (2.5 m × 1.5 m); dashed line = inner buffer; 5 tagged plants per subplot:\ncentre (blue star = ASD plant) and four corners (red dots), all graded', ha='center', fontsize=8.3)
-a2.set_xlim(0, 10); a2.set_ylim(0, 10); a2.axis('off')
-a2.plot([5, 5], [0.5, 9.3], color='#5B8C3A', lw=3)
-for y, s, lab in ((8.2, 1, 'L3 (3rd fully expanded leaf from top)'), (6.4, -1, 'L5 (5th fully expanded leaf)'), (1.8, 1, 'LL (lowest green leaf)')):
-    a2.add_patch(matplotlib.patches.Ellipse((5 + s * 1.3, y), 2.4, 0.9, angle=s * 20, fc='#8BC34A', ec='#33691E'))
-    a2.text(5 + s * 2.8, y + 0.7, lab, ha='left' if s > 0 else 'right', fontsize=8.3)
-a2.text(5, 0.1, 'Every tagged plant: grade the three leaves 0–9;\ncentre plant: also 2 ASD contact-probe readings per leaf', ha='center', fontsize=8.3)
-save(fig, 'g03_survey.png')
+# 3 subplot and survey points: now drawn to scale (plot 3 m across × 5 m along) in g_survey.py
 
 # 4 timeline -------------------------------------------------------------------------
 import datetime as dt
