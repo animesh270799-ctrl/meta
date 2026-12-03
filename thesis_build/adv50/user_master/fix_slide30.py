@@ -21,7 +21,7 @@ ROWS = [('Hyperspectral', [('Bands: R + FD (966)', 'effective ranges → SHAP to
         ('RGB', [('Colour (9): 6 indices + mean H, S, V', F + ' → ' + RR + ' → top 5'),
                  ('Texture (24 = 8 measures × R, G, B)', F + ' → mRMR top 6 → + TTFI-RGB')], 'pool 12', 'DSF-RGB'),
         ('Thermal', [('Statistics (6) + texture (8)', F + ' → ' + RR + ' → top 5'),
-                     ('Normalised temperatures (4): always kept', 'CTD, CTR, NRCT, difference from healthy plots (not screened)')], 'pool 9', 'DSF-TIR')]
+                     ('Normalised temperatures (4)', 'CTD, CTR, NRCT, difference from healthy plots \u2192 not screened, always passed to VIF')], 'pool 9', 'DSF-TIR')]
 NOTE = ['Run once per task (A, B, C) on the 33 training plots; ReliefF for Tasks A and B (classes), RReliefF for Task C (DI %), k = 10.',
         'Per camera, so about 1000 HS candidates cannot swamp the few RGB and thermal features; VIF drops the largest value one at a time until all < 10.']
 OUTPUT = 'one disease-specific feature set (DSF) per camera and task (4 × 3 = 12); cameras are joined only in Objective 2.'
