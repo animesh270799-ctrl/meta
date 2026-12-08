@@ -13,3 +13,4 @@ B DT-EDNet k 4 epochs 68 best 8 0.4155 116 s
 B ResNet18 k 4 epochs 67 best 7 0.4545 296 s
 nohup: failed to run command './run_nn.sh': Permission denied
 B ConvNeXt V2-Atto k 4 epochs 73 best 13 0.4059 454 s
+B EfficientNet-B0 k 4 epochs 81 best 21 0.3744 747 s

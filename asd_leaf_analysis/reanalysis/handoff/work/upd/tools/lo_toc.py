@@ -1,5 +1,5 @@
 import sys, time, subprocess, os
-sys.path.insert(0, '/root/.claude/skills/synced/4f45d97b-0a27-4cd4-81ca-4f53ae4b645e_3447a982-a016-432c-b6ed-4390ec73d1e4/docx/scripts')
+sys.path.insert(0, '/root/.claude/skills/synced/9bf50f97-a337-4b6b-8c8b-ebd229b7e0d3_d565bc3b-4006-4195-b033-a8c25dfdc114/docx/scripts')
 from office.soffice import get_soffice_env
 import uno
 from com.sun.star.beans import PropertyValue

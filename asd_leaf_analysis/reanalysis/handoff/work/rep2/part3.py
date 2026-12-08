@@ -39,7 +39,7 @@ def checks(r):
          ['L5.6','JM = 2(1 − e^−B) recomputed in Excel from the Bhattacharyya distance B of every class pair; all JM within 0–2','PASS'],
          ['L5.7','Explained variance of the 401 components sums to 100% (SUM); cosine similarity and SAM of two leaves recomputed from their reflectance with SUMPRODUCT, SQRT and ACOS equal Python (< 1e-9); cosine matrix diagonal = 1','PASS'],
          ['L6','Class counts (COUNTIF) and weights w = N/(K·n) recomputed; Σ n·w = N; SFFS subsets inside the task DSF; scalers fitted on the real training leaves only (before oversampling)','PASS'],
-         ['L6','Pooled out-of-fold macro-F1 of every ML model recomputed with COUNTIFS / SUMXMY2 from the out-of-fold predictions of the 1571 training leaves: difference < 1e-6','PASS'],
+         ['L6','Pooled out-of-fold macro-F1 of every ML model recomputed with COUNTIFS from the out-of-fold predictions of the 1571 training leaves: difference < 1e-6','PASS'],
          ['L7','Every metric of every model recomputed with Excel formulas from the test predictions (confusion matrices, OA, BA, macro-F1, MCC, kappa, sensitivity, specificity, within-one, QWK, MAE, AMAE): difference < 1e-6','PASS'],
          ['L7','Each point estimate inside its plot-bootstrap 95% CI; 684 test leaves per model; the model files reproduce the test predictions','PASS']]
     replace_tbl(r,cap,['Step','Check','Result'],keep+new,[1,7,1.2],bold_first_col=True)

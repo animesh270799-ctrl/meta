@@ -72,8 +72,6 @@ def _predict_net(path, X):
             t = Fn.interpolate(t, size=(32, 32), mode='nearest')  # DEV-6: enlarged to 32 x 32
     with torch.no_grad():
         o = torch.cat([net(t[i:i + 256]) for i in range(0, len(t), 256)])
-    if m['task'] == 'C':
-        return m['task'], o.squeeze(1).numpy().astype(float), None
     pr = torch.softmax(o, 1).numpy()
     return m['task'], pr.argmax(1), pr
 
@@ -86,8 +84,8 @@ def _predict_ml(path, X):
     if m['pls_da']:
         out = est.predict(Xs); return m['task'], out.argmax(1), None
     p = np.ravel(est.predict(Xs))
-    pr = est.predict_proba(Xs) if hasattr(est, 'predict_proba') and m['task'] != 'C' and getattr(est, 'probability', True) else None
-    return m['task'], (p.astype(float) if m['task'] == 'C' else p.astype(int)), pr
+    pr = est.predict_proba(Xs) if hasattr(est, 'predict_proba') and getattr(est, 'probability', True) else None
+    return m['task'], p.astype(int), pr
 
 
 def features_of(path):
@@ -96,7 +94,7 @@ def features_of(path):
     import joblib; return list(joblib.load(path)['features'])
 
 
-def predict(path, df, clip=True):
+def predict(path, df):
     """Returns (task, raw prediction, probabilities or None, DataFrame of readable outputs)."""
     cols = features_of(path)
     miss = [c for c in cols if c not in df.columns]
@@ -108,10 +106,8 @@ def predict(path, df, clip=True):
     if task == 'A':
         out['pred_class'] = p; out['pred_label'] = np.where(p == 1, 'diseased', 'healthy')
         if pr is not None: out['prob_diseased'] = pr[:, 1]
-    elif task == 'B':
-        out['pred_class'] = p; out['pred_grade'] = [GRADES[i] for i in p]
     else:
-        out['pred_grade_value'] = np.clip(p, 0, 9) if clip else p
+        out['pred_class'] = p; out['pred_grade'] = [GRADES[i] for i in p]
     return task, p, pr, out
 
 

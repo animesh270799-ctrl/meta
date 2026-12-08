@@ -54,7 +54,7 @@ for t in 'AB':
         o=res.mlres(t,m)
         if not o: continue
         yy=target(t)[TR]; sc=f1_score(yy,o['oof'],average='macro') if t!='C' else -np.sqrt(np.mean((yy-o['oof'])**2)); oo.append(abs(sc-o['grid_cv']))
-chk(f'L6 pooled out-of-fold score (macro-F1 or −RMSE) of {len(oo)} ML models recomputed from the saved predictions (max |difference|)',max(oo),0,1e-9)
+chk(f'L6 pooled out-of-fold macro-F1 of {len(oo)} ML models recomputed from the saved predictions (max |difference|)',max(oo),0,1e-9)
 dd=[]
 for f in sorted(glob.glob('models/ml_*.joblib')):
     mm=joblib.load(f)
@@ -64,7 +64,7 @@ import predict
 dm=[];dn=[]
 for f in sorted(glob.glob('models/*.joblib'))+sorted(glob.glob('models/*.pt')):
     n=os.path.basename(f).rsplit('.',1)[0]; o=pickle.load(open('out/'+n+'.pkl','rb'))
-    _,p,_,_=predict.predict(f,FEAT.loc[TE],clip=False); d=float(np.abs(np.asarray(p,float)-np.asarray(o['test_pred'],float)).max())
+    _,p,_,_=predict.predict(f,FEAT.loc[TE]); d=float(np.abs(np.asarray(p,float)-np.asarray(o['test_pred'],float)).max())
     (dn if f.endswith('.pt') else dm).append(d)
 chk(f'{len(dm)} ML model files (.joblib) reproduce the reported test predictions through predict.py (max |difference|)',max(dm),0,1e-9)
 if dn: chk(f'{len(dn)} network files (.pt) reproduce the reported test classes / values through predict.py (max |difference|)',max(dn),0,1e-4)

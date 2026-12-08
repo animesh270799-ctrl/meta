@@ -1,1 +1,5 @@
 A DNN-F1 k 4 epochs 184 best 124 0.9093 27 s
+B DNN-F1 k 4 epochs 286 best 226 0.4248 12 s
+  L=nn.TransformerEncoderLayer(d,h,2*d,drop,activation='gelu',batch_first=True,norm_first=True); s.ttb=nn.TransformerEncoder(L,4)
+A DT-EDNet k 4 epochs 72 best 12 0.8915 96 s
+A ResNet18 k 4 epochs 88 best 28 0.9039 444 s
