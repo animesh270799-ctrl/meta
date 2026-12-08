@@ -65,3 +65,4 @@ asd_leaf_analysis/reanalysis/models/**/*.joblib
 asd_leaf_analysis/reanalysis/handoff/work/upd/lo/
 asd_leaf_analysis/reanalysis/handoff/work/rerun/out/prev_*.pkl
 asd_leaf_analysis/reanalysis/handoff/work/rerun/out/*.partial.pkl
+asd_leaf_analysis/**/*.pdf
