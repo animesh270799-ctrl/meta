@@ -62,6 +62,9 @@ asd_leaf_analysis/reanalysis/handoff/work/rerun/__pycache__/
 asd_leaf_analysis/**/__pycache__/
 asd_leaf_analysis/reanalysis/models/**/*.pt
 asd_leaf_analysis/reanalysis/models/**/*.joblib
+asd_leaf_analysis/reanalysis/final_package/models/*.pt
+asd_leaf_analysis/reanalysis/final_package/models/*.joblib
+asd_leaf_analysis/**/*.zip
 asd_leaf_analysis/reanalysis/handoff/work/upd/lo/
 asd_leaf_analysis/reanalysis/handoff/work/rerun/out/prev_*.pkl
 asd_leaf_analysis/reanalysis/handoff/work/rerun/out/*.partial.pkl
