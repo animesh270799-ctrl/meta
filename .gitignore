@@ -50,3 +50,15 @@ thesis_build/asdL2/deliv/cr_demo.pkl
 thesis_build/asdL2/deliv/__pycache__/
 thesis_build/asdL2/__pycache__/
 thesis_build/review/content.json
+# ASD 2025-26 re-analysis handoff: large data, model weights, figures and Office files stay local
+asd_leaf_analysis/**/*.pptx
+asd_leaf_analysis/**/*.docx
+asd_leaf_analysis/**/*.xlsx
+asd_leaf_analysis/reanalysis/handoff/work/rerun/data.pkl
+asd_leaf_analysis/reanalysis/handoff/work/rerun/out/sep*.pkl
+asd_leaf_analysis/reanalysis/handoff/work/rerun/models/
+asd_leaf_analysis/reanalysis/handoff/work/rerun/fig/
+asd_leaf_analysis/reanalysis/handoff/work/rerun/__pycache__/
+asd_leaf_analysis/**/__pycache__/
+asd_leaf_analysis/reanalysis/models/**/*.pt
+asd_leaf_analysis/reanalysis/models/**/*.joblib
