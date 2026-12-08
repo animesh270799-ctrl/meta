@@ -803,7 +803,14 @@ for sid, tk, T, chosen, bl, x in ((3, 'A', TA, ca, bA, 0.40), (4, 'B', TB, cb, b
     ch.legend.position = XL_LEGEND_POSITION.BOTTOM
     ch.legend.include_in_layout = False
     ch.legend.font.size = Pt(9)
-conclusion(s, 7, f'Chosen before the test: {ca} (A, {f3(ra.macro_F1)}) and {cb} (B, {f3(rb.macro_F1)}). Highest on the test: {tA} ({f3(TA.loc[tA, "macro_F1"])}) and {nm(tB)} ({f3(TB.loc[tB, "macro_F1"])}) – inside the confidence intervals; every model is far above the baseline.')
+def _ci_rel(T, c, t_):
+    # where the highest test score lies relative to the 95% CI of the chosen model
+    if t_ == c: return 'the chosen model'
+    v = T.loc[t_, 'macro_F1']
+    if T.loc[c, 'CI_low'] <= v <= T.loc[c, 'CI_high']: return "inside the chosen model's CI"
+    ov = T.loc[t_, 'CI_low'] <= T.loc[c, 'CI_high'] and T.loc[c, 'CI_low'] <= T.loc[t_, 'CI_high']
+    return ('above' if v > T.loc[c, 'CI_high'] else 'below') + " the chosen model's CI" + ('; the intervals overlap' if ov else '')
+conclusion(s, 7, f'Chosen before the test: {ca} (A, {f3(ra.macro_F1)}) and {cb} (B, {f3(rb.macro_F1)}). Highest test: {tA} ({f3(TA.loc[tA, "macro_F1"])}, {_ci_rel(TA, ca, tA)}) and {nm(tB)} ({f3(TB.loc[tB, "macro_F1"])}, {_ci_rel(TB, cb, tB)}). Every model is far above the baseline.')
 
 # --- 46 Task A
 s = S(46)

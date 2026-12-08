@@ -280,6 +280,17 @@ def notes_for(OLD, G):
         'OUTPUT – Test metrics of every model, by task and by stratum.')
 
     # ------------------------------------------------------------------ 48 (main metric)
+    def _ci_sentence(task, T, c, t_):
+        f = lambda m: f"{T.loc[m, 'CI_low']:.3f}–{T.loc[m, 'CI_high']:.3f}"
+        if t_ == c: return f'In Task {task} the chosen model also has the highest test score.'
+        v = T.loc[t_, 'macro_F1']
+        if T.loc[c, 'CI_low'] <= v <= T.loc[c, 'CI_high']:
+            return (f'In Task {task} the highest test score ({nm(t_)}, {v:.3f}) lies inside the 95% confidence interval of the chosen {nm(c)} '
+                    f'({f(c)}), so the test cannot rank the top models.')
+        ov = T.loc[t_, 'CI_low'] <= T.loc[c, 'CI_high'] and T.loc[c, 'CI_low'] <= T.loc[t_, 'CI_high']
+        return (f'In Task {task} {nm(t_)} ({v:.3f}) lies {"above" if v > T.loc[c, "CI_high"] else "below"} the 95% confidence interval of the chosen {nm(c)} ({f(c)})'
+                + (f', but the two intervals overlap ({nm(t_)} {f(t_)})' if ov else '')
+                + f'; {nm(t_)} had the lower inner score ({T.loc[t_, "inner"]:.3f} vs {T.loc[c, "inner"]:.3f}), so it was not chosen.')
     def order(T):
         ms_ = models(T)
         return '; '.join(f'{nm(m)} {T.loc[m, "macro_F1"]:.3f} (inner {T.loc[m, "inner"]:.3f})' for m in sorted(ms_, key=lambda m: -T.loc[m, 'macro_F1']))
@@ -288,7 +299,7 @@ def notes_for(OLD, G):
         'CHARTS – Grey = inner score (pooled out-of-fold macro-F1 for machine learning, best validation macro-F1 for networks); coloured = test macro-F1 with its 95% confidence interval (whiskers); ★ = chosen model.\n'
         f'Task A (test, inner): {order(TA)}. Baseline {bA.macro_F1:.3f}.\n'
         f'Task B (test, inner): {order(TB)}. Baseline {bB.macro_F1:.3f}.\n\n'
-        f'INTERPRETATION – The chosen models are {ca} (A) and {cb} (B). The highest test scores ({tA} in A, {nm(tB)} in B) lie inside the confidence intervals of the chosen models, so the test cannot rank the top models; picking the test winner afterwards would overstate the result. Inner scores are higher than test scores because the features, settings and epochs were chosen to maximise them (selection on the same leaves). The linear PLS-DA is clearly the weakest; every model is far above the baseline.\n\n'
+        f'INTERPRETATION – The chosen models are {ca} (A) and {cb} (B). {_ci_sentence("A", TA, ca, tA)} {_ci_sentence("B", TB, cb, tB)} Picking the test winner afterwards would overstate the result (Cawley and Talbot, 2010). Inner scores are higher than test scores because the features, settings and epochs were chosen to maximise them (selection on the same leaves). The linear PLS-DA is clearly the weakest; every model is far above the baseline.\n\n'
         'OUTPUT – Chosen model and its honest test score per task.')
 
     # ------------------------------------------------------------------ 49 (Task A)
