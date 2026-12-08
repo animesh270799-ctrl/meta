@@ -36,8 +36,9 @@ def l6(r):
                               '• Nguyen et al. (2023): Wheat yellow rust; class weights computed to offset the unequal number of samples in each disease status.',
                               '• Cuenca-Romero et al. (2024): Wheat yellow and brown rust; oversampling (SMOTE) compared when applied to the whole data set and to the training set only – only the latter keeps the test data real.',
                               '• Batista et al. (2004): Random oversampling performed as well as more complex oversampling methods on imbalanced data.',
-                              '• Ojo and Zahid (2023): Plant disease images; class-weighted deep classifiers to counter class imbalance.',
-                              '• Menon et al. (2013): Weighting the loss by the inverse class frequency is statistically consistent for balanced accuracy.',
+                              '• Ojo and Zahid (2023): Plant disease images; data-level balancing (oversampling, SMOTE and GAN-generated images) for imbalanced classes.',
+                              '• Miftahushudur et al. (2025): Survey of imbalance methods in agriculture; cost-sensitive learning (class-weighted loss) is a standard algorithm-level remedy.',
+                              '• Menon et al. (2013): Weighting the loss by the inverse class frequency is statistically consistent for balanced accuracy (two-class case).',
                               '• Forman and Scholz (2010): Averaging F1 over folds is biased when folds are small or unbalanced; pooling the fold predictions before computing F1 is not.',
                               '• Cawley and Talbot (2010): Choosing a model with the data used to report its performance makes that performance optimistic.'],
        'How it was done with my data':[f'• ML: 8 model × task runs (SVM, RF, k-NN, PLS-DA × tasks A, B); SFFS kept {min(len(o["sub"]) for o in ml.values())}–{max(len(o["sub"]) for o in ml.values())} of the 15–16 DSF features (each run in the table below).',
@@ -51,13 +52,13 @@ def l6(r):
                                  'The GroupKFold(3) folds of L2 were kept: every grade occurs in every fold and the pooled out-of-fold score does not depend on fold size, so stratified grouped folds would only have changed the folds already used in L5.2.',
                                  'The 4 × 4 pseudo-image is smaller than the input the image networks were designed for; it is enlarged to 32 × 32 (DEV-6).'],
        'Interview question':'Why choose the best model by the inner score and not by the test score? → Choosing on the test leaves would make the reported test result optimistic (Cawley and Talbot, 2010); the test leaves only report how well the chosen model works on new plots.',
-       'References':'Ma et al. (2026); Tian et al. (2021); Lv et al. (2023); Chen et al. (2023); Mandal et al. (2023); Nguyen et al. (2023); Cuenca-Romero et al. (2024); Batista et al. (2004); Ojo and Zahid (2023); Menon et al. (2013); Forman and Scholz (2010); Cawley and Talbot (2010); Pudil et al. (1994); Cortes and Vapnik (1995); Breiman (2001); Wold et al. (2001); Barker and Rayens (2003); He et al. (2016); Tan and Le (2019); Woo et al. (2023); Loshchilov and Hutter (2019)'}
+       'References':'Ma et al. (2026); Tian et al. (2021); Lv et al. (2023); Chen et al. (2023); Mandal et al. (2023); Nguyen et al. (2023); Cuenca-Romero et al. (2024); Batista et al. (2004); Ojo and Zahid (2023); Miftahushudur et al. (2025); Menon et al. (2013); Forman and Scholz (2010); Cawley and Talbot (2010); Pudil et al. (1994); Cortes and Vapnik (1995); Breiman (2001); Wold et al. (2001); Barker and Rayens (2003); He et al. (2016); Tan and Le (2019); Woo et al. (2023); Loshchilov and Hutter (2019)'}
     mlrows=[[t,('PLS-DA' if m=='PLS' else m),len(res.DSF[t]),len(o['sub']),', '.join(o['sub']),f3(o['sffs_cv']),pfmt(o['grid_best']),f3(o['grid_cv'])] for (t,m),o in ml.items()]
     imb=[['SVM','class_weight = balanced (w_c = N/(K·n_c)) in the hinge loss','A, B','Menon et al. (2013); Nguyen et al. (2023)'],
          ['Random forest','class_weight = balanced in the Gini criterion of every tree','A, B','Menon et al. (2013); Nguyen et al. (2023)'],
          ['k-NN','random oversampling of the training part (after the scaler)','A, B','Batista et al. (2004); Cuenca-Romero et al. (2024)'],
          ['PLS-DA','random oversampling of the training part (after the scaler)','A, B','Batista et al. (2004); Cuenca-Romero et al. (2024)'],
-         ['Networks','class-weighted cross-entropy; epoch chosen by validation macro-F1','A, B','Ojo and Zahid (2023); Nguyen et al. (2023)'],
+         ['Networks','class-weighted cross-entropy; epoch chosen by validation macro-F1','A, B','Nguyen et al. (2023); Miftahushudur et al. (2025)'],
          ['SFFS and grid search','pooled out-of-fold macro-F1 as the criterion','A, B','Forman and Scholz (2010)'],
          ['Choice of the best model','highest inner score; test leaves not used','A, B','Cawley and Talbot (2010)']]
     cw=[['A','healthy',nA[0],f'{wA[0]:.3f}',fA[0],f'{fwA[0]:.3f}'],['A','diseased',nA[1],f'{wA[1]:.3f}',fA[1],f'{fwA[1]:.3f}']]+[['B',f'grade {g}',nB[i],f'{wB[i]:.3f}',fB[i],f'{fwB[i]:.3f}'] for i,g in enumerate(res.G)]

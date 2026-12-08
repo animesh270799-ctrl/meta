@@ -113,7 +113,7 @@ def lit(r):
     bn=max(nets,key=lambda m:A.loc[m,'macro_F1']); rng=max(A.loc[nets,'macro_F1'])-min(A.loc[nets,'macro_F1'])
     dt='DT-EDNet is the best network' if bn=='DT-EDNet' else f'DT-EDNet ({A.loc["DT-EDNet","macro_F1"]:.3f}) is not the best network ({bn} {A.loc[bn,"macro_F1"]:.3f})'
     rows=[keep['Hueni'],keep['Shukla'],
-          ['Cross et al. (2024)','Wheat stripe rust leaf spectra, 10 classes: exact accuracy 45–52%, 79–96% within one class.',f'Six grades ({b}): OA {B.loc[b,"OA"]:.2f}, within one grade {B.loc[b,"within1"]:.2f}.','Same pattern: neighbouring grades overlap; within-one accuracy is much higher than exact accuracy.'],
+          ['Cross et al. (2024)','Wheat stripe rust leaf spectra, 10 classes: leaf models: exact accuracy 45–52%, 79–86% within one class (canopy model 96%).',f'Six grades ({b}): OA {B.loc[b,"OA"]:.2f}, within one grade {B.loc[b,"within1"]:.2f}.','Same pattern: neighbouring grades overlap; within-one accuracy is much higher than exact accuracy.'],
           ['Zhang et al. (2022)','Rice leaf blast grades from hyperspectral images of whole leaves: 88–98% accuracy (SVM, PNN).',f'Six grades OA {B.loc[b,"OA"]:.2f} ({b}); detection OA {A.loc[a,"OA"]:.2f} ({a}).','Lower for grades: a leaf-clip spectrum samples a small part of the leaf, while the grade describes the whole leaf.'],
           ['Ma et al. (2026)','Rice blast: DT-EDNet best of the compared networks (canopy hyperspectral).',f'Task A macro-F1: {nf}.',f'Not confirmed: on the leaf DSF the networks differ by {rng:.3f} in macro-F1 and {dt}; the DSF (15–16 tabular features) gives the pseudo-image little spatial structure.'],
           ['Mandal et al. (2023)','Rice blast canopy spectra: almost all severity pairs separable (JM > 1.92) except levels 4 and 5.',f'Only grade 0 vs 9 nearly separable (JM {JM[0,5]:.2f}); 0 vs 1 {JM[0,1]:.2f}; neighbouring diseased grades JM {min(nb[1:]):.2f}–{max(nb[1:]):.2f}.','Partly: leaf grades of white rust overlap more than canopy levels of rice blast.'],
@@ -181,7 +181,9 @@ def appendix(r):
           ['reanalysis/scripts/evalm2.py','L7','test metrics, CIs, baselines, strata, low severity'],
           ['reanalysis/scripts/verify_v3.py','L2, L5.4–L7','independent recomputation of the re-analysed steps'],
           ['reanalysis/scripts/predict.py','use','apply a saved model file to new leaf features'],
-          ['reanalysis/scripts/sty.py, figs_a.py, figs_b.py, fig_order.py','figures','figures of L5.4–L7 and the order of the steps']]
+          ['reanalysis/scripts/sty.py, figs_a.py, figs_b.py, fig_order.py','figures','figures of L5.4–L7 and the order of the steps'],
+          ['reanalysis/scripts/newan.py','L5.4, L7','per-class F1 of every model, scatter matrix of the important indices, F1 by date and its trend'],
+          ['reanalysis/scripts/content.py, renum.py','all','shared text of the step details, architectures, discussion and conclusion; step numbering']]
     replace_tbl(r,cap,['File','Step','Content'],rows,[3,1.3,4],bold_first_col=False)
 
 def run(r):

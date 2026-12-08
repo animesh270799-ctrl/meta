@@ -983,7 +983,7 @@ add_table(sI, 5.95, 1.00, [1.50, 3.45, 2.00], [
     ['Where', 'How the imbalance is handled', 'Reference'],
     [[('SVM, random forest', True)], 'balanced class weights w = N/(K·n)', 'Nguyen et al. (2023)'],
     [[('k-NN, PLS-DA', True)], 'random oversampling of the training part only, after the scaler is fitted on the real leaves; test leaves stay real', 'Batista et al. (2004); Cuenca-Romero et al. (2024)'],
-    [[('Networks', True)], 'class-weighted cross-entropy', 'Ojo and Zahid (2023); Menon et al. (2013)'],
+    [[('Networks', True)], 'class-weighted cross-entropy', 'Nguyen et al. (2023); Miftahushudur et al. (2025)'],
     [[('SFFS, grid search', True)], 'macro-F1 of the pooled out-of-fold predictions (not the mean of fold scores)', 'Forman and Scholz (2010)'],
     [[('Model choice', True)], 'highest inner score, fixed before the test', 'Cawley and Talbot (2010)'],
     [[('Test', True)], 'class-balanced metrics (macro-F1, BA, MCC, AMAE) and a majority-class baseline', 'Brodersen et al. (2010); Chicco and Jurman (2020); Baccianella et al. (2009)'],

@@ -64,7 +64,7 @@ Files
 Inputs
 - One row per leaf. The columns must include every feature named in the model file (key "features"); other columns are copied to the output.
 - The inputs are the RAW values of the disease-specific feature set (DSF): first-derivative bands (FDxxx, from the 5-nm reflectance
-  smoothed with Savitzky-Golay), spectral indices and continuum-removal parameters, exactly as in the sheet L5_features of the workbook.
+  smoothed with Savitzky-Golay), spectral indices and continuum-removal parameters, exactly as in the sheet 'Step 5 features' of the workbook.
   Do NOT z-score the inputs: each model file holds its own scaling constants (scaler of the ML pipelines; mean and sd of the
   1045 network-fitting leaves for the networks) and applies them itself.
 
@@ -77,7 +77,7 @@ Outputs
 - Task B: pred_class (0-5) and pred_grade (0, 1, 3, 5, 7, 9).
 
 Requirements: Python 3, numpy, pandas, scikit-learn, joblib; for the .pt files also torch and timm.
-Check: every file reproduces the test predictions reported in the methodology report and the workbook (sheet L7_Predictions) exactly.
+Check: every file reproduces the test predictions reported in the methodology report and the workbook (sheet 'Step 7 Predictions') exactly.
 """
 open(os.path.join(DEST, 'README.txt'), 'w').write(readme)
 print('saved', DEST)

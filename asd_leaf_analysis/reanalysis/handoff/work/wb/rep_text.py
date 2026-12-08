@@ -46,6 +46,8 @@ class ReportText:
             if len(R) > 3 and R[0][0] == 'Item' and R[0][1].startswith('Step '):
                 title = R[0][1]
                 code = title.split(' – ')[0].replace('Step ', '').strip()
+                if re.match(r'^\d', code):            # steps renumbered 1 … 7 (8 Dec 2026); the builder still keys on L codes
+                    code = 'L' + code
                 out[code] = (title, [(r[0], r[1]) for r in R[1:]])
         return out
 

@@ -887,7 +887,7 @@ CHECK_ROWS = (5, 4 + len(allc))
 # Findings
 ws = text_sheet('Findings', 'Main findings and comparison with the disease papers of the methodology')
 ws.cell(4, 1, 'Main findings').font = F_CAP
-fnd = [p for p in RT.section('20. Main findings') if not p.startswith('Comparison')]
+fnd = [p for p in (RT.section('Summary of the main findings') or RT.section('20. Main findings')) if not p.startswith('Comparison')]
 for k, t in enumerate(fnd):
     c = ws.cell(5 + k, 1, '• ' + t); c.font = F_B; c.alignment = A_WRAP; ws.merge_cells(start_row=5 + k, start_column=1, end_row=5 + k, end_column=4)
     ws.row_dimensions[5 + k].height = max(15, 14 * (len(t) // 150 + 1))
@@ -943,6 +943,10 @@ for ws in wb.worksheets:
 # =============================================================================================== remove L8, order sheets, save
 for name in ('L8', 'L8_Predictions'):
     if name in wb.sheetnames: wb.remove(wb[name])
+import wb_new                                    # sheets added on 8 Dec 2026
+FINAL_ORDER = wb_new.add(wb, FINAL_ORDER, CARDS)
+for ws in wb.worksheets:
+    if ws.title in wb_new.DESC and ws.title not in ('Step 5.4 Scatter A', 'Step 5.4 Scatter B'): fix_heights(ws)
 assert sorted(wb.sheetnames) == sorted(FINAL_ORDER), set(wb.sheetnames) ^ set(FINAL_ORDER)
 wb._sheets = [wb[n] for n in FINAL_ORDER]
 wb.active = 0
