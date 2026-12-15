@@ -149,7 +149,7 @@ txt = [
     ('How the plot spectrum was made', f_bold),
     ('Image 240226_corrected_bg0 (483 bands, 399.4–2397.6 nm); plot polygons 48_plot_roi_new.xml (ROI #k = Plot k). Every pixel whose centre lies inside the polygon is used, '
      'except background pixels (value 0 = outside the crop ROI mask). Plot spectrum = mean of these pixels in each band; SD = standard deviation (n − 1). No endmembers are used.', f_note),
-    ('Reflectance includes the +0.17925 offset of 240226_corrected_bg0. Subtract 0.17925 from the mean to get the reflectance before the offset (SD does not change).', f_note),
+    ('Reflectance includes the +0.17925 offset of 240226_corrected_bg0, kept on purpose so that all reflectance values are positive (decision of 16 Dec 2026). The same constant is added to every band and every pixel, so the spectral shape and the SD do not change.', f_note),
     ('Polygons of plots 1, 45 and 48 run slightly past the image edge; only the pixels inside the image are used (see Plot info).', f_note),
     ('Empty rows in the data mark the water-absorption gaps (898.6–916.2, 1329.4–1461.4, 1779.5–1971.5 nm), so chart lines break there.', f_note),
     ('Chart colours in "Mean spectra" follow the severity level at the time the file was made; the class-mean sheet recalculates by itself.', f_note),
