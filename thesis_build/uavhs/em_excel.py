@@ -9,6 +9,8 @@ Output: one sheet per plot with Keep switches (1/0), a chart of the 30 endmember
         layout); and the user's DI workbook (sheets Plot_DI and 240226) copied unchanged.
 
 Run   : python3 -I em_excel.py DATA_DIR OUT.xlsx PLOT_DI.xlsx
+        DATA_DIR holds orig.sli/.hdr + pos.sli/.hdr (first SMACC run), or lib.sli/.hdr
+        (SMACC run on 240226_corrected_bg0 = image + 0.17925, background 0; notebook smacc_30_endmembers_per_plot).
 """
 import re
 import sys
@@ -39,10 +41,15 @@ def read_lib(stem):
     return names, wl, x
 
 
-names, wl, R = read_lib('orig')
-names_p, wl_p, Rp = read_lib('pos')
-assert names == names_p and np.allclose(wl, wl_p)
-assert np.abs((Rp - R) - OFFSET).max() < 1e-6, 'positive library is not original + 0.1794'
+import os
+BG0 = not os.path.exists(f'{DATA}/orig.sli')       # new run: one library lib.sli (image 240226_corrected_bg0)
+if BG0:
+    names, wl, R = read_lib('lib')
+else:
+    names, wl, R = read_lib('orig')
+    names_p, wl_p, Rp = read_lib('pos')
+    assert names == names_p and np.allclose(wl, wl_p)
+    assert np.abs((Rp - R) - OFFSET).max() < 1e-6, 'positive library is not original + 0.1794'
 assert len(names) == N_PLOT * N_EM and R.shape[1] == len(wl) == 483
 for k, n in enumerate(names):          # order: Plot1 EM1..EM30, Plot2 EM1.., ...
     p, e = divmod(k, N_EM)
@@ -175,6 +182,11 @@ ws0.title = 'Read me'
 ws0.sheet_view.showGridLines = False
 ws0.column_dimensions['A'].width = 4
 ws0.column_dimensions['B'].width = 120
+SRC_BG0 = [
+    ('Input: All_plots_SMACC30_240226_bg0.sli/.hdr (ENVI spectral library, 1440 spectra = 48 plots × 30 endmembers, 483 bands, 399.4–2397.6 nm) from the notebook smacc_30_endmembers_per_plot.ipynb: SMACC run on every plot of the image 240226_corrected_bg0 with the ROI file 48_plot_roi_new.xml (ROI #k = Plot k; background pixels left out). Names give the pixel of each endmember (s = sample, l = line, ENVI 1-based).', f_note),
+    ('Reflectance = image 240226_corrected_bg0 = subset_200526 + 0.17925 on the field pixels (all values are positive; lowest value 0.186 at 450 nm). Subtract 0.17925 to get the reflectance before the offset; the spectral shapes and your choice of endmembers do not change.', f_note),
+    ('Polygons of plots 1, 45 and 48 run slightly past the image edge; only the pixels inside the image were used.', f_note),
+]
 txt = [
     ('SMACC endmembers of the 48 plots – Headwall hyperspectral image of 24 Feb 2026', f_title),
     ('', None),
@@ -196,9 +208,11 @@ txt = [
     ('Chart helper columns (grey) = the reflectance when Keep = 1, otherwise NA() (Excel shows N/A with a # sign), so a removed endmember is not drawn. N/A in those columns is intended.', f_note),
     ('', None),
     ('Data source and checks', f_bold),
+] + (SRC_BG0 if BG0 else [
     ('Input: All_plots_SMACC30_240226_positive_original_reflectance.sli/.hdr (ENVI spectral library, 1440 spectra = 48 plots × 30 endmembers, 483 bands, 399.4–2397.6 nm). Names give the pixel of each endmember (s = sample, l = line).', f_note),
     ('Values are the ORIGINAL reflectance (SMACC offset 0.1794 removed). The "positive" library (All_plots_SMACC30_240226_positive.sli) was checked: it equals original + 0.1794 for all 695 520 values, so the spectral shapes and your choice of endmembers are the same in both; add 0.1794 to any value to get the positive library.', f_note),
     ('Note: many endmembers are negative in the visible region (median −0.13 at 670 nm), while the plot-mean reflectance of the same image is positive (≈ 0.02 at 670 nm). SMACC picks the most extreme pixels, so negative or very dark endmembers are likely noise or shadow pixels – check them first.', f_note),
+]) + [
     ('Empty rows in the data tables mark the removed water-absorption regions (898.6–916.2, 1329.4–1461.4 and 1779.5–1971.5 nm), so the chart lines break there.', f_note),
     ('Field layout (your layout image; it matches the plot plan used in the earlier 2025-26 files): Healthy block = plots 1–12 (fungicide-sprayed); R3 = plots 13–24, R2 = 25–36, R1 = 37–48 (unsprayed). Treatment DxVy = sowing date D1–D4 (9 Dec, 18 Dec, 27 Dec 2025, 9 Jan 2026) × variety V1–V3; each block has all 12 treatments once.', f_note),
     ('Disease index (your Plot_DI sheet): DI = Σ(x × f) / (9 × Σf) × 100, x = leaf rating 0, 1, 3, 5, 7, 9, f = number of leaves at that rating (Liu et al., 2024, Computers and Electronics in Agriculture 225, 109285, https://doi.org/10.1016/j.compag.2024.109285). Leaf rating key: Bisht, K.S., Rana, M., Upadhyay, P., Awasthi, R.P. (2018). Disease assessment key for white rust disease caused by Albugo candida, in rapeseed-mustard. Plant Pathology Journal 17(1), 11–18, https://doi.org/10.3923/ppj.2018.11.18 (your sheet says Bisht et al., 2015; the published key is 2018).', f_note),
@@ -235,7 +249,7 @@ for p in range(1, N_PLOT + 1):
     X = R[(p - 1) * N_EM: p * N_EM]
     ws['A1'] = f'Plot {p} – {block(p)}, {TRT[p]} ({status(p)}) – 30 SMACC endmembers, Headwall hyperspectral image of 24 Feb 2026'
     ws['A1'].font = f_title
-    ws['A2'] = 'Type 0 in column C to remove an endmember, 1 to keep it. The endmember chart, the average column and the average chart update at once. Reflectance = original (offset 0.1794 removed).'
+    ws['A2'] = 'Type 0 in column C to remove an endmember, 1 to keep it. The endmember chart, the average column and the average chart update at once. ' + ('Reflectance = image 240226_corrected_bg0 (= corrected reflectance + 0.17925).' if BG0 else 'Reflectance = original (offset 0.1794 removed).')
     ws['A2'].font = f_note
     for c, t in enumerate(['Endmember', 'Pixel (sample, line)', 'Keep (1 = keep, 0 = remove)', 'Red 660–690 nm', 'NIR 780–880 nm', 'NIR − red'], start=1):
         hdr(ws, 4, c, t)
