@@ -153,6 +153,8 @@ def new_chart(title, ytitle='Reflectance', legend=True):
     ch.x_axis.majorGridlines = None
     ch.y_axis.number_format = '0.00'
     ch.x_axis.number_format = '0'
+    ch.x_axis.tickLblPos = 'low'        # wavelength labels at the bottom edge (values go below 0)
+    ch.y_axis.tickLblPos = 'low'
     ch.title.overlay = False
     ch.x_axis.title.overlay = False
     ch.y_axis.title.overlay = False
