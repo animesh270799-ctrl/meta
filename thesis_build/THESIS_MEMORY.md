@@ -534,3 +534,4 @@ Classes are cuts of continuous DI → neighbours overlap (literature: Meng 2020 
 - Legend is a relative gradient, not calibrated to DI. The leaf threshold is not transferred to canopy.
 - Tested on a synthetic 6-band image with the real geometry: planted plot means recovered (max error 3e-5); ENVI re-read OK.
 - Earlier plot-mean check (no offset): Healthy 0.0072 > High 0.0052 > Very high 0.0045; r with DI −0.41 (48 plots), −0.25 (36 diseased, not significant).
+- 16 Dec 2026, user request: coloured ROI copy. `uavhs/notebooks/roi_colour_by_severity.ipynb` (+ `.py`) writes `48_plot_roi_colour_DI.xml`. Colour = DI on RdYlGn_r 0..max DI (option COLOR_BY="INDEX" = plot-mean WRI on RdYlGn). Name = "Plot k - level (DI x %)". Also writes a CSV and a PNG with plot names, colour bar and severity legend. Polygons and CRLF line endings are kept. Analysis scripts still use the original ROI file (they read k from "ROI #k").
