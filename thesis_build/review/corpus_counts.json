@@ -1,0 +1,28 @@
+{
+ "n": 138,
+ "platform": {
+  "Leaf / ground": 62,
+  "UAV": 39,
+  "Satellite / airborne": 21,
+  "Weather / forecasting": 13,
+  "Pathogen biology / assessment": 13,
+  "Methods / reviews": 18
+ },
+ "modality": {
+  "Hyperspectral": 69,
+  "Multispectral": 37,
+  "Thermal": 18,
+  "RGB / texture": 32,
+  "Fluorescence": 7,
+  "Structure (LiDAR, height, radar)": 6,
+  "Weather / IoT": 18
+ },
+ "years": {
+  "1990\u20132009": 12,
+  "2010\u20132014": 11,
+  "2015\u20132019": 38,
+  "2020\u20132022": 29,
+  "2023\u20132024": 26,
+  "2025\u20132026": 21
+ }
+}
